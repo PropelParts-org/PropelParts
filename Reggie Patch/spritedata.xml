@@ -245,6 +245,18 @@
     <checkbox nybble="11.4" title="Place Behind Other Sprites" comment="When enabled, this changes the relative Z-Order of the Signboard placing it further behind other sprites."/>
   </sprite> <!-- #310: Signboard - Arrow -->
   
+  <sprite id="373" name="Flashlight Raft Water" notes="This water sprite has the special function of rising and falling alongside [368] Flashlight Raft, however it does not support the Location or movement capabilities of normal water." advancednotes="The water surface will abruptly stop rendering after 8800 units (550 tiles) from the left edge of the Zone/Location, however the rest of the water continues to render." nolayer="True" noyoshi="True" files="obj_waterfull.arc;obj_waterhalf.arc;obj_magma.arc;obj_magmawave.arc;obj_magmadeco.arc;obj_poisonwater.arc">
+    <dependency notes="In addition to rising/falling with it, the raft is required for the water to have any collision.">
+      <required sprite="368"/>
+    </dependency>
+    <list nybble="12.3-12.4" title="Liquid Type" comment="This determines what liquid the sprite will use.">
+      <entry value="0">Water</entry>
+      <entry value="1">Lava</entry>
+      <entry value="2">Poisoned Water</entry>
+      <entry value="3">Water</entry>
+    </list>
+  </sprite> <!-- #373: Flashlight Raft Water -->
+  
   <sprite id="483" name="Actor Spawner" notes="Spawns an actor on event trigger.">
     <value nybble="1.1-2.2" title="Triggering Event ID" comment="Triggered by event number value+1."/>
     <external type="actors" nybble="2.3-4.4" title="Actor ID" comment="Can only spawn actors with ID values 0-1023."/>

@@ -3,6 +3,7 @@ Qt = QtCore.Qt
 
 import spritelib as SLib
 import sprites_common as common
+from sprites import SpriteImage_LiquidOrFog
 
 ImageCache = SLib.ImageCache
 
@@ -161,6 +162,44 @@ class SpriteImage_CliffKoopa(SLib.SpriteImage_StaticMultiple):  # 302
             self.image = ImageCache['FenceKoopaHG']
 
         super().dataChanged()
+
+
+class SpriteImage_RaftLiquid(SpriteImage_LiquidOrFog):  # 373
+    def __init__(self, parent):
+        super().__init__(parent)
+
+        self.top = self.parent.objy
+        self.drawCrest = True
+
+    @staticmethod
+    def loadImages():
+        if 'RaftWaterCrest' in ImageCache:
+            return
+        ImageCache['RaftWater'] = SLib.GetPixmap('liquid_water.png')
+        ImageCache['RaftWaterCrest'] = SLib.GetPixmap('liquid_water_crest.png')
+        ImageCache['RaftLava'] = SLib.GetPixmap('liquid_lava.png')
+        ImageCache['RaftLavaCrest'] = SLib.GetPixmap('liquid_lava_crest.png')
+        ImageCache['RaftPoison'] = SLib.GetPixmap('liquid_poison.png')
+        ImageCache['RaftPoisonCrest'] = SLib.GetPixmap('liquid_poison_crest.png')
+
+    def dataChanged(self):
+        liquid_type = self.parent.spritedata[5] & 3
+
+        if liquid_type == 1: # Lava
+            self.crest = ImageCache['RaftLavaCrest']
+            self.mid = ImageCache['RaftLava']
+        elif liquid_type == 2: # Poison
+            self.crest = ImageCache['RaftPoisonCrest']
+            self.mid = ImageCache['RaftPoison']
+        else: # Water
+            self.crest = ImageCache['RaftWaterCrest']
+            self.mid = ImageCache['RaftWater']
+
+        self.parent.scene().update()
+
+    def positionChanged(self):
+        self.top = self.parent.objy
+        super().positionChanged()
 
 
 class SpriteImage_WaterPlatform(SLib.SpriteImage):  # 486
@@ -598,6 +637,7 @@ ImageClasses = {
     166: SpriteImage_SnakeBlock,
     191: SpriteImage_TileEventImproved,
     302: SpriteImage_CliffKoopa,
+    373: SpriteImage_RaftLiquid,
     486: SpriteImage_WaterPlatform,
     487: SpriteImage_Shyguy,
     488: SpriteImage_FlipBlock,

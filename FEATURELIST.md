@@ -51,7 +51,8 @@ These features are complete and should be fully functional.
 * WATER_PAIPO restoration
 * SMW Chainsaw actor
 * Music slot expansion
-* Load worldmap scripts from external file 
+* Load worldmap scripts from external file
+* Flashlight Raft Water supports other liquids
 
 ### Unfinished Features
 These features are implemented, but not complete or not fully functional.

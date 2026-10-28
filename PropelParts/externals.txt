@@ -1,3 +1,5 @@
+liquidInit__16daWaterAllRail_cFv = 0x808C1AB0
+
 SetupWorldmapActors=0x809271c0
 
 execute__12daNetEnemy_cFv__shouldFlip_checkFail=0x80044a60
