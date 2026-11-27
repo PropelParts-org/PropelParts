@@ -11,6 +11,7 @@
 #include <game/bases/d_s_world_map_static.hpp>
 #include <game/bases/d_a_player_manager.hpp>
 #include <game/bases/d_s_crsin.hpp>
+#include <game/bases/d_mj2d_data.hpp>
 
 #undef clamp
 #undef OSRoundUp32B
@@ -18,6 +19,7 @@
 #define OSRoundUp32B(x) (((u32)(x) + 32 - 1) & ~(32 - 1))
 
 extern "C" int atoi(const char* str);
+extern dMj2dHeader_c l_temp_save_buffer;
 
 const DebugKey keys[] = {
     {DebugKey::LaunchType, "LaunchType"},
@@ -81,6 +83,13 @@ void dDebugConfig_c::parseConfigLine(char* key, char* param, int paramSize) {
     int decodedParam = 0;
     bool isNumeric = true;
 
+    // If the first character is "-", assume it's a negative number
+    bool isNegative = (strstr(param, "-") == param);
+    if (isNegative) {
+        param += 1;
+        paramSize -= 1;
+    }
+
     // If the first two characters are "0x", assume it's a hex number
     bool isHex = (strstr(param, "0x") == param);
     if (isHex) {
@@ -104,6 +113,9 @@ void dDebugConfig_c::parseConfigLine(char* key, char* param, int paramSize) {
             decodedParam = nw4r::db::XStrToU32_((const u8*)param);
         else
             decodedParam = atoi(param);
+
+        if (isNegative)
+            decodedParam = -decodedParam;
 
     // If the value is not numeric, check for booleans
     } else
@@ -358,7 +370,7 @@ kmBranchDefCpp(0x8015D850, NULL, void, void) {
 
     // Set up the save game
     dGameCom::initGame();
-    u8 saveNo = (instance.mSaveNo > 0) ? instance.mSaveNo - 1 : dSaveMng_c::m_instance->getLastSelectedFile();
+    u8 saveNo = (instance.mSaveNo > 0) ? instance.mSaveNo - 1 : l_temp_save_buffer.getLastSelectedFile();
     dSaveMng_c::m_instance->initLoadGame(saveNo);
 
     // Act depending on the launch type

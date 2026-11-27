@@ -1,3 +1,4 @@
+l_temp_save_buffer=0x8035DFC0
 liquidInit__16daWaterAllRail_cFv = 0x808C1AB0
 
 SetupWorldmapActors=0x809271c0
