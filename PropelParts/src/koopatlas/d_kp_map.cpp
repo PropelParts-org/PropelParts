@@ -91,6 +91,10 @@ int dKpMap_c::doDelete() {
     return SUCCEEDED;
 }
 
+int dKpMap_c::preExecute() {
+    return dBase_c::preExecute() && !dScKoopatlas_c::s_isActorStop;
+}
+
 int dKpMap_c::execute() {
     mBgSrtAnm.play();
 

@@ -3,6 +3,7 @@
 
 #ifdef KOOPATLAS_ENABLED
 #include <propelparts/bases/koopatlas/d_kp_director.hpp>
+#include <propelparts/bases/koopatlas/d_s_koopatlas.hpp>
 #include <game/bases/d_info.hpp>
 
 dKpDirector_c *dKpDirector_c_classInit() {
@@ -39,6 +40,7 @@ int dKpDirector_c::doDelete() {
 int dKpDirector_c::execute() {
     if (mRenderModeDelay == 0) {
         if (mDoRenderCapture) {
+            dScKoopatlas_c::s_isActorStop = true;
             dInfo_c::m_instance->mIsWorldSelect = 1;
             mDoRenderCapture = false;
         }
@@ -70,6 +72,7 @@ void dKpDirector_c::toggleCaptureDisp(bool value) {
     if (value) {
         mRenderModeDelay = 1;
     } else {
+        dScKoopatlas_c::s_isActorStop = false;
         dInfo_c::m_instance->mIsWorldSelect = false;
     }
 }

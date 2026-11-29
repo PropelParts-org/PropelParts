@@ -159,5 +159,6 @@ public:
 
     static dScKoopatlas_c *m_instance;
     static const ResItem_s sc_arcRes[];
+    static bool s_isActorStop; // TODO: This could be a bitfield
 };
 #endif

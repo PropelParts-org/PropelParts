@@ -44,6 +44,10 @@ int daKpPlayer_c::doDelete() {
     return SUCCEEDED;
 }
 
+int daKpPlayer_c::preExecute() {
+    return dBaseActor_c::preExecute() && !dScKoopatlas_c::s_isActorStop;
+}
+
 int daKpPlayer_c::execute() {
     if (daPyMng_c::mCreateItem[mPlyType] & CREATE_ITEM_STAR_POWER) {
         mpPyMdlMng->mpMdl->onStarAnm();

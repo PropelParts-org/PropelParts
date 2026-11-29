@@ -71,6 +71,7 @@ public:
 
     int create();
     int doDelete();
+    int preExecute();
     int execute();
     int draw();
 

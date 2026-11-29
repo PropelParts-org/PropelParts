@@ -24,15 +24,11 @@
 #include <game/bases/d_nand_thread.hpp>
 #include <game/bases/d_res_mng.hpp>
 #include <game/bases/d_s_stage.hpp>
-#include <game/bases/d_s_game_setup.hpp>
 #include <game/bases/d_s_restart_crsin.hpp>
 #include <game/bases/d_save_mng.hpp>
 #include <game/bases/d_WarningManager.hpp>
-#include <game/bases/d_wipe_circle.hpp>
-#include <game/framework/f_profile.hpp>
 #include <game/mLib/m_pad.hpp>
 #include <game/snd/snd_scene_manager.hpp>
-#include <lib/egg/gfxe/eggStateGX.h>
 
 // Reset m_exitMode after a Game Over
 kmBranchDefCpp(0x809216EC, NULL, void) {
@@ -48,10 +44,10 @@ kmWrite32(0x800D52F0, 0x41820010);
 // Remove dScStage_c::setNextScene behavior(s) specific to the WORLD_MAP scene
 kmWrite16(0x8010252A, 0xFFFF);
 
-// Fix StockItem effects
-// TODO: This makes the button effect spawn, however it is offset up and right. Player effects seem to still not appear
-// Look into what causes the effects to be offset/broken entirely
-kmWriteNop(0x807B0A04);
+// Fix EGG::Screen ref in painter
+kmCallDefCpp(0x80926790, void, int cameraID, void *) {
+    m3d::screenEffectReset(cameraID, dKpCamera_c::m_instance->mScreen);
+}
 
 STATE_DEFINE(dScKoopatlas_c, SceneChangeWait);
 STATE_DEFINE(dScKoopatlas_c, ContinueWait);
@@ -83,7 +79,7 @@ STATE_DEFINE(dScKoopatlas_c, SaveError);
 STATE_DEFINE(dScKoopatlas_c, CompletionMsgWindow);
 STATE_DEFINE(dScKoopatlas_c, CompletionMsgCloseWait);
 
-void dScKoopatlas_c_painter();
+void dScWMap_c_painter();
 
 const dScKoopatlas_c::ResItem_s dScKoopatlas_c::sc_arcRes[] = {
     // StockItem animations
@@ -101,6 +97,8 @@ const dScKoopatlas_c::ResItem_s dScKoopatlas_c::sc_arcRes[] = {
     {"WorldMap", "cobCourse"},
     {"WorldMap", "StarRing"},
 };
+
+bool dScKoopatlas_c::s_isActorStop = false;
 
 dScKoopatlas_c *dScKoopatlas_c::m_instance = nullptr;
 
@@ -401,7 +399,7 @@ int dScKoopatlas_c::create() {
     fBase_c::createChild(fProfile::WORLD_CAMERA, this, 0, 0);
 
     SpammyReport("Setting Draw Function\n");
-    dGraph_c::ms_Instance->mpPainterFunc = dScKoopatlas_c_painter;
+    dGraph_c::ms_Instance->mpPainterFunc = dScWMap_c_painter;
 
 
     SpammyReport("Checking cutscene/behavior params\n");
@@ -519,11 +517,13 @@ void dScKoopatlas_c::onMenuDisp(dKpMusic_c::STAR_MODE_e starMode, int soundID) {
         SndAudioMgr::sInstance->startSystemSe(soundID, 1);
     }
     mpHud->offHudDisp();
+    mpDirector->toggleCaptureDisp(true);
 }
 
 void dScKoopatlas_c::offMenuDisp() {
     dKpMusic_c::m_instance->offMenuVolume();
     dKpMusic_c::m_instance->setStarMode(dKpMusic_c::MODE_DEFAULT);
+    mpDirector->toggleCaptureDisp(false);
     mpHud->onHudDisp();
     mStateMgr.changeState(StateID_KeyWait);
 }
@@ -1237,45 +1237,4 @@ void dScKoopatlas_c::executeState_CompletionMsgCloseWait() {
     }
 }
 void dScKoopatlas_c::finalizeState_CompletionMsgCloseWait() { }
-
-
-void dScKoopatlas_c_painter() {
-    m3d::reset();
-    m3d::setCurrentCamera(0);
-    m3d::screenEffectReset(m3d::getCurrentCameraID(), dKpCamera_c::m_instance->mScreen);
-    m3d::drawLightMapTexture(0);
-    m3d::calcWorld(0);
-    m3d::calcView(0);
-    EGG::StateGX::GXSetAlphaUpdate_(false);
-    m3d::drawOpa();
-    m3d::drawXlu();
-    m3d::drawDone(0);
-    m2d::defaultSet();
-    d2d::drawBefore();
-    EffectManager_c::draw(0, 3);
-    EffectManager_c::draw(0, 2);
-    GXDrawDone();
-    m3d::clear();
-    m3d::reset();
-    m3d::setCurrentCamera(1);
-    dBaseActor_c::draw2DActorOnLyt1();
-    m3d::drawLightMapTexture(1);
-    m3d::calcWorld(1);
-    m3d::calcView(1);
-    m3d::calcMaterial();
-    m3d::drawOpa();
-    m3d::drawXlu();
-    m3d::drawDone(1);
-    m3d::setCurrentCamera(0);
-    for (int i = 0; i < 4; i++) {
-        EffectManager_c::draw(0, 11+i);
-    }
-    for (int i = 0; i < 4; i++) {
-        EffectManager_c::draw(0, 7+i);
-    }
-    GXDrawDone();
-    d2d::drawAfter();
-    m2d::reset();
-    m3d::setCurrentCamera(0);
-}
 #endif

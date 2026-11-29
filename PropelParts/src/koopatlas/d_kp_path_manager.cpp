@@ -831,7 +831,7 @@ void dKpPathManager_c::unlockPaths() {
         dKpPath_s *path = mpPathLayer->mpPaths[i];
         sp_openPathData[i] = path->mOpenStatus;
 
-        SpammyReport("Path %d: %d\n", i, path->mOpenStatus);
+        UnlockCmdReport("Path %d: %d\n", i, path->mOpenStatus);
 
         // If this path is not always unlocked, then reset its alpha
         path->setLayerAlpha((path->mOpenStatus == dKpPath_s::ALWAYS_OPEN) ? PATH_OPEN_ALPHA : PATH_LOCK_ALPHA);

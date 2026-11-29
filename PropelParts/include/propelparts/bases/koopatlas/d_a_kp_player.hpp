@@ -12,6 +12,7 @@ class daKpPlayer_c : public dBaseActor_c {
 public:
     int create();
     int doDelete();
+    int preExecute();
     int execute();
     int draw();
 
