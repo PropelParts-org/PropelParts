@@ -1,5 +1,10 @@
 dScWMap_c_painter__Fv=0x80926770
 
+l_temp_save_buffer=0x8035DFC0
+liquidInit__16daWaterAllRail_cFv = 0x808C1AB0
+
+SetupWorldmapActors=0x809271c0
+
 execute__12daNetEnemy_cFv__shouldFlip_checkFail=0x80044a60
 load__13dNandThread_cFv__magic_check_success=0x800cf8cc
 executeState_Move__21daLiftRemoconSeesaw_cFv__isValidPlayer_checkFail=0x908441b8

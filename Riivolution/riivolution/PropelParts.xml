@@ -24,6 +24,7 @@
 		<folder external="Maps" disc="/Maps" create="true" />
 		<folder external="Maps/Texture" disc="/Maps" create="true" />
 		<folder external="Object" disc="/Object" create="true" />
+		<folder external="Sound" disc="/Sound" create="true" />
 		<folder external="Stage" disc="/Stage" create="true" />
 		<folder external="Stage/Texture" disc="/Stage/Texture" create="true" />
 		<folder external="Sound/new" disc="/Sound/new" create="true" />

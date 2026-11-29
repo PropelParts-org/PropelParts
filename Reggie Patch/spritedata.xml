@@ -244,7 +244,19 @@
     </list>
     <checkbox nybble="11.4" title="Place Behind Other Sprites" comment="When enabled, this changes the relative Z-Order of the Signboard placing it further behind other sprites."/>
   </sprite> <!-- #310: Signboard - Arrow -->
-  
+
+  <sprite id="373" name="Flashlight Raft Water" notes="This water sprite has the special function of rising and falling alongside [368] Flashlight Raft, however it does not support the Location or movement capabilities of normal water." advancednotes="The water surface will abruptly stop rendering after 8800 units (550 tiles) from the left edge of the Zone/Location, however the rest of the water continues to render." nolayer="True" noyoshi="True" files="obj_waterfull.arc;obj_waterhalf.arc;obj_magma.arc;obj_magmawave.arc;obj_magmadeco.arc;obj_poisonwater.arc">
+    <dependency notes="In addition to rising/falling with it, the raft is required for the water to have any collision.">
+      <required sprite="368"/>
+    </dependency>
+    <list nybble="12.3-12.4" title="Liquid Type" comment="This determines what liquid the sprite will use.">
+      <entry value="0">Water</entry>
+      <entry value="1">Lava</entry>
+      <entry value="2">Poisoned Water</entry>
+      <entry value="3">Water</entry>
+    </list>
+  </sprite> <!-- #373: Flashlight Raft Water -->
+
   <sprite id="425" name="Jellybeam" notes="A jellyfish enemy that produces a varying cone of light.">
     <dependency notes="While it can be used without water, the use of water is still suggested."/>
     <list nybble="5.3-5.4" title="Delay Before Dropping" comment="This determines the delay before the Jellybeam swims downwards.">
@@ -254,7 +266,7 @@
     </list>
     <value nybble="12.3-12.4" title="Distance Dropped" comment="This determines the amount of additional distance the Jellybeam will swim downwards."/>
   </sprite> <!-- #425: Jellybeam -->
-  
+
   <sprite id="483" name="Actor Spawner" notes="Spawns an actor on event trigger.">
     <value nybble="1.1-2.2" title="Triggering Event ID" comment="Triggered by event number value+1."/>
     <external type="actors" nybble="2.3-4.4" title="Actor ID" comment="Can only spawn actors with ID values 0-1023."/>
@@ -770,4 +782,23 @@
   </sprite> <!-- #529: Switch Palace Switch -->
 
   <sprite id="530" name="Floating Spiny" notes="A balled-up Spiny that floats on the surface of water and other types of liquids." />
+
+  <sprite id="531" name="Chainsaw" notes="A chainsaw that will ride along Line objects.">
+    <dependency notes="Use the Group Controller [236] for spawn synchronization with other Group controlled sprites.">
+      <suggested sprite="236"/>
+    </dependency>
+    <value nybble="5-6" title="Group ID" comment="This pairs the Chainsaw to a matching Group Controller for spawn synchronization with other Group controlled sprites." idtype="Group"/>
+    <dualbox nybble="12.4" title1="Start Right/Up" title2="Start Left/Down" comment="This determines which direction the Chainsaw will move based on the Line that it is connected to."/>
+    <list nybble="11" title="Speed" comment="Line Controlled sprites use the same speed setting across all of them.">
+      <entry value="4">Very Slow (0.25)</entry>
+      <entry value="5">Slow (0.5)</entry>
+      <entry value="6">Slow+ (0.75)</entry>
+      <entry value="0">Medium (1.0)</entry>
+      <entry value="1">Medium+ (1.5)</entry>
+      <entry value="2">Fast (2.0)</entry>
+      <entry value="7">Faster (2.5)</entry>
+      <entry value="3">Very Fast (3.2)</entry>
+    </list>
+    <checkbox nybble="9.4" title="Place Behind Other Sprites" comment="When enabled, this changes the relative Z-Order of the Chainsaw placing it further behind other sprites."/>
+  </sprite>
 </sprites>

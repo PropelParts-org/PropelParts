@@ -30,6 +30,7 @@ public:
     bool isMultiWorldOpenFlag(int world); ///< Checks if the given world is unlocked in extra modes.
 
     inline void setChecksum(u32 val) { mChecksum = val; }
+    inline u8 getLastSelectedFile() { return mLastSelectedFile; }
 
 private:
     /// @brief Ensures that the save's major revision number matches the current one.
