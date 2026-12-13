@@ -88,9 +88,11 @@ public:
     int mCourseSelectIndexInPage;
     u8 pad10[0x708];
     int mChukanPointNum;
-    u8 pad11[6];
+    u8 pad11[4];
+    bool mDrawEffectScene1;
+    u8 pad12;
     bool mFukidashiActionPerformed[4][0x16];
-    u32 pad12;
+    u32 pad13;
 
     static dInfo_c *m_instance;
     static unsigned int mGameFlag; ///< See GAME_FLAG_e

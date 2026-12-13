@@ -32,4 +32,5 @@ namespace mPad {
     void setCurrentChannel(CH_e chan);
     void clearWPADInfo(CH_e chan);
     int getWPADInfoAsync(CH_e chan);
+    void setGetWPADInfoInterval(ulong);
 } // namespace mPad

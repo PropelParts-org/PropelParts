@@ -121,5 +121,7 @@ namespace dGameCom {
 
     void AreaLanguageFolder(const char *, char *);
 
+    bool chkContinue();
+
     extern u32 l_gameStop;
 }

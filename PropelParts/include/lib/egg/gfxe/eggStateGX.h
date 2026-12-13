@@ -9,6 +9,7 @@ namespace EGG {
 namespace StateGX {
     void initialize(unsigned short, unsigned short, GXColor, GXPixelFmt);
     void resetGXCache();
+    bool GXSetAlphaUpdate_(bool);
 }
 
 } // namespace EGG

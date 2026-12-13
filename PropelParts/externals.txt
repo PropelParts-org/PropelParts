@@ -1,3 +1,10 @@
+StockWMInit_LoadEffects__FPv=0x80926B10
+__ct__8sPhase_cFPPFPv_Q28sPhase_c15METHOD_RESULT_ei=0x8015F740
+getPlayerIndex__9daPyMng_cF13PLAYER_TYPE_e=0x80060110
+LoadLyt3DScene__FPv=0x80919560
+startNandSave__FPvb=0x8092F5F0
+getPlayerIndex__9daPyMng_cFi=0x80060110
+
 l_temp_save_buffer=0x8035DFC0
 liquidInit__16daWaterAllRail_cFv = 0x808C1AB0
 

@@ -91,6 +91,15 @@ public:
     virtual int draw();
     virtual int doDelete();
 
+    inline bool getLayoutLoaded() { return mHasLoadedLayout; }
+    inline bool getIsActive() { return mIsActive; }
+    inline int getCursorPos() { return mCursorPos; }
+    inline void setCursorPos(int pos) { mCursorPos = pos; }
+    inline void setType(WINDOW_TYPE_e type) {
+        mIsActive = true;
+        mType = type;
+    }
+
 private:
     /// @brief Fills out the window content according to the settings.
     /// @details This includes:

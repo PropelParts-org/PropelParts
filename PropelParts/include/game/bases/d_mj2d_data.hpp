@@ -232,7 +232,10 @@ public:
     void setIbaraNow(int ibaraNow); ///< Sets the worldmap vine reshuffle counter.
     u8 getIbaraNow() const; ///< Gets the worldmap vine reshuffle counter.
 
-    inline int getCurrentWorld() {return mCurrentWorld;};
+    inline int getCurrentWorld() {return mCurrentWorld;}
+    inline void setCurrentWorld(u8 world) {mCurrentWorld = world;}
+    inline void setCurrentPathNode(u8 node) {mCurrentPathNode = node;}
+    inline bool isGameDataFlag(u8 flag) {return (mGameCompletion & flag) != 0;}
 
 private:
     /// @brief Checks that the save data version matches the current one and clears the slot if not.
