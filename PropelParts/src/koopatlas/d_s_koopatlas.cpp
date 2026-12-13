@@ -209,12 +209,11 @@ sPhase_c::METHOD_RESULT_e WMInit_LoadResources2(void *ptr) {
         OSReport("Loading map: %s\n", wm->mpMapPath);
     }
 
-    /*if (wm->mMapData.load(wm->mpMapPath)) {
+    if (wm->mMapData.load(wm->mpMapPath)) {
         return sPhase_c::OK;
     } else {
         return sPhase_c::WAIT;
-    }*/
-    return sPhase_c::OK;
+    }
 }
 
 sPhase_c::METHOD_RESULT_e WMInit_SetupWait(void *ptr) {

@@ -12,7 +12,7 @@
 
 #include <propelparts/bases/d_level_info.hpp>
 #include <propelparts/bases/d_kp_camera.hpp>
-// #include "koopatlas/mapdata.h"
+#include <propelparts/bases/d_kp_map_data.hpp>
 // #include "koopatlas/shop.h"
 // #include "koopatlas/starcoin.h"
 // #include "koopatlas/hud.h"
@@ -119,7 +119,7 @@ public:
 
     int mCurrMapID;
     const char *mpMapPath;
-    //dKPMapData_c mMapData;
+    dKPMapData_c mMapData;
     //dWMPathManager_c mPathManager;
 
     dDvd::loader_c mListLoader;
