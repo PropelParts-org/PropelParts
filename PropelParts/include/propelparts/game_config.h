@@ -6,6 +6,8 @@
 
 #define NO_1_1_BG
 
+//#define REMOVE_QUICK_SAVE
+
 //#define NO_2_CASTLE_MAZE
 
 //#define NEWER_PREGAME
