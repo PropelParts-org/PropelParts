@@ -13,6 +13,7 @@
 #include <propelparts/bases/d_level_info.hpp>
 #include <propelparts/bases/d_kp_camera.hpp>
 #include <propelparts/bases/d_kp_map_data.hpp>
+#include <propelparts/bases/d_kp_map.hpp>
 // #include "koopatlas/shop.h"
 // #include "koopatlas/starcoin.h"
 // #include "koopatlas/hud.h"

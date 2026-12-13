@@ -164,7 +164,7 @@ sPhase_c::METHOD_RESULT_e WMInit_LoadSIAnims(void *ptr) {
     dResMng_c::m_instance->setRes("WorldMap", "SI_star", nullptr);
     dResMng_c::m_instance->setRes("Maps", "SI_hammer", nullptr);
 
-    dResMng_c::m_instance->setRes("Object", "cobCourse", nullptr);
+    dResMng_c::m_instance->setRes("WorldMap", "cobCourse", nullptr);
     dResMng_c::m_instance->setRes("Object", "I_kinoko_bundle", nullptr);
     dResMng_c::m_instance->setRes("Object", "lakitu", nullptr);
     dResMng_c::m_instance->setRes("Object", "star_coin", nullptr);
@@ -273,12 +273,12 @@ sPhase_c::METHOD_RESULT_e WMInit_SetupExtra(void *ptr) {
     // Put the player into position
     dKPNode_s *cNode = wm->mPathManager.currentNode;
     wm->mpPlayer->pos.x = cNode->x;
-    wm->mpPlayer->pos.y = -cNode->y;
+    wm->mpPlayer->pos.y = -cNode->y;*/
 
     SpammyReport("creating MAP\n");
     wm->mpMap = (dWMMap_c*)fBase_c::createChild(fProfile::WM_MAP, wm, 0, 0);
 
-    SpammyReport("creating HUD\n");
+    /*SpammyReport("creating HUD\n");
     wm->mpHud = (dWMHud_c*)fBase_c::createChild(fProfile::WM_HUD, wm, 0, 0);
 
     SpammyReport("creating SHOP\n");
