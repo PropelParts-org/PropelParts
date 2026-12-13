@@ -379,9 +379,8 @@ int dScKoopatlas_c::create() {
     SpammyReport("EASY_PAIRING\n");
     mpEasyPairing = fBase_c::createChild(fProfile::EASY_PAIRING, this, 0, 0);
 
-    // TODO: Camera
-    //SpammyReport("WORLD_CAMERA\n");
-    //fBase_c::createChild(fProfile::WORLD_CAMERA, this, 0, 0);
+    SpammyReport("WORLD_CAMERA\n");
+    fBase_c::createChild(fProfile::WORLD_CAMERA, this, 0, 0);
 
     SpammyReport("setting NewerMapDrawFunc\n");
     dGraph_c::ms_Instance->mpPainterFunc = NewerMapDrawFunc;
@@ -1244,8 +1243,7 @@ void dScKoopatlas_c::finalizeState_CompletionMsgHideWait() { }
 void NewerMapDrawFunc() {
     m3d::reset();
     m3d::setCurrentCamera(0);
-    // TODO: Camera
-    //m3d::screenEffectReset(0, &dWorldCamera_c::instance->screen);
+    m3d::screenEffectReset(0, dWorldCamera_c::m_instance->mScreen);
     m3d::drawLightMapTexture(0);
     m3d::calcWorld(0);
     m3d::calcView(0);

@@ -12,4 +12,6 @@ public:
     GXRenderModeObj &mRenderModeObj;
 
     static mVideo *m_video;
+    static float l_rayoutWidthF;
+    static float l_rayoutHeightF;
 };

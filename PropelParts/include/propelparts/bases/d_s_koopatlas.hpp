@@ -11,6 +11,7 @@
 #include <game/sLib/s_StateMethodUsr_FI.hpp>
 
 #include <propelparts/bases/d_level_info.hpp>
+#include <propelparts/bases/d_kp_camera.hpp>
 // #include "koopatlas/mapdata.h"
 // #include "koopatlas/shop.h"
 // #include "koopatlas/starcoin.h"
