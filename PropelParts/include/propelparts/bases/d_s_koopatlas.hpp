@@ -36,6 +36,7 @@
 #endif
 
 void NewerMapDrawFunc();
+void LoadMapScene();
 
 // #define WM_HUD WM_DANCE_PAKKUN
 // #define WM_SHOP WM_TOGEZO

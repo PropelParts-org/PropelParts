@@ -109,7 +109,7 @@ void dKPNode_s::setupNodeExtra() {
     nw4r::g3d::ResFile file(dResMng_c::m_instance->getRes("cobCourse", colour));
     mpExtra->mModel.create(file.GetResMdl("cobCourse"), &mpExtra->mAllocator, 0x224, 1, 0);
     PSMTXIdentity(mpExtra->mMatrix);
-    //dGameCom::SetSoftLight_MapObj(mpExtra->mModel, 0);
+    dGameCom::SetSoftLight_MapObj(mpExtra->mModel, 0);
 
     mpExtra->mAllocator.adjustFrmHeap();
 }

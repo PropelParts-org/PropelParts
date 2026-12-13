@@ -9,6 +9,8 @@ public:
     void drawAndCaptureTexture(float, float, float, float);
     int getTextureIndex(char const *) const;
     bool replaceModelTexture(int, EGG::ModelEx *) const;
+
+    void LoadBinary(void *);
 };
 
 } // namespace EGG

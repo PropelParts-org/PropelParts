@@ -4,6 +4,7 @@
 #ifdef KOOPATLAS_ENABLED
 #include <propelparts/bases/d_s_koopatlas.hpp>
 
+#include <game/bases/d_3d.hpp>
 #include <game/bases/d_a_player_manager.hpp>
 #include <game/bases/d_audio.hpp>
 #include <game/bases/d_effectmanager.hpp>
@@ -23,7 +24,6 @@
 #include <lib/egg/gfxe/eggStateGX.h>
 
 void startNandSave(void *, bool isQuickNandSave);
-//extern "C" void LoadMapScene();
 void LoadLyt3DScene(void *);
 
 //extern u8 MaybeFinishingLevel[2];
@@ -318,9 +318,8 @@ int dScKoopatlas_c::create() {
     EffectManager_c::freeBreff(EffectManager_c::KIND_VS);
     EffectManager_c::freeBreft(EffectManager_c::KIND_VS);
 
-    // TODO
-    //SpammyReport("LoadMapScene()\n");
-    //LoadMapScene();
+    SpammyReport("LoadMapScene()\n");
+    LoadMapScene();
 
     SpammyReport("LoadLyt3DScene()\n");
     LoadLyt3DScene(nullptr); // Stolen from GAME_SETUP
@@ -1238,6 +1237,24 @@ void dScKoopatlas_c::executeState_CompletionMsgHideWait() {
 }
 
 void dScKoopatlas_c::finalizeState_CompletionMsgHideWait() { }
+
+void LoadMapScene() {
+    d3d::createLightMgr(EGG::Heap::sCurrentHeap, 36, 8, 2, false, 0);
+    EGG::LightManager *lightMgr = m3d::getLightMgr(0);
+    
+    nw4r::g3d::ResFile file(dResMng_c::m_instance->getRes("Env_world", "scene/scene.brres"));
+    nw4r::g3d::ResAnmScn anmScn = file.GetResAnmScn("MainSelect");
+    anmScn.Bind(anmScn);
+
+    lightMgr->LoadScnLightInner(anmScn, 0.0f, -1, 3);
+
+    // Now get the lighting
+    nw4r::g3d::ResFile resBlight(dResMng_c::m_instance->getRes("Env_world", "light/W8.blight"));
+    lightMgr->LoadBinary(resBlight.ptr());
+
+    nw4r::g3d::ResFile resBlmap(dResMng_c::m_instance->getRes("Env_world", "light/W8.blmap"));
+    lightMgr->ltMgr->LoadBinary(resBlmap.ptr());
+}
 
 void NewerMapDrawFunc() {
     m3d::reset();
