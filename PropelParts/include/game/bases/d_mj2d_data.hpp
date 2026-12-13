@@ -236,6 +236,8 @@ public:
     inline void setCurrentWorld(u8 world) {mCurrentWorld = world;}
     inline void setCurrentPathNode(u8 node) {mCurrentPathNode = node;}
     inline bool isGameDataFlag(u8 flag) {return (mGameCompletion & flag) != 0;}
+    inline void onGameDataFlag(u8 flag) {mGameCompletion |= flag;}
+    inline void clearGameData(u8 value) {mGameCompletion &= ~value;}
 
 private:
     /// @brief Checks that the save data version matches the current one and clears the slot if not.

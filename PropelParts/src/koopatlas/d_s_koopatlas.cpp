@@ -15,6 +15,7 @@
 #include <game/bases/d_nand_thread.hpp>
 #include <game/bases/d_res_mng.hpp>
 #include <game/bases/d_s_restart_crsin.hpp>
+#include <game/bases/d_s_stage.hpp>
 #include <game/bases/d_save_mng.hpp>
 #include <game/bases/d_WarningManager.hpp>
 #include <game/mLib/m_pad.hpp>
@@ -37,6 +38,20 @@ dScKoopatlas_c *dScKoopatlas_c_classInit() {
 
 // Replace WORLD_MAP actor
 kmWritePointer(0x8098DCF0, &dScKoopatlas_c_classInit);
+
+// Reset m_exitMode after a Game Over
+kmBranchDefCpp(0x809216EC, NULL, void) {
+    dScStage_c::m_exitMode = dScStage_c::EXIT_0;
+}
+
+// Fix crash when equipping stars
+kmWriteNop(0x807B0110);
+
+// Fix star effects on maps
+kmWrite32(0x800D52F0, 0x41820010);
+
+// Remove dScStage_c::setNextScene behavior(s) specific to the WORLD_MAP scene
+kmWrite16(0x8010252A, 0xFFFF);
 
 STATE_DEFINE(dScKoopatlas_c, Limbo);
 STATE_DEFINE(dScKoopatlas_c, ContinueWait);
@@ -1034,7 +1049,7 @@ void dScKoopatlas_c::executeState_SaveError() { }
 void dScKoopatlas_c::finalizeState_SaveError() { }
 
 
-/*void dScKoopatlas_c::startGame(dLevelInfo_c::entry_s *entry) {
+void dScKoopatlas_c::startGame(dLevelInfo_c::entry_s *entry) {
     dInfo_c::StartGameInfo_s startGame;
 
     startGame.mReplayDuration = 0;
@@ -1044,14 +1059,14 @@ void dScKoopatlas_c::finalizeState_SaveError() { }
     startGame.mIsReplay = 0;
     startGame.mGameMode = dInfo_c::GAME_MODE_NORMAL;
 
-    startGame.mWorld1 = entry->worldSlot;
-    startGame.mWorld2 = entry->worldSlot;
-    startGame.mLevel1 = entry->levelSlot;
-    startGame.mLevel2 = entry->levelSlot;
+    startGame.mWorld1 = entry->mWorldNo;
+    startGame.mWorld2 = entry->mWorldNo;
+    startGame.mLevel1 = entry->mLevelNo;
+    startGame.mLevel2 = entry->mLevelNo;
 
     dFader_c::setFader(dFader_c::FADER_MARIO);
     dInfo_c::m_instance->startGame(startGame);
-}*/
+}
 
 // TODO: This could most likely be replaced with
 // whatever the debug config parser uses

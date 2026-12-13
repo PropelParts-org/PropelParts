@@ -10,7 +10,7 @@
 #include <game/sLib/s_State.hpp>
 #include <game/sLib/s_StateMethodUsr_FI.hpp>
 
-// #include "levelinfo.h"
+#include <propelparts/bases/d_level_info.hpp>
 // #include "koopatlas/mapdata.h"
 // #include "koopatlas/shop.h"
 // #include "koopatlas/starcoin.h"
@@ -60,7 +60,7 @@ public:
     const char *getMapNameForIndex(int index);
     int getIndexForMapName(const char *name);
 
-    //void startLevel(dLevelInfo_c::entry_s *level);
+    void startGame(dLevelInfo_c::entry_s *level);
 
     bool canDoStuff();
     bool mapIsRunning();
