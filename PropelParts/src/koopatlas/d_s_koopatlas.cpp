@@ -148,8 +148,7 @@ sPhase_c::METHOD_RESULT_e WMInit_StartLoading(void *ptr) {
 }
 
 sPhase_c::METHOD_RESULT_e WMInit_LoadStaticFiles(void *ptr) {
-    //return dKPMusic::loadInfo();
-    return sPhase_c::OK;
+    return (sPhase_c::METHOD_RESULT_e)dKPMusic::loadInfo();
 }
 
 sPhase_c::METHOD_RESULT_e WMInit_LoadSIAnims(void *ptr) {
@@ -304,7 +303,7 @@ sPhase_c::METHOD_RESULT_e WMInit_SetupWipe(void *ptr) {
 
 
 void dScKoopatlas_c::startMusic() {
-    //dKPMusic::play(GetSaveFile()->GetBlock(-1)->currentMapMusic);
+    dKPMusic::play(dSaveMng_c::m_instance->getSaveGame(-1)->mTrackID);
 }
 
 int dScKoopatlas_c::create() {
@@ -414,7 +413,7 @@ int dScKoopatlas_c::create() {
 
 int dScKoopatlas_c::doDelete() {
     if (!mMusicPersist) {
-        //dKPMusic::stop();
+        dKPMusic::stop();
     }
 
     m3d::removeLightMgr(0);
@@ -478,7 +477,7 @@ bool dScKoopatlas_c::mapIsRunning() {
 
 
 int dScKoopatlas_c::execute() {
-    //dKPMusic::execute();
+    dKPMusic::execute();
     if (!canDoStuff()) {
         return true;
     }

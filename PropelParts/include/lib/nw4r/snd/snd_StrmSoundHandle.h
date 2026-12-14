@@ -33,12 +33,18 @@ namespace nw4r { namespace snd
 		StrmSoundHandle(SoundHandle*);
 		~StrmSoundHandle() { DetachSound(); }
 		bool IsAttachedSound() const { return mSound != nullptr; }
+		detail::StrmSound *detail_GetAttachedSound() { return mSound; }
 
 		void DetachSound();
 
 		void SetVolume(ulong trackFlags, f32 volume, int fadeFrames) {
 			if (IsAttachedSound())
 				mSound->SetTrackVolume(trackFlags, volume, fadeFrames);
+		}
+
+		void Stop(int fadeFrames) {
+			if (IsAttachedSound())
+				mSound->Stop(fadeFrames);
 		}
 
 	// members

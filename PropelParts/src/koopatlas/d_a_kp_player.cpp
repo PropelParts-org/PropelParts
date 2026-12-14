@@ -74,7 +74,7 @@ int daWMPlayer_c::execute() {
     if (daPyMng_c::mCreateItem[0] & CREATE_ITEM_STAR_POWER) {
         mpMdlMng->mpMdl->onStarAnm();
         mpMdlMng->mpMdl->onStarEffect();
-        //dKPMusic::playStarMusic();
+        dKPMusic::playStarMusic();
     }
 
     if (mIsSpinning) {

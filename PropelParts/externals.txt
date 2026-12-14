@@ -1,3 +1,6 @@
+startStrmSound__FP11SndAudioMgrPQ34nw4r3snd15StrmSoundHandleUiUl=0x801951D0
+Voice_SetADPCMLoop=0x80281A90
+AxVoice_SetADPCM=0x80262FD0
 LoadBinary__Q23EGG12LightManagerFPv=0x809198F0
 LoadBinary__Q23EGG19LightTextureManagerFPv=0x809198E0
 StockWMInit_LoadEffects__FPv=0x80926B10

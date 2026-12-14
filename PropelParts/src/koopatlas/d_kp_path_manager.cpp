@@ -1560,12 +1560,12 @@ void dWMPathManager_c::moveThroughPath(int pressedDir) {
                     }
                 }*/
 
-                //dKPMusic::play(world->trackID);
+                dKPMusic::play(world->mTrackID);
 
             } else if (to->mWorldNo == 0) {
                 OSReport("No world\n");
                 save->mTrackID = 0;
-                //dKPMusic::play(0);
+                dKPMusic::play(0);
                 save->mWorldName[0] = 0;
                 /*if (dWMHud_c::m_instance) {
                     dWMHud_c::m_instance->hideFooter();
@@ -1719,7 +1719,7 @@ void dWMPathManager_c::activatePoint() {
         mLevelBeginWait = 40;
         mpLevelEntry = dLevelInfo_c::s_info.searchBySlot(w, l);
 
-        //dKPMusic::stop();
+        dKPMusic::stop();
     }
 }
 

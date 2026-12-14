@@ -19,7 +19,7 @@
 // #include "koopatlas/starcoin.h"
 // #include "koopatlas/hud.h"
 #include <propelparts/bases/d_kp_path_manager.hpp>
-// #include "koopatlas/mapmusic.h"
+#include <propelparts/bases/d_kp_music.hpp>
 
 #define WM_DEBUGGING
 //#define WM_SPAMMY_DEBUGGING
