@@ -260,14 +260,14 @@ sPhase_c::METHOD_RESULT_e WMInit_SetupExtra(void *ptr) {
     }
 
     // Need a player before we can set up paths
-    /*SpammyReport("creating player\n");
+    SpammyReport("Creating Player\n");
     wm->mpPlayer = (daWMPlayer_c*)fBase_c::createChild(fProfile::WM_PLAYER, wm, 0, 2);
-    wm->mpPlayer->modelHandler->mdlClass->setPowerup(daPyMng_c::mPlayerMode[0]);
+    wm->mpPlayer->mpMdlMng->mpMdl->setPlayerMode(daPyMng_c::mPlayerMode[0]);
     wm->mpPlayer->bindPats();
-    wm->mpPlayer->modelHandler->mdlClass->startAnimation(0, 1.2f, 10.0f, 0.0f);
+    wm->mpPlayer->mpMdlMng->mpMdl->setAnm(dPyMdlBase_c::WAIT, 1.2f, 10.0f, 0.0f);
 
     // Since we've got all the resources, set up the path data too
-    SpammyReport("Preparing path manager\n");
+    /*SpammyReport("Preparing path manager\n");
     wm->mPathManager.setup();
 
     // Put the player into position
@@ -768,8 +768,8 @@ void dScKoopatlas_c::initializeState_PowerupsWait() { }
 
 void dScKoopatlas_c::executeState_PowerupsWait() {
     if (!mpStockItem->mIsVisible) {
-        //mpPlayer->modelHandler->mdlClass->setPowerup(daPyMng_c::mPlayerMode[0]);
-        //mpPlayer->bindPats();
+        mpPlayer->mpMdlMng->mpMdl->setPlayerMode(daPyMng_c::mPlayerMode[0]);
+        mpPlayer->bindPats();
 
         mStateMgr.changeState(StateID_Normal);
         //mpHud->unhideAll();

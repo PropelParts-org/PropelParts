@@ -14,6 +14,7 @@
 #include <propelparts/bases/d_kp_camera.hpp>
 #include <propelparts/bases/d_kp_map_data.hpp>
 #include <propelparts/bases/d_kp_map.hpp>
+#include <propelparts/bases/d_a_kp_player.hpp>
 // #include "koopatlas/shop.h"
 // #include "koopatlas/starcoin.h"
 // #include "koopatlas/hud.h"

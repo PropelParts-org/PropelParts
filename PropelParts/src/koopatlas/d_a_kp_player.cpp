@@ -1,0 +1,192 @@
+#include <kamek.h>
+#include <propelparts/game_config.h>
+
+#ifdef KOOPATLAS_ENABLED
+#include <propelparts/bases/d_a_kp_player.hpp>
+#include <constants/game_constants.h>
+#include <game/bases/d_a_player_manager.hpp>
+#include <game/bases/d_player_model.hpp>
+#include <game/sLib/s_lib.hpp>
+#include <game/snd/snd_audio_mgr.hpp>
+
+static const char *sc_modelName[] = {"MB_model", "SMB_model", "PLMB_model", "PMB_model"};
+static const char *sc_anmPatName[] = {"PB_switch_swim", "PB_switch_swim", "PLMB_switch_swim", "PLB_switch_swim"};
+static const float sc_patFrames[] = {0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 2.0f, 3.0f};
+
+daWMPlayer_c *daWMPlayer_c::m_instance = nullptr;
+
+daWMPlayer_c *daWMPlayer_c_classInit() {
+    daWMPlayer_c *c = new daWMPlayer_c;
+    daWMPlayer_c::m_instance = c;
+    return c;
+}
+
+// Replace WORLD_MAP actor
+kmWritePointer(0x80988DDC, &daWMPlayer_c_classInit);
+
+int daWMPlayer_c::create() {
+    mpMdlMng = new dPyMdlMng_c(dPyMdlMng_c::MODEL_MARIO);
+    dPlayerMdl_c *pyMdl = (dPlayerMdl_c*)mpMdlMng->mpMdl;
+
+    pyMdl->mSceneType = 1; // World Map
+    pyMdl->mPlayerNo = PLAYER_MARIO;
+    pyMdl->mAllocator.createFrmHeap(0xC000, mHeap::g_gameHeaps[0], 0, 0x20);
+    pyMdl->createModel();
+
+    // Setup the TexPAT anims
+    /*for (int i = 0; i < 4; i++) {
+        nw4r::g3d::ResMdl resMdl = pyMdl->mModelResFile.GetResMdl(sc_modelName[i]);
+        nw4r::g3d::ResAnmTexPat resPat = pyMdl->mModelResFile.GetResAnmTexPat(sc_anmPatName[i]);
+
+        mAnmTexPats[i].create(resMdl, resPat, &pyMdl->mAllocator, 0, 1);
+    }*/
+
+    pyMdl->mAllocator.adjustFrmHeap();
+    pyMdl->initialize();
+
+    pyMdl->setAnm(dPyMdlBase_c::WAIT, 1.2f, 10.0f, 0.0f);
+
+    mVec3_c pos(0.0f, 100.0f, -100.0f);
+    mAng3_c angle(0, 0, 0);
+    mVec3_c scale(2.0f, 2.0f, 2.0f);
+    mpMdlMng->calc(pos, angle, scale);
+
+    mPos = mVec3_c(0.0f, 0.0f, 3000.0f);
+    mAngle = mAng3_c(0x1800, 0, 0);
+    mScale = mVec3_c(1.6f, 1.6f, 1.6f);
+
+    mIsEffect = false;
+    mIsSound = false;
+    mIsStep = false;
+    mpEffectName = "";
+    mSoundID = 0;
+    mTimer = 0;
+    mJumpOffset = 0.0f;
+    return true;
+}
+
+int daWMPlayer_c::doDelete() {
+    delete mpMdlMng;
+    return true;
+}
+
+int daWMPlayer_c::execute() {
+    if (daPyMng_c::mCreateItem[0] & CREATE_ITEM_STAR_POWER) {
+        mpMdlMng->mpMdl->onStarAnm();
+        mpMdlMng->mpMdl->onStarEffect();
+        //dKPMusic::playStarMusic();
+    }
+
+    if (mIsSpinning) {
+        mAngle.y += 0xC00;
+    } else {
+        sLib::chaseAngle(&mAngle.y.mAngle, mTargetAngle, 0xC00);
+    }
+
+    dScKoopatlas_c *wm = dScKoopatlas_c::m_instance;
+
+    // TODO
+    /*if (wm->mapIsRunning()) {
+        wm->mPathManager.execute();
+    }*/
+
+    mpMdlMng->play();
+    int modelID = ((dPlayerMdl_c*)mpMdlMng->mpMdl)->mModelIdx;
+    //mAnmTexPats[modelID].play();
+
+    mMtx_c matrix;
+    PSMTXScale(matrix, mScale.x, mScale.y, mScale.z);
+    PSMTXTransApply(matrix, matrix, mPos.x, mPos.y + mJumpOffset, mPos.z);
+    
+    // Adjust Z Position for Warp Zone
+    if (wm->mIsWarpZone && ((mCurrAnim == dPyMdlBase_c::JUMP) || (mCurrAnim == dPyMdlBase_c::JUMPED))) {
+        PSMTXTransApply(matrix, matrix, 0, 0, 600.0f);
+    }
+
+    matrix.XrotM(mAngle.x);
+    matrix.YrotM(mAngle.y);
+    // Z is unused for now
+    mpMdlMng->calc(matrix);
+
+    if (wm->mapIsRunning()) {
+        if (mIsEffect) { 
+            mVec3_c effPos(mPos.x, mPos.y, 3300.0f);
+            mEffect.createEffect(mpEffectName, 0, &effPos, &mAngle, &mScale);
+        }
+
+        if (mIsSound) {
+            mTimer++;
+            if (mTimer == 12) {
+                if (mIsStep) {
+                    SndAudioMgr::sInstance->startSystemSe(mSoundID, 1);
+                    mIsStep = false;
+                } else {
+                    SndAudioMgr::sInstance->startSystemSe(mSoundID + 1, 1);
+                    mIsStep = true;
+                }
+
+                mTimer = 0;
+            }
+
+            if (mTimer > 12) {
+                mTimer = 0;
+            }
+        }
+    }
+
+    return true;
+}
+
+int daWMPlayer_c::draw() {
+    if (!mVisible) {
+        return true;
+    }
+
+    if (dScKoopatlas_c::m_instance->mIsEndingScene) {
+        return true;
+    }
+
+    mpMdlMng->draw();
+    return true;
+}
+
+
+void daWMPlayer_c::startAnimation(int id, float frame, float unk, float rate) {
+    if ((id == mCurrAnim) && (frame == mCurrFrame) && (unk == mCurrUnk) && (rate == mCurrRate)) {
+        return;
+    }
+
+    bool isOldSwimming = (mCurrAnim == dPyMdlBase_c::SWIM_WAIT);
+    bool isNewSwimming = (id == dPyMdlBase_c::SWIM_WAIT);
+
+    mCurrAnim = id;
+    mCurrFrame = frame;
+    mCurrUnk = unk;
+    mCurrRate = rate;
+    mpMdlMng->mpMdl->setAnm(id, frame, unk, rate);
+
+    if (isOldSwimming != isNewSwimming) {
+        bindPats();
+    }
+}
+
+void daWMPlayer_c::bindPats() {
+    return;
+
+    dPlayerMdl_c *pyMdl = (dPlayerMdl_c*)mpMdlMng->mpMdl;
+    int modelID = pyMdl->mModelIdx;
+    int powerup = pyMdl->mPowerupID;
+
+    float frame = sc_patFrames[powerup];
+    if (mCurrAnim == dPyMdlBase_c::SWIM_WAIT) {
+        frame += ((powerup == 4) || (powerup == 5)) ? 1.0f : 4.0f;
+    }
+
+    nw4r::g3d::ResAnmTexPat resPat = pyMdl->mModelResFile.GetResAnmTexPat(sc_anmPatName[modelID]);
+    mAnmTexPats[modelID].setAnm(pyMdl->mModels[modelID].mBody, resPat, 0, m3d::PLAYMODE_INHERIT);
+    mAnmTexPats[modelID].setRate(0.0f, 0);
+    mAnmTexPats[modelID].setFrame(frame, 0);
+
+    pyMdl->mModels[modelID].mBody.setAnm(mAnmTexPats[modelID]);
+}
+#endif
