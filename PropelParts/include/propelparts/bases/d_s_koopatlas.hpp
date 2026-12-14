@@ -18,7 +18,7 @@
 // #include "koopatlas/shop.h"
 // #include "koopatlas/starcoin.h"
 // #include "koopatlas/hud.h"
-// #include "koopatlas/pathmanager.h"
+#include <propelparts/bases/d_kp_path_manager.hpp>
 // #include "koopatlas/mapmusic.h"
 
 #define WM_DEBUGGING
@@ -38,6 +38,8 @@
 
 void NewerMapDrawFunc();
 void LoadMapScene();
+
+void startNandSave(void *, bool isQuickNandSave);
 
 // #define WM_HUD WM_DANCE_PAKKUN
 // #define WM_SHOP WM_TOGEZO
@@ -123,7 +125,7 @@ public:
     int mCurrMapID;
     const char *mpMapPath;
     dKPMapData_c mMapData;
-    //dWMPathManager_c mPathManager;
+    dWMPathManager_c mPathManager;
 
     dDvd::loader_c mListLoader;
 

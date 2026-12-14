@@ -99,6 +99,8 @@ public:
         mIsActive = true;
         mType = type;
     }
+    inline LytTextBox_c *getQuestionS() {return T_questionS_00;}
+    inline LytTextBox_c *getQuestion() {return T_question_00;}
 
 private:
     /// @brief Fills out the window content according to the settings.

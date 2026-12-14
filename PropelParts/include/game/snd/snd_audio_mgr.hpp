@@ -7,6 +7,7 @@ public:
     void startSystemSe(unsigned int soundID, unsigned long);
     u32 get3DCtrlFlag(unsigned long);
     void setSoundPosition(nw4r::snd::SoundHandle *p, const nw4r::math::VEC2 &pos);
+    void startSound(nw4r::snd::SoundHandle *, unsigned int soundID, unsigned long);
 
     u8 mPad1[0x100];
     nw4r::snd::SoundArchive *mpSndArc;

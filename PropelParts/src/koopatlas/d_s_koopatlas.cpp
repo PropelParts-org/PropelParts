@@ -23,9 +23,7 @@
 #include <game/snd/snd_scene_manager.hpp>
 #include <lib/egg/gfxe/eggStateGX.h>
 
-void startNandSave(void *, bool isQuickNandSave);
 void LoadLyt3DScene(void *);
-
 //extern u8 MaybeFinishingLevel[2];
 
 dScKoopatlas_c *dScKoopatlas_c::m_instance = nullptr;
@@ -41,7 +39,7 @@ kmWritePointer(0x8098DCF0, &dScKoopatlas_c_classInit);
 
 // Reset m_exitMode after a Game Over
 kmBranchDefCpp(0x809216EC, NULL, void) {
-    dScStage_c::m_exitMode = dScStage_c::EXIT_0;
+    dScStage_c::m_exitMode = dScStage_c::EXIT_CLEAR;
 }
 
 // Fix crash when equipping stars
@@ -267,13 +265,13 @@ sPhase_c::METHOD_RESULT_e WMInit_SetupExtra(void *ptr) {
     wm->mpPlayer->mpMdlMng->mpMdl->setAnm(dPyMdlBase_c::WAIT, 1.2f, 10.0f, 0.0f);
 
     // Since we've got all the resources, set up the path data too
-    /*SpammyReport("Preparing path manager\n");
+    SpammyReport("Preparing path manager\n");
     wm->mPathManager.setup();
 
     // Put the player into position
-    dKPNode_s *cNode = wm->mPathManager.currentNode;
-    wm->mpPlayer->pos.x = cNode->x;
-    wm->mpPlayer->pos.y = -cNode->y;*/
+    dKPNode_s *node = wm->mPathManager.mpCurrNode;
+    wm->mpPlayer->mPos.x = node->mPosX;
+    wm->mpPlayer->mPos.y = -node->mPosY;
 
     SpammyReport("creating MAP\n");
     wm->mpMap = (dWMMap_c*)fBase_c::createChild(fProfile::WM_MAP, wm, 0, 0);
@@ -526,15 +524,15 @@ void dScKoopatlas_c::finalizeState_ContinueWait() {
 void dScKoopatlas_c::initializeState_Normal() { }
 
 void dScKoopatlas_c::executeState_Normal() {
-    /*if (mPathManager.completionMessagePending) {
+    if (mPathManager.mIsCompletionMessagePending) {
         OSReport("Going to set CompletionMsg\n");
         mStateMgr.changeState(StateID_CompletionMsg);
         return;
-    }*/
+    }
 
-    /*if (pathManager.doingThings()) {
+    if (mPathManager.doingThings()) {
         return;
-    }*/
+    }
 
     int pressed = dGameKey_c::m_instance->mRemocon[0]->mTriggeredButtons;
 
@@ -1159,8 +1157,8 @@ static const wchar_t *completionMsgs[] = {
 };
 
 void dScKoopatlas_c::initializeState_CompletionMsg() {
-    //OSReport("CompletionMsg beginning with type %d\n", mPathManager.completionMessageType);
-    static const int ynTypes[8] = {
+    OSReport("CompletionMsg beginning with type %d\n", mPathManager.mCompletionType);
+    static const int sc_yesNoType[8] = {
         /*NULL*/ -1,
         /*COINS*/ 14,
         /*EXITS*/ 7,
@@ -1170,21 +1168,21 @@ void dScKoopatlas_c::initializeState_CompletionMsg() {
         /*GLOBAL EXITS*/ 27,
         /*EVERYTHING*/ 21
     };
-    //mpYesNoWindow->setType(ynTypes[mPathManager.completionMessageType]);
+    mpYesNoWindow->setType((dYesNoWindow_c::WINDOW_TYPE_e)sc_yesNoType[mPathManager.mCompletionType]);
     mAdjustYesNoText = 10; // hacky shit
 }
 
 void dScKoopatlas_c::finalizeState_CompletionMsg() {
-    //mPathManager.completionMessagePending = false;
-    //mPathManager.completionMessageType = 0;
+    mPathManager.mIsCompletionMessagePending = false;
+    mPathManager.mCompletionType = 0;
 }
 
 void dScKoopatlas_c::executeState_CompletionMsg() {
     // hacky shit
-    /*if (mAdjustYesNoText > 0) {
+    if (mAdjustYesNoText > 0) {
         mAdjustYesNoText--;
 
-        int type = mPathManager.completionMessageType;
+        int type = mPathManager.mCompletionType;
 
         const wchar_t *baseText = completionMsgs[type];
         // Used when we assemble a dynamic message
@@ -1192,14 +1190,13 @@ void dScKoopatlas_c::executeState_CompletionMsg() {
 
 #ifndef FALLING_LEAF
         if (type >= CMP_MSG_COINS && type <= CMP_MSG_WORLD) {
-            // title
-            int w = mPathManager.completionMessageWorldNum;
+            // Title
+            int w = mPathManager.mCompletionWorldNo;
             int l = ((w == 5) || (w == 7)) ? 101 : 100;
             dLevelInfo_c::entry_s *titleEntry = dLevelInfo_c::s_info.searchByDisplayNum(w, l);
             const char *title = dLevelInfo_c::s_info.getNameForLevel(titleEntry);
 
-            // assemble the string
-
+            // Assemble the string
             wcscpy(text, baseText);
             int pos = wcslen(text);
 
@@ -1207,8 +1204,9 @@ void dScKoopatlas_c::executeState_CompletionMsg() {
 
             while (*title) {
                 char chr = *(title++);
-                if (chr != '-')
+                if (chr != '-') {
                     text[pos++] = chr;
+                }
             }
 
             text[pos++] = '!';
@@ -1216,17 +1214,16 @@ void dScKoopatlas_c::executeState_CompletionMsg() {
             baseText = text;
         }
 #endif
-
-        mpYesNoWindow->T_question_00->SetString(baseText);
-        mpYesNoWindow->T_questionS_00->SetString(baseText);
+        mpYesNoWindow->getQuestion()->SetString(baseText, 0);
+        mpYesNoWindow->getQuestionS()->SetString(baseText, 0);
     }
 
-    if (!mpYesNoWindow->animationActive) {
-        if (Wiimote_TestButtons(GetActiveWiimote(), WPAD_A | WPAD_TWO)) {
-            mpYesNoWindow->close = true;
+    if (!mpYesNoWindow->mIsAnimating) {
+        if (dGameKey_c::m_instance->mRemocon[0]->mTriggeredButtons & (WPAD_BUTTON_A | WPAD_BUTTON_2)) {
+            mpYesNoWindow->mCancel = true;
             mStateMgr.changeState(StateID_CompletionMsgHideWait);
         }
-    }*/
+    }
 }
 
 void dScKoopatlas_c::initializeState_CompletionMsgHideWait() { }

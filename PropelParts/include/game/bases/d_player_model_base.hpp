@@ -9,6 +9,19 @@ class dAcPy_c;
 
 class dPyMdlBase_c {
 public:
+    ///< @unofficial
+    struct PyAnmData_s {
+        char *mpAnmName;
+        char *mpRideAnmName;
+        char *mpYoshiAnmName;
+        char *mpPenguinAnmName;
+        m3d::playMode_e mPlayMode;
+        float mRate;
+        float mBlendDuration;
+        int mTexAnmType;
+        u32 mFlags;
+    };
+
     enum TexAnmType_e {};
 
     ///< @unofficial
@@ -151,4 +164,5 @@ public:
 
     static const float scWaterCrouchAnmSpeed;
     static const float scFireShootFrame;
+    static PyAnmData_s scPyAnmData[177];
 };

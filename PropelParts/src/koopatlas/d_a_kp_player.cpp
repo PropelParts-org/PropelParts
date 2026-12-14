@@ -85,10 +85,9 @@ int daWMPlayer_c::execute() {
 
     dScKoopatlas_c *wm = dScKoopatlas_c::m_instance;
 
-    // TODO
-    /*if (wm->mapIsRunning()) {
+    if (wm->mapIsRunning()) {
         wm->mPathManager.execute();
-    }*/
+    }
 
     mpMdlMng->play();
     int modelID = ((dPlayerMdl_c*)mpMdlMng->mpMdl)->mModelIdx;

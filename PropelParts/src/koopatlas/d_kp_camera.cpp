@@ -102,9 +102,9 @@ int dWorldCamera_c::execute() {
         }
 
     } else if (mFollowPlayer) {
-        /*daWMPlayer_c *player = daWMPlayer_c::instance;
-        mPosX = player->pos.x;
-        mPosY = player->pos.y;*/
+        daWMPlayer_c *player = daWMPlayer_c::m_instance;
+        mPosX = player->mPos.x;
+        mPosY = player->mPos.y;
     }
 
     calculateScreenGeometry();

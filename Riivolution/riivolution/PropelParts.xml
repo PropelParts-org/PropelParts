@@ -33,7 +33,10 @@
 		<folder external="Language/KR" disc="/KR" create="true" recursive="true" />
 		<folder external="Language/TW" disc="/TW" create="true" recursive="true" />
 		<folder external="Language/US" disc="/US" create="true" recursive="true" />
-		
+
+		<file external="LevelInfo.bin" disc="/LevelInfo.bin" create="true"/>
+		<file external="MapADPCMInfo.bin" disc="/MapADPCMInfo.bin" create="true"/>
+
 		<memory offset="0x800046E4" valuefile="Code/loader.bin" />
 		<memory offset="0x800042F4" value="48001158" />
 	</patch>

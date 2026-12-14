@@ -1,4 +1,5 @@
 #pragma once
+#include <propelparts/game_config.h>
 #include <types.h>
 #include <constants/game_constants.h>
 #include <constants/system_constants.h>
@@ -233,6 +234,7 @@ public:
     u8 getIbaraNow() const; ///< Gets the worldmap vine reshuffle counter.
 
     inline int getCurrentWorld() {return mCurrentWorld;}
+    inline int getCurrentPathNode() {return mCurrentPathNode;}
     inline void setCurrentWorld(u8 world) {mCurrentWorld = world;}
     inline void setCurrentPathNode(u8 node) {mCurrentPathNode = node;}
     inline bool isGameDataFlag(u8 flag) {return (mGameCompletion & flag) != 0;}
@@ -282,12 +284,47 @@ private:
     u8 mEnemyRevivalCount[WORLD_COUNT][AMBUSH_ENEMY_COUNT]; ///< The revival counter for each map enemy.
 
     u16 mUnknown64; ///< @unused
-    u16 mStaffRollHighScore; ///< The staff credits high score.
+#ifdef KOOPATLAS_ENABLED
+public:
+    union {
+        u16 mSpentCollectionCoin;
+#endif
+        u16 mStaffRollHighScore; ///< The staff credits high score.
+#ifdef KOOPATLAS_ENABLED
+    };
+private:
+#endif
     u32 mScore; ///< The regular score.
 
     /// @brief The completion flags for each level. See ::COURSE_COMPLETION_e.
     u32 mStageCompletion[WORLD_COUNT][STAGE_COUNT];
-    bool mOtehonMenuOpen[HINT_MOVIE_COUNT]; ///< The hint movie bought status for each movie.
+
+#ifdef KOOPATLAS_ENABLED
+public:
+    union {
+#endif
+        bool mOtehonMenuOpen[HINT_MOVIE_COUNT]; ///< The hint movie bought status for each movie.
+#ifdef KOOPATLAS_ENABLED
+        struct {
+            char mWorldName[32];
+            GXColor mFileTextColors[2];
+            GXColor mFileBackColors[2];
+            GXColor mHudTextColors[2];
+            s16 mHudHue;
+            s8 mHudSat;
+            s8 mHudLight;
+            u8 mTrackID;
+            u8 mWorldID;
+            u8 mTitleWorldNo;
+            u8 mTitleLevelNo;
+
+            u8 mWorldDefKeyID;
+        };
+    };
+
+private:
+#endif
+
     u8 mKinopioCourseNo[WORLD_COUNT]; ///< The Toad Rescue level for each world.
 
     u8 mEnemySceneNo[WORLD_COUNT][AMBUSH_ENEMY_COUNT]; ///< The subworld number for each map enemy.

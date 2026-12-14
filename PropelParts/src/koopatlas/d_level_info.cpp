@@ -12,7 +12,8 @@ bool s_levelInfoLoaded = false;
 
 dLevelInfo_c dLevelInfo_c::s_info;
 
-bool LoadLevelInfo() {
+// Load the LevelInfo binary at boot
+kmBranchDefCpp(0x8015BCD0, NULL, bool) {
     if (s_levelInfoLoaded) {
         return true;
     }

@@ -218,8 +218,8 @@ struct dKPWorldDef_s {
     u8 mKeyID;
     u8 mTrackID;
     u8 mWorldID;
-    u8 mTitleScreenWorld;
-    u8 mTitleScreenLevel;
+    u8 mTitleWorldNo;
+    u8 mTitleLevelNo;
     u8 mPad[3];
 };
 

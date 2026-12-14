@@ -8,9 +8,9 @@
 class dScStage_c : public dScene_c {
 public:
     enum Exit_e {
-        EXIT_0,
-        EXIT_1,
-        EXIT_2,
+        EXIT_CLEAR,
+        EXIT_LOSE,
+        EXIT_RETURN,
         EXIT_3
     };
 
