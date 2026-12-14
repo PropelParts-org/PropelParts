@@ -24,7 +24,7 @@
 #include <lib/egg/gfxe/eggStateGX.h>
 
 void LoadLyt3DScene(void *);
-//extern u8 MaybeFinishingLevel[2];
+extern u8 MaybeFinishingLevel[2];
 
 dScKoopatlas_c *dScKoopatlas_c::m_instance = nullptr;
 
@@ -394,11 +394,11 @@ int dScKoopatlas_c::create() {
         save->setCurrentWorld(6);
     }
 
-    /*if (MaybeFinishingLevel[0] == 7 && MaybeFinishingLevel[1] == 24 && save->isCourseDataFlag(7, 24, dMj2dGame_c::GOAL_NORMAL)) {
+    if (MaybeFinishingLevel[0] == 7 && MaybeFinishingLevel[1] == 24 && save->isCourseDataFlag(7, 24, dMj2dGame_c::GOAL_NORMAL)) {
         mCurrMapID = 7; // KoopaPlanetUnd
         save->setCurrentWorld(7);
         mAfterW8Castle = true;
-    }*/
+    }
 
     mIsEndingScene = (mParam & 0x20000000);
     if (mIsEndingScene) {

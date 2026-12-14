@@ -3,6 +3,7 @@
 #include <types.h>
 #include <constants/game_constants.h>
 #include <constants/system_constants.h>
+#include <lib/revolution/GX/GXTypes.h>
 
 class dSaveMng_c;
 

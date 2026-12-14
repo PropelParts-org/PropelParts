@@ -40,7 +40,7 @@ kmBranchDefAsm(0x8077D044, 0x8077D048) {
 void setFileNum(dDateFile_c *this_) {
     int fileNum = this_->mFileNum;
 
-    MsgRes_c *msgRes = dMessage_c::getMesRes();
+    MsgRes_c *msgRes = dMessage_c::getPropelMsgRes();
     this_->mpTextBoxes[this_->T_fileNumber_01]->setMessage(msgRes, BMG_CATEGORY_NEWER_FILE_SELECT, fileNum, 0);
 }
 
@@ -89,16 +89,31 @@ extern "C" FileInfo *GetFileInfo(FileInfo *out, dMj2dGame_c *save) {
 }
 
 void setFileInfo(dDateFile_c *this_, dMj2dGame_c *save) {
+#ifndef KOOPATLAS_ENABLED
     MsgRes_c *msgRes = dMessage_c::getMesRes();
 
-    ulong id = save->getCurrentWorld()+1;
+    ulong id = save->getCurrentWorld() + 1;
     if (msgRes->getMsgEntry(BMG_CATEGORY_WORLD_NAMES, id)) {
         this_->mpTextBoxes[this_->T_worldNumber_01]->setMessage(msgRes, BMG_CATEGORY_WORLD_NAMES, id, 0);
     } else {
         this_->mpTextBoxes[this_->T_worldNumber_01]->SetString(L"NO WORLD NAME", 0);
     }
+#else
+    wchar_t *worldName = L"";
+    mbstowcs(worldName, save->mWorldName, 32);
+    this_->mpTextBoxes[this_->T_worldNumber_01]->SetString(worldName, 0);
 
-    // TODO: Implement file colors once a way to store them is decided
+    // Color the textbox
+    this_->mpTextBoxes[this_->T_worldNumber_01]->SetVtxColor(0, save->mFileTextColors[0]);
+    this_->mpTextBoxes[this_->T_worldNumber_01]->SetVtxColor(2, save->mFileTextColors[1]);
+
+    // Set the background color
+    nw4r::lyt::Picture *Picture_00 = this_->mLayout.findPictureByName("Picture_00");
+    Picture_00->SetVtxColor(0, save->mFileBackColors[0]);
+    Picture_00->SetVtxColor(1, save->mFileBackColors[0]);
+    Picture_00->SetVtxColor(2, save->mFileBackColors[1]);
+    Picture_00->SetVtxColor(3, save->mFileBackColors[1]);
+#endif
 
     FileInfo info;
     GetFileInfo(&info, save);
