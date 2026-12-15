@@ -99,7 +99,7 @@ void setFileInfo(dDateFile_c *this_, dMj2dGame_c *save) {
         this_->mpTextBoxes[this_->T_worldNumber_01]->SetString(L"NO WORLD NAME", 0);
     }
 #else
-    wchar_t *worldName = L"";
+    wchar_t *worldName = new wchar_t[32];
     mbstowcs(worldName, save->mWorldName, 32);
     this_->mpTextBoxes[this_->T_worldNumber_01]->SetString(worldName, 0);
 
