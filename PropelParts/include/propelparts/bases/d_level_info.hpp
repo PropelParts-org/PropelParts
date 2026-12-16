@@ -10,6 +10,7 @@ public:
         HAS_STAR_COINS = BIT_FLAG(1),
         GOAL_NORMAL = BIT_FLAG(4),
         GOAL_SECRET = BIT_FLAG(5),
+        GOAL_MASK = GOAL_SECRET | GOAL_NORMAL,
         IN_SUB_WORLD = BIT_FLAG(9)
     };
 

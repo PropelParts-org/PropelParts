@@ -17,7 +17,7 @@
 #include <propelparts/bases/d_a_kp_player.hpp>
 // #include "koopatlas/shop.h"
 // #include "koopatlas/starcoin.h"
-// #include "koopatlas/hud.h"
+#include <propelparts/bases/d_kp_hud.hpp>
 #include <propelparts/bases/d_kp_path_manager.hpp>
 #include <propelparts/bases/d_kp_music.hpp>
 
@@ -41,7 +41,6 @@ void LoadMapScene();
 
 void startNandSave(void *, bool isQuickNandSave);
 
-// #define WM_HUD WM_DANCE_PAKKUN
 // #define WM_SHOP WM_TOGEZO
 // #define WM_STARCOIN WM_GHOST
 

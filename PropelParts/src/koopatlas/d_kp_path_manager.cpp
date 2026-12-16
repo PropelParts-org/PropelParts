@@ -3,7 +3,8 @@
 #ifdef KOOPATLAS_ENABLED
 #include <propelparts/bases/d_kp_path_manager.hpp>
 #include <propelparts/bases/d_s_koopatlas.hpp>
-//#include "koopatlas/hud.h"
+#include <propelparts/bases/d_kp_lib.hpp>
+#include <propelparts/bases/d_kp_hud.hpp>
 #include <propelparts/bases/d_a_kp_player.hpp>
 #include <propelparts/bases/d_kp_map.hpp>
 #include <propelparts/bases/d_kp_camera.hpp>
@@ -39,38 +40,6 @@ void ResetAllCompletionCandidates() {
     CanFinishAllExits = false;
     CanFinishEverything = false;
 }
-
-int getTotalCollectionCoin() {
-    dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
-    int coinNum = 0;
-
-    for (int w = 0; w < WORLD_COUNT; w++) {
-        for (int l = 0; l < STAGE_COUNT; l++) {
-            u32 conds = save->getCourseDataFlag(w, l);
-
-            if (conds & dMj2dGame_c::COIN1_COLLECTED) {
-                coinNum++;
-            }
-
-            if (conds & dMj2dGame_c::COIN2_COLLECTED) {
-                coinNum++;
-            }
-
-            if (conds & dMj2dGame_c::COIN3_COLLECTED) {
-                coinNum++;
-            }
-        }
-    }
-
-    return coinNum;
-}
-
-int sc_lastCourse[] = {
-    -1, /*no world*/
-    27, 27, 27, 27, 27, 27, 27, 25,
-    10,
-    24, 24, 21, 24, 3
-};
 
 // Note: These are relative to an upright Wii Remote
 int getPressedDir(int buttons) {
@@ -571,8 +540,8 @@ void dWMPathManager_c::unlockPaths() {
 
     dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
 
-    mCollectionCoinNum = getTotalCollectionCoin();
-    mUnspentCoinNum = mCollectionCoinNum - save->mSpentCollectionCoin;
+    mCollectionCoinNum = dKpLib::getTotalCollectionCoin();
+    mUnspentCoinNum = dKpLib::getUnspentCollectionCoin();
 
     u8 *in = (u8*)dScKoopatlas_c::m_instance->mMapData.mpData->mpUnlockData;
     SpammyReport("UNLOCKING PATHS: Unlock data @ %p\n", in);
@@ -1095,7 +1064,7 @@ void dWMPathManager_c::execute() {
 
     if (!mInitialLoad) {
         dScKoopatlas_c::m_instance->startMusic();
-        //dWMHud_c::m_instance->loadInitially();
+        dWMHud_c::m_instance->loadInitially();
         mInitialLoad = true;
         return;
     }
@@ -1129,9 +1098,9 @@ void dWMPathManager_c::startMovementTo(dKPPath_s *path) {
         return;
     }
 
-    /*if ((mpCurrNode != nullptr) && dWMHud_c::m_instance) {
+    if ((mpCurrNode != nullptr) && dWMHud_c::m_instance) {
         dWMHud_c::m_instance->leftNode();
-    }*/
+    }
 
     mCalledEnteredNode = false;
 
@@ -1462,11 +1431,10 @@ void dWMPathManager_c::moveThroughPath(int pressedDir) {
         mVec3_c toEndVec(to->mPosX - player->mPos.x, to->mPosY + player->mPos.y, 0.0f);
         float distToEnd = PSVECMag(toEndVec);
 
-        // TODO
-        /*if (distToEnd < 64.0f && dWMHud_c::m_instance) {
-            calledEnteredNode = true;
+        if (distToEnd < 64.0f && dWMHud_c::m_instance) {
+            mCalledEnteredNode = true;
             dWMHud_c::m_instance->enteredNode(to);
-        }*/
+        }
     }
 
     // Check if we've reached the end yet
@@ -1532,7 +1500,7 @@ void dWMPathManager_c::moveThroughPath(int pressedDir) {
                         if (world->mWorldID == 0) {
                             lastLevel = linfo->searchByDisplayNum(1, 27);
                         } else if (world->mWorldID != 7) {
-                            lastLevel = linfo->searchByDisplayNum(world->mWorldID - 1, sc_lastCourse[world->mWorldID - 1]);
+                            lastLevel = linfo->searchByDisplayNum(world->mWorldID - 1, dKpLib::sc_lastCourse[world->mWorldID - 1]);
                         } else {
                             lastLevel = linfo->searchByDisplayNum(7, 3);
                         }
@@ -1550,15 +1518,14 @@ void dWMPathManager_c::moveThroughPath(int pressedDir) {
                     }
                 }
 
-                // TODO
-                /*if (wzHack) {
+                if (wzHack) {
                     save->mHudHue = 2000;
                     dWMHud_c::m_instance->hideFooter();
                 } else {
                     if (visiblyChange && dWMHud_c::m_instance) {
                         dWMHud_c::m_instance->showFooter();
                     }
-                }*/
+                }
 
                 dKPMusic::play(world->mTrackID);
 
@@ -1567,9 +1534,9 @@ void dWMPathManager_c::moveThroughPath(int pressedDir) {
                 save->mTrackID = 0;
                 dKPMusic::play(0);
                 save->mWorldName[0] = 0;
-                /*if (dWMHud_c::m_instance) {
+                if (dWMHud_c::m_instance) {
                     dWMHud_c::m_instance->hideFooter();
-                }*/
+                }
             } else {
                 OSReport("World Def not found!\n");
             }
@@ -1613,9 +1580,9 @@ void dWMPathManager_c::moveThroughPath(int pressedDir) {
 
             dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
             save->setCurrentPathNode(mpPathLayer->findNodeID(to));
-            /*if (!mCalledEnteredNode && dWMHud_c::m_instance) {
+            if (!mCalledEnteredNode && dWMHud_c::m_instance) {
                 dWMHud_c::m_instance->enteredNode();
-            }*/
+            }
 
             // Should we continue here? (Requested by Jason)
             int held = dGameKey_c::m_instance->mRemocon[0]->mHoldButtons;

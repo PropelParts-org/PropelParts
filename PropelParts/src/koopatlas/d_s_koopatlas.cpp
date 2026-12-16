@@ -162,10 +162,10 @@ sPhase_c::METHOD_RESULT_e WMInit_LoadSIAnims(void *ptr) {
     dResMng_c::m_instance->setRes("Maps", "SI_hammer", nullptr);
 
     dResMng_c::m_instance->setRes("WorldMap", "cobCourse", nullptr);
+    // TODO: Make shop use normal item model
     dResMng_c::m_instance->setRes("Object", "I_kinoko_bundle", nullptr);
-    dResMng_c::m_instance->setRes("Object", "lakitu", nullptr);
-    dResMng_c::m_instance->setRes("Object", "star_coin", nullptr);
-    dResMng_c::m_instance->setRes("Object", "StarRing", nullptr);
+    dResMng_c::m_instance->setRes("WorldMap", "lakitu", nullptr);
+    dResMng_c::m_instance->setRes("WorldMap", "StarRing", nullptr);
     return sPhase_c::OK;
 }
 
@@ -275,10 +275,10 @@ sPhase_c::METHOD_RESULT_e WMInit_SetupExtra(void *ptr) {
     SpammyReport("creating MAP\n");
     wm->mpMap = (dWMMap_c*)fBase_c::createChild(fProfile::WM_MAP, wm, 0, 0);
 
-    /*SpammyReport("creating HUD\n");
-    wm->mpHud = (dWMHud_c*)fBase_c::createChild(fProfile::WM_HUD, wm, 0, 0);
+    SpammyReport("creating HUD\n");
+    wm->mpHud = (dWMHud_c*)fBase_c::createChild(fProfile::WM_DANCE_PAKKUN, wm, 0, 0);
 
-    SpammyReport("creating SHOP\n");
+    /*SpammyReport("creating SHOP\n");
     wm->mpShop = (dWMShop_c*)fBase_c::createChild(fProfile::WM_SHOP, wm, 0, 2);
 
     SpammyReport("creating Star Coin Menu\n");
@@ -538,11 +538,11 @@ void dScKoopatlas_c::executeState_Normal() {
     if (pressed & WPAD_BUTTON_1) {
         mpStockItem->mIsVisible = true;
         mStateMgr.changeState(StateID_PowerupsWait);
-        //mpHud->hideAll();
+        mpHud->hideAll();
     } else if (pressed & WPAD_BUTTON_PLUS) {
         CSMENU_ACTIVE(mpCourseSelectMenu) = true;
         mStateMgr.changeState(StateID_CSMenu);
-        //hud->hideAll();
+        mpHud->hideAll();
 #ifdef NEWER_DEBUG
     } else if (pressed & WPAD_BUTTON_MINUS) {
         mPathManager.unlockAllPaths(2);
@@ -615,7 +615,7 @@ void dScKoopatlas_c::executeState_CSMenu() {
             }
 
         } else {
-            //mpHud->unhideAll();
+            mpHud->unhideAll();
             mStateMgr.changeState(StateID_Normal);
         }
     }
@@ -679,7 +679,7 @@ void dScKoopatlas_c::executeState_TitleConfirmHitWait() {
     if (!mpYesNoWindow->mIsAnimating) {
         if (mpYesNoWindow->getCursorPos() == 1) {
             mStateMgr.changeState(StateID_Normal);
-            //mpHud->unhideAll();
+            mpHud->unhideAll();
         } else {
             mStateMgr.changeState(StateID_Limbo);
             dScRestartCrsin_c::startTitle(0, false);
@@ -726,7 +726,7 @@ void dScKoopatlas_c::executeState_PlayerChangeWait() {
             }
 
             mStateMgr.changeState(StateID_Normal);
-            //mpHud->unhideAll();
+            mpHud->unhideAll();
         }
     }
 
@@ -769,7 +769,7 @@ void dScKoopatlas_c::executeState_PowerupsWait() {
         mpPlayer->bindPats();
 
         mStateMgr.changeState(StateID_Normal);
-        //mpHud->unhideAll();
+        mpHud->unhideAll();
     }
 }
 
@@ -860,7 +860,7 @@ void dScKoopatlas_c::executeState_SaveWindowClose() {
     if (!mpYesNoWindow->getIsActive()) {
         if (mpYesNoWindow->getCursorPos() == 1) {
             mStateMgr.changeState(StateID_Normal);
-            //mpHud->unhideAll();
+            mpHud->unhideAll();
         } else {
             mStateMgr.changeState(StateID_SaveDo);
             startNandSave(nullptr, false);
@@ -911,7 +911,7 @@ void dScKoopatlas_c::initializeState_SaveEndCloseWait() { }
 void dScKoopatlas_c::executeState_SaveEndCloseWait() {
     if (!mpYesNoWindow->mIsAnimating) {
         mStateMgr.changeState(StateID_Normal);
-        //mpHud->unhideAll();
+        mpHud->unhideAll();
     }
 }
 
@@ -975,7 +975,7 @@ void dScKoopatlas_c::executeState_QuickSaveWindowClose() {
     if (!mpYesNoWindow->getIsActive()) {
         if (mpYesNoWindow->getCursorPos() == 1) {
             mStateMgr.changeState(StateID_Normal);
-            //mpHud->unhideAll();
+            mpHud->unhideAll();
         } else {
             mStateMgr.changeState(StateID_QuickSaveDo);
             startNandSave(nullptr, true);
@@ -1025,7 +1025,7 @@ void dScKoopatlas_c::executeState_QuickSaveEndCloseWait() {
     if (!mpYesNoWindow->mIsAnimating) {
         if (mpYesNoWindow->getCursorPos() == 1) {
             mStateMgr.changeState(StateID_Normal);
-            //mpHud->unhideAll();
+            mpHud->unhideAll();
         } else {
             mStateMgr.changeState(StateID_Limbo);
             dScRestartCrsin_c::startTitle(0, false);
@@ -1134,7 +1134,7 @@ int dScKoopatlas_c::getIndexForMapName(const char *name) {
 
 
 void dScKoopatlas_c::showSaveWindow() {
-    //mpHud->hideAll();
+    mpHud->hideAll();
     mStateMgr.changeState(StateID_SaveOpen);
     mpYesNoWindow->setType(dYesNoWindow_c::SAVE);
 }
