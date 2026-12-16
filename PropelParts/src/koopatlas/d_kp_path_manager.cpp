@@ -1654,12 +1654,12 @@ void dWMPathManager_c::activatePoint() {
         int l = mpCurrNode->mLevelNo[1] - 1;
 
         // Shops
-        /*if (l == 98) {
+        if (l == 98) {
             dWMShop_c::m_instance->show(w);
             dWMHud_c::m_instance->hideAll();
             dScKoopatlas_c::m_instance->mStateMgr.changeState(dScKoopatlas_c::StateID_ShopWait);
             return;
-        }*/
+        }
 
         // One-time levels
         if ((l >= 29) && (l <= 36)) {

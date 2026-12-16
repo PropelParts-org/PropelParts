@@ -21,7 +21,7 @@ public:
     static void setCarryOverYoshiInfo(u8 plrNo, u8 yoshiColor, int fruitCount);
     static bool addNum(int);
     static bool decNum(int);
-    static bool addRest(int);
+    static bool addRest(int, int, bool);
     static bool decRest(int);
     static u32 getEntryNum();
     static bool isEntryNum1() { return getEntryNum() == 1; }

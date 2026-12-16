@@ -15,7 +15,7 @@
 #include <propelparts/bases/d_kp_map_data.hpp>
 #include <propelparts/bases/d_kp_map.hpp>
 #include <propelparts/bases/d_a_kp_player.hpp>
-// #include "koopatlas/shop.h"
+#include <propelparts/bases/d_kp_shop.hpp>
 // #include "koopatlas/starcoin.h"
 #include <propelparts/bases/d_kp_hud.hpp>
 #include <propelparts/bases/d_kp_path_manager.hpp>
@@ -41,7 +41,6 @@ void LoadMapScene();
 
 void startNandSave(void *, bool isQuickNandSave);
 
-// #define WM_SHOP WM_TOGEZO
 // #define WM_STARCOIN WM_GHOST
 
 class daWMPlayer_c;

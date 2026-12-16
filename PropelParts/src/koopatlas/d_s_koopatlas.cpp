@@ -162,8 +162,6 @@ sPhase_c::METHOD_RESULT_e WMInit_LoadSIAnims(void *ptr) {
     dResMng_c::m_instance->setRes("Maps", "SI_hammer", nullptr);
 
     dResMng_c::m_instance->setRes("WorldMap", "cobCourse", nullptr);
-    // TODO: Make shop use normal item model
-    dResMng_c::m_instance->setRes("Object", "I_kinoko_bundle", nullptr);
     dResMng_c::m_instance->setRes("WorldMap", "lakitu", nullptr);
     dResMng_c::m_instance->setRes("WorldMap", "StarRing", nullptr);
     return sPhase_c::OK;
@@ -278,10 +276,10 @@ sPhase_c::METHOD_RESULT_e WMInit_SetupExtra(void *ptr) {
     SpammyReport("creating HUD\n");
     wm->mpHud = (dWMHud_c*)fBase_c::createChild(fProfile::WM_DANCE_PAKKUN, wm, 0, 0);
 
-    /*SpammyReport("creating SHOP\n");
-    wm->mpShop = (dWMShop_c*)fBase_c::createChild(fProfile::WM_SHOP, wm, 0, 2);
+    SpammyReport("creating SHOP\n");
+    wm->mpShop = (dWMShop_c*)fBase_c::createChild(fProfile::WM_TOGEZO, wm, 0, 2);
 
-    SpammyReport("creating Star Coin Menu\n");
+    /*SpammyReport("creating Star Coin Menu\n");
     wm->mpStarCoins = (dWMStarCoin_c*)fBase_c::createChild(fProfile::WM_STARCOIN, wm, 0, 0);*/
 
     SpammyReport("SetupExtra done\n");
@@ -433,10 +431,8 @@ int dScKoopatlas_c::doDelete() {
     dResMng_c::m_instance->getResP()->deleteRes("SI_hammer");
 
     dResMng_c::m_instance->getResP()->deleteRes("cobCourse");
-    dResMng_c::m_instance->getResP()->deleteRes("I_kinoko_bundle");
     dResMng_c::m_instance->getResP()->deleteRes("lakitu");
     dResMng_c::m_instance->getResP()->deleteRes("star_coin");
-    dResMng_c::m_instance->getResP()->deleteRes("StarRing");
 
     mListLoader.freeResouce();
     EffectManager_c::courseOut();
@@ -781,10 +777,10 @@ void dScKoopatlas_c::finalizeState_PowerupsWait() { }
 void dScKoopatlas_c::initializeState_ShopWait() { }
 
 void dScKoopatlas_c::executeState_ShopWait() {
-    /*if (!mpShop->visible) {
+    if (!mpShop->mIsVisible) {
         mStateMgr.changeState(StateID_Normal);
-        mpShop->unhideAll();
-    }*/
+        mpHud->unhideAll();
+    }
 }
 
 void dScKoopatlas_c::finalizeState_ShopWait() { }

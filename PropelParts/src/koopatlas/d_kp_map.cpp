@@ -113,14 +113,7 @@ int dWMMap_c::create() {
     }
 
     mAllocator.adjustFrmHeap();
-
-    // This is a temporary fix and should be removed once the path manager is implemented
-    dKPLayer_s *pathLayer = dScKoopatlas_c::m_instance->mMapData.mpPathLayer;
-    for (int i = 0; i < pathLayer->mNodeNum; i++)
-		if (pathLayer->mpNodes[i]->mNodeType == dKPNode_s::LEVEL)
-			pathLayer->mpNodes[i]->setupNodeExtra();
-
-    return true;
+    return SUCCEEDED;
 }
 
 int dWMMap_c::execute() {
@@ -140,7 +133,7 @@ int dWMMap_c::execute() {
         mLaunchStarModel.calc(false);
     }
 
-    return true;
+    return SUCCEEDED;
 }
 
 int dWMMap_c::draw() {
@@ -157,7 +150,7 @@ int dWMMap_c::draw() {
 
     dKPMapData_c *dataCls = &dScKoopatlas_c::m_instance->mMapData;
     renderPathLayer(dataCls->mpPathLayer);
-    return true;
+    return SUCCEEDED;
 }
 
 
