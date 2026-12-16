@@ -102,3 +102,48 @@ kmBranchDefAsm(0x800E64B8, 0x800E64BC) {
     lbz r3, 0xC5(r3)
     blr
 }
+
+// Pull PictureFont message IDs from the original BMG
+// NOTE: Reimplement this if replacing the function(s) these patch
+
+// getOkCancellDisp()
+kmBranchDefCpp(0x800E6CE4, NULL, int, TagProcessor_c *this_, MsgRes_c *msgRes, ulong cat, ulong msg) {
+    msgRes = dMessage_c::getMesRes();
+    return this_->MsgIDSet(msgRes, cat, msg);
+}
+
+// getCrossKeyDisp()
+kmBranchDefCpp(0x800E6D48, NULL, int, TagProcessor_c *this_, MsgRes_c *msgRes, ulong cat, ulong msg) {
+    msgRes = dMessage_c::getMesRes();
+    return this_->MsgIDSet(msgRes, cat, msg);
+}
+
+// getCourseSelectIcon()
+kmBranchDefCpp(0x800E6DEC, NULL, int, TagProcessor_c *this_, MsgRes_c *msgRes, ulong cat, ulong msg) {
+    msgRes = dMessage_c::getMesRes();
+    return this_->MsgIDSet(msgRes, cat, msg);
+}
+
+// getCourseSelectButtonFunction()
+kmBranchDefCpp(0x800E6EBC, NULL, int, TagProcessor_c *this_, MsgRes_c *msgRes, ulong cat, ulong msg) {
+    msgRes = dMessage_c::getMesRes();
+    return this_->MsgIDSet(msgRes, cat, msg);
+}
+
+// getMenuButton()
+kmBranchDefCpp(0x800E6FF8, NULL, int, TagProcessor_c *this_, MsgRes_c *msgRes, ulong cat, ulong msg) {
+    msgRes = dMessage_c::getMesRes();
+    return this_->MsgIDSet(msgRes, cat, msg);
+}
+
+// getEasyPairing()
+kmBranchDefCpp(0x800E716C, NULL, int, TagProcessor_c *this_, MsgRes_c *msgRes, ulong cat, ulong msg) {
+    msgRes = dMessage_c::getMesRes();
+    return this_->MsgIDSet(msgRes, cat, msg);
+}
+
+// getOkCancellDisp()
+kmBranchDefCpp(0x800E72A8, NULL, int, TagProcessor_c *this_, MsgRes_c *msgRes, ulong cat, ulong msg) {
+    msgRes = dMessage_c::getMesRes();
+    return this_->MsgIDSet(msgRes, cat, msg);
+}
