@@ -576,9 +576,9 @@ void dWMShop_c::loadInfo() {
     dGameCom::LayoutDispNumberDigit(coinCount, CoinCount, false);
     dGameCom::LayoutDispNumberDigit(coinCount, CoinCountShadow, false);
 
-    /*MsgRes_c *msg = dMessage_c::getPropelMsgRes();
+    MsgRes_c *msg = dMessage_c::getPropelMsgRes();
     BackText->setMessage(msg, BMG_CATEGORY_KP_SHOP, 0, 0);
-    BuyText->setMessage(msg, BMG_CATEGORY_KP_SHOP, 1, 0);*/
+    BuyText->setMessage(msg, BMG_CATEGORY_KP_SHOP, 1, 0);
 }
 
 
