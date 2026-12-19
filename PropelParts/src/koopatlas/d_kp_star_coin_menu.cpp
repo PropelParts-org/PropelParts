@@ -689,6 +689,7 @@ void dWMStarCoin_c::finalizeState_Wait() { }
 
 void dWMStarCoin_c::initializeState_HideSectionWait() {
     mLayout.AnimeStartSetup(HIDE_SECTION, false);
+    SndAudioMgr::sInstance->startSystemSe(SE_SYS_PAGE, 1);
     if (mDoExit) {
         hideLeftArrow();
         hideRightArrow();

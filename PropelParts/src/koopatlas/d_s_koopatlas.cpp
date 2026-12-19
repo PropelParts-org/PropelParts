@@ -22,6 +22,7 @@
 #include <game/mLib/m_pad.hpp>
 #include <game/snd/snd_scene_manager.hpp>
 #include <lib/egg/gfxe/eggStateGX.h>
+#include <constants/sound_list.h>
 
 void LoadLyt3DScene(void *);
 extern u8 MaybeFinishingLevel[2];
@@ -485,7 +486,9 @@ int dScKoopatlas_c::execute() {
 
 
 void dScKoopatlas_c::initializeState_Limbo() { }
+
 void dScKoopatlas_c::executeState_Limbo() { }
+
 void dScKoopatlas_c::finalizeState_Limbo() { }
 
 void dScKoopatlas_c::initializeState_ContinueWait() {
@@ -534,10 +537,12 @@ void dScKoopatlas_c::executeState_Normal() {
     if (pressed & WPAD_BUTTON_1) {
         mpStockItem->mIsVisible = true;
         mStateMgr.changeState(StateID_PowerupsWait);
+        SndAudioMgr::sInstance->startSystemSe(SE_SYS_DECIDE, 1);
         mpHud->hideAll();
     } else if (pressed & WPAD_BUTTON_PLUS) {
         CSMENU_ACTIVE(mpCourseSelectMenu) = true;
         mStateMgr.changeState(StateID_CSMenu);
+        SndAudioMgr::sInstance->startSystemSe(SE_SYS_PAUSE, 1);
         mpHud->hideAll();
 #ifdef NEWER_DEBUG
     } else if (pressed & WPAD_BUTTON_MINUS) {
