@@ -1755,8 +1755,9 @@ void dWMPathManager_c::visitNodeForCamCheck(dKPNode_s *node) {
 
     for (int i = 0; i < 4; i++) {
         dKPPath_s *path = node->mpExits[i];
-        if (!path)
+        if (!path) {
             continue;
+        }
 
         OSReport("Checking path %p, whose status is %d\n", path, path->mIsAvailable);
         if (path->mIsAvailable == dKPPath_s::NEWLY_AVAILABLE) {

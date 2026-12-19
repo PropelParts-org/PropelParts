@@ -279,8 +279,8 @@ sPhase_c::METHOD_RESULT_e WMInit_SetupExtra(void *ptr) {
     SpammyReport("creating SHOP\n");
     wm->mpShop = (dWMShop_c*)fBase_c::createChild(fProfile::WM_TOGEZO, wm, 0, 2);
 
-    /*SpammyReport("creating Star Coin Menu\n");
-    wm->mpStarCoins = (dWMStarCoin_c*)fBase_c::createChild(fProfile::WM_STARCOIN, wm, 0, 0);*/
+    SpammyReport("creating Star Coin Menu\n");
+    wm->mpStarCoins = (dWMStarCoin_c*)fBase_c::createChild(fProfile::WM_GHOST, wm, 0, 0);
 
     SpammyReport("SetupExtra done\n");
     return sPhase_c::OK;
@@ -572,7 +572,7 @@ void dScKoopatlas_c::executeState_CSMenu() {
             switch (CSMENU_CURRENT(mpCourseSelectMenu)) {
                 case 0:
                     // Star Coins
-                    //mpStarCoins->show();
+                    mpStarCoins->show();
                     mStateMgr.changeState(StateID_CoinsWait);
                     break;
 
@@ -791,10 +791,10 @@ void dScKoopatlas_c::finalizeState_ShopWait() { }
 void dScKoopatlas_c::initializeState_CoinsWait() { }
 
 void dScKoopatlas_c::executeState_CoinsWait() {
-    /*if (!mpStarCoins->visible) {
+    if (!mpStarCoins->mIsVisible) {
         mStateMgr.changeState(StateID_Normal);
         mpHud->unhideAll();
-    }*/
+    }
 }
 
 void dScKoopatlas_c::finalizeState_CoinsWait() { }

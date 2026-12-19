@@ -16,7 +16,7 @@
 #include <propelparts/bases/d_kp_map.hpp>
 #include <propelparts/bases/d_a_kp_player.hpp>
 #include <propelparts/bases/d_kp_shop.hpp>
-// #include "koopatlas/starcoin.h"
+#include <propelparts/bases/d_kp_star_coin_menu.hpp>
 #include <propelparts/bases/d_kp_hud.hpp>
 #include <propelparts/bases/d_kp_path_manager.hpp>
 #include <propelparts/bases/d_kp_music.hpp>
@@ -40,8 +40,6 @@ void NewerMapDrawFunc();
 void LoadMapScene();
 
 void startNandSave(void *, bool isQuickNandSave);
-
-// #define WM_STARCOIN WM_GHOST
 
 class daWMPlayer_c;
 class dWMMap_c;
