@@ -4,8 +4,10 @@
 #ifdef KOOPATLAS_ENABLED
 #include <propelparts/bases/d_kp_lib.hpp>
 #include <game/bases/d_save_mng.hpp>
+#include <game/mLib/m_pad.hpp>
 
 namespace dKpLib {
+
     int getTotalCollectionCoin() {
         dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
         int coinNum = 0;
@@ -50,6 +52,65 @@ namespace dKpLib {
             dest[3] = 0;
         }
     }
+
+    int getPressedDir(int buttons) {
+        if (buttons & WPAD_BUTTON_UP) {
+            return 0;
+        } else if (buttons & WPAD_BUTTON_DOWN) {
+            return 1;
+        } else if (buttons & WPAD_BUTTON_RIGHT) {
+            return 2;
+        } else if (buttons & WPAD_BUTTON_LEFT) {
+            return 3;
+        }
+
+        return -1;
+    }
+
+    void resetCourseData() {
+        mDoSavePrompt = false;
+        mCurrWorld = 0xFF;
+        mCurrLevel = 0xFF;
+
+        mIsFinishCoins = false;
+        mIsFinishExits = false;
+        mIsFinishWorld = false;
+
+        mIsFinishAlmostAllCoins = false;
+
+        mIsFinishAllCoins = false;
+        mIsFinishAllExits = false;
+        mIsFinishEverything = false;
+    }
+
+    void resetUnlockData() {
+        if (dKpLib::mPathUnlockData) {
+            delete[] dKpLib::mPathUnlockData;
+            dKpLib::mPathUnlockData = nullptr;
+        }
+
+        if (dKpLib::mNodeUnlockData) {
+            delete[] dKpLib::mNodeUnlockData;
+            dKpLib::mNodeUnlockData = nullptr;
+        }
+    }
+
+    u8 mCurrWorld = 0xFF;
+    u8 mCurrLevel = 0xFF;
+    bool mDoSavePrompt = false;
+
+    bool mIsFinishCoins = false;
+    bool mIsFinishExits = false;
+    bool mIsFinishWorld = false;
+
+    bool mIsFinishAlmostAllCoins = false;
+
+    bool mIsFinishAllCoins = false;
+    bool mIsFinishAllExits = false;
+    bool mIsFinishEverything = false;
+
+    extern u8 *mPathUnlockData = nullptr;
+    extern u8 *mNodeUnlockData = nullptr;
 
     int sc_lastCourse[] = {
         -1,

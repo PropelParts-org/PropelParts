@@ -3,6 +3,7 @@
 
 #ifdef KOOPATLAS_ENABLED
 #include <propelparts/bases/d_s_koopatlas.hpp>
+#include <propelparts/bases/d_kp_lib.hpp>
 
 #include <game/bases/d_3d.hpp>
 #include <game/bases/d_a_player_manager.hpp>
@@ -25,7 +26,6 @@
 #include <constants/sound_list.h>
 
 void LoadLyt3DScene(void *);
-extern u8 MaybeFinishingLevel[2];
 
 dScKoopatlas_c *dScKoopatlas_c::m_instance = nullptr;
 
@@ -51,6 +51,12 @@ kmWrite32(0x800D52F0, 0x41820010);
 
 // Remove dScStage_c::setNextScene behavior(s) specific to the WORLD_MAP scene
 kmWrite16(0x8010252A, 0xFFFF);
+
+// Reset these in dGameCom::initGame()
+kmBranchDefCpp(0x800B2FF0, NULL, void) {
+    dKpLib::resetCourseData();
+    dKpLib::resetUnlockData();
+}
 
 STATE_DEFINE(dScKoopatlas_c, Limbo);
 STATE_DEFINE(dScKoopatlas_c, ContinueWait);
@@ -309,6 +315,12 @@ int dScKoopatlas_c::create() {
     OSReport("KP scene settings: %08x\n", mParam);
     SpammyReport("onCreate() called\n");
 
+    // These were formerly called by the File Selection screen
+    if (dScene_c::m_oldScene == fProfile::GAME_SETUP) {
+        dKpLib::resetCourseData();
+        dKpLib::resetUnlockData();
+    }
+
     SpammyReport("Freeing effects\n"); // Opening cutscene loads vs effects for some reason and fragments RAM too much for some maps
     EffectManager_c::resetResource(EffectManager_c::KIND_VS);
     EffectManager_c::freeBreff(EffectManager_c::KIND_VS);
@@ -393,7 +405,7 @@ int dScKoopatlas_c::create() {
         save->setCurrentWorld(6);
     }
 
-    if (MaybeFinishingLevel[0] == 7 && MaybeFinishingLevel[1] == 24 && save->isCourseDataFlag(7, 24, dMj2dGame_c::GOAL_NORMAL)) {
+    if ((dKpLib::mCurrWorld == 7) && (dKpLib::mCurrLevel == 24) && save->isCourseDataFlag(7, 24, dMj2dGame_c::GOAL_NORMAL)) {
         mCurrMapID = 7; // KoopaPlanetUnd
         save->setCurrentWorld(7);
         mAfterW8Castle = true;

@@ -18,43 +18,6 @@
 #include <game/bases/d_a_player_manager.hpp>
 #include <lib/MSL/math.h>
 
-u8 MaybeFinishingLevel[2] = {0xFF,0xFF};
-u8 LastLevelPlayed[2] = {0xFF,0xFF};
-bool CanFinishCoins = false;
-bool CanFinishExits = false;
-bool CanFinishWorld = false;
-bool CanFinishAlmostAllCoins = false;
-bool CanFinishAllCoins = false;
-bool CanFinishAllExits = false;
-bool CanFinishEverything = false;
-
-void ResetAllCompletionCandidates() {
-    // This is called by File Select, btw
-    MaybeFinishingLevel[0] = 0xFF;
-    LastLevelPlayed[0] |= 0x80;
-    CanFinishCoins = false;
-    CanFinishExits = false;
-    CanFinishWorld = false;
-    CanFinishAlmostAllCoins = false;
-    CanFinishAllCoins = false;
-    CanFinishAllExits = false;
-    CanFinishEverything = false;
-}
-
-// Note: These are relative to an upright Wii Remote
-int getPressedDir(int buttons) {
-    if (buttons & WPAD_BUTTON_UP) {
-        return 0;
-    } else if (buttons & WPAD_BUTTON_DOWN) {
-        return 1;
-    } else if (buttons & WPAD_BUTTON_RIGHT) {
-        return 2;
-    } else if (buttons & WPAD_BUTTON_LEFT) {
-        return 3;
-    }
-
-    return -1;
-}
 
 void dWMPathManager_c::setup() {
     dScKoopatlas_c *wm = dScKoopatlas_c::m_instance;
@@ -85,7 +48,7 @@ void dWMPathManager_c::setup() {
         mDoPlayAfterDeathAnim = true;
         daWMPlayer_c::m_instance->mVisible = false;
         dScStage_c::m_exitMode = dScStage_c::EXIT_CLEAR;
-    } else if ((dScStage_c::m_exitMode == dScStage_c::EXIT_CLEAR) && LastLevelPlayed[0] < 0x80 && !wm->mAfterW8Castle) {
+    } else if ((dScStage_c::m_exitMode == dScStage_c::EXIT_CLEAR) && (dKpLib::mCurrWorld != 0xFF) && !wm->mAfterW8Castle) {
         mDoPlayAfterWinAnim = true;
         daWMPlayer_c::m_instance->mVisible = false;
     }
@@ -227,16 +190,16 @@ void dWMPathManager_c::setup() {
     }
 
     // Did we just beat a level?
-    if (MaybeFinishingLevel[0] != 0xFF) {
-        if (save->isCourseDataFlag(MaybeFinishingLevel[0], MaybeFinishingLevel[1], dMj2dGame_c::GOAL_NORMAL)) {
+    if (dKpLib::mCurrWorld != 0xFF && dKpLib::mDoSavePrompt) {
+        if (save->isCourseDataFlag(dKpLib::mCurrWorld, dKpLib::mCurrLevel, dMj2dGame_c::GOAL_NORMAL)) {
             mRequestSave = true;
         }
     }
 
     // Have we got any completions?
-    if (LastLevelPlayed[0] < 0x80) {
-        u32 conds = save->getCourseDataFlag(LastLevelPlayed[0], LastLevelPlayed[1]);
-        dLevelInfo_c::entry_s *entry = dLevelInfo_c::s_info.searchBySlot(LastLevelPlayed[0], LastLevelPlayed[1]);
+    if (dKpLib::mCurrWorld != 0xFF) {
+        u32 conds = save->getCourseDataFlag(dKpLib::mCurrWorld, dKpLib::mCurrLevel);
+        dLevelInfo_c::entry_s *entry = dLevelInfo_c::s_info.searchBySlot(dKpLib::mCurrWorld, dKpLib::mCurrLevel);
 
         // How many exits?
         int exits = 0, maxExits = 0;
@@ -258,7 +221,7 @@ void dWMPathManager_c::setup() {
 
         // Now do all the message checks
         int flag = 0, totalFlag = 0;
-        if (CanFinishCoins) {
+        if (dKpLib::mIsFinishCoins) {
             totalFlag |= 1;
             if ((conds & dMj2dGame_c::COIN_MASK) == dMj2dGame_c::COIN_MASK) {
                 flag |= 1;
@@ -266,7 +229,7 @@ void dWMPathManager_c::setup() {
             }
         }
 
-        if (CanFinishExits) {
+        if (dKpLib::mIsFinishExits) {
             totalFlag |= 2;
             if (exits == maxExits) {
                 flag |= 2;
@@ -274,18 +237,18 @@ void dWMPathManager_c::setup() {
             }
         }
 
-        if (CanFinishWorld && flag == totalFlag) {
+        if (dKpLib::mIsFinishWorld && flag == totalFlag) {
             mRequestSave = true;
             mCompletionType = CMP_MSG_WORLD; 
         }
 
-        if (CanFinishAlmostAllCoins) {
+        if (dKpLib::mIsFinishAlmostAllCoins) {
             if ((conds & dMj2dGame_c::COIN_MASK) == dMj2dGame_c::COIN_MASK)
                 mCompletionType = CMP_MSG_GLOBAL_COINS_EXC_W9;
         }
 
         int gFlag = 0, gTotalFlag = 0;
-        if (CanFinishAllCoins) {
+        if (dKpLib::mIsFinishAllCoins) {
             gTotalFlag |= 1;
             if ((conds & dMj2dGame_c::COIN_MASK) == dMj2dGame_c::COIN_MASK) {
                 gFlag |= 1;
@@ -293,7 +256,7 @@ void dWMPathManager_c::setup() {
             }
         }
 
-        if (CanFinishAllExits) {
+        if (dKpLib::mIsFinishAllExits) {
             gTotalFlag |= 2;
             if (exits == maxExits) {
                 gFlag |= 2;
@@ -301,7 +264,7 @@ void dWMPathManager_c::setup() {
             }
         }
 
-        if (CanFinishEverything && gFlag == gTotalFlag) {
+        if (dKpLib::mIsFinishEverything && gFlag == gTotalFlag) {
             save->mTitleWorldNo = 3;
             save->mTitleLevelNo = 10;
 
@@ -310,7 +273,7 @@ void dWMPathManager_c::setup() {
         }
     }
 
-    ResetAllCompletionCandidates();
+    dKpLib::resetCourseData();
 
     if (wm->mAfterKamekCutscene || wm->mAfterW8Castle || wm->mIsEndingScene) {
         copyWorldDefToSave(wm->mMapData.findWorldDef(1));
@@ -319,42 +282,25 @@ void dWMPathManager_c::setup() {
     finalisePathUnlocks();
 }
 
-static u8 *sc_pathAvailabilityData = nullptr;
-static u8 *sc_nodeAvailabilityData = nullptr;
-
-// This is called by File Select
-void ClearOldPathAvailabilityData() {
-    if (sc_pathAvailabilityData) {
-        delete[] sc_pathAvailabilityData;
-        sc_pathAvailabilityData = nullptr;
-    }
-
-    if (sc_nodeAvailabilityData) {
-        delete[] sc_nodeAvailabilityData;
-        sc_nodeAvailabilityData = nullptr;
-    }
-}
-
 dWMPathManager_c::~dWMPathManager_c() {
-    bool entering8_25 = (MaybeFinishingLevel[0] == 7) && (MaybeFinishingLevel[1] == 24);
+    bool entering8_25 = (dKpLib::mCurrWorld == 7) && (dKpLib::mCurrLevel == 24);
     if (!mIsEnterLevel && !entering8_25) {
-        ClearOldPathAvailabilityData();
+        dKpLib::resetUnlockData();
     }
 
     if (mIsEnterLevel) {
-        ResetAllCompletionCandidates();
+        dKpLib::resetCourseData();
 
         dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
         int dispLvl = mpLevelEntry->mDisplayLevel;
         if ((dispLvl >= 21 && dispLvl <= 27 && dispLvl != 26) || (dispLvl >= 29 && dispLvl <= 42)) {
             if (!save->isCourseDataFlag(mpLevelEntry->mWorldNo, mpLevelEntry->mLevelNo, dMj2dGame_c::GOAL_NORMAL)) {
-                MaybeFinishingLevel[0] = mpLevelEntry->mWorldNo;
-                MaybeFinishingLevel[1] = mpLevelEntry->mLevelNo;
+                dKpLib::mDoSavePrompt = true;
             }
         }
 
-        LastLevelPlayed[0] = mpLevelEntry->mWorldNo;
-        LastLevelPlayed[1] = mpLevelEntry->mLevelNo;
+        dKpLib::mCurrWorld = mpLevelEntry->mWorldNo;
+        dKpLib::mCurrLevel = mpLevelEntry->mLevelNo;
 
         // Now, a fuckton of checks for the various possible things we can finish!
         dLevelInfo_c *li = &dLevelInfo_c::s_info;
@@ -460,17 +406,17 @@ dWMPathManager_c::~dWMPathManager_c() {
         // Check if we could obtain every star coin
         if ((conds & dMj2dGame_c::COIN_MASK) != dMj2dGame_c::COIN_MASK) {
             if ((coinCount + 1) == totalCoinCount) {
-                CanFinishCoins = true;
+                dKpLib::mIsFinishCoins = true;
                 everythingFlag |= 1;
             }
 
             if ((globalCoinCount + 1) == totalGlobalCoinCount) {
-                CanFinishAllCoins = true;
+                dKpLib::mIsFinishAllCoins = true;
                 gEverythingFlag |= 1;
             }
 
             if ((globalCoinCountExcW9 + 1) == totalGlobalCoinCountExcW9) {
-                CanFinishAlmostAllCoins = true;
+                dKpLib::mIsFinishAlmostAllCoins = true;
             }
         }
 
@@ -492,23 +438,23 @@ dWMPathManager_c::~dWMPathManager_c() {
 
         if ((elExits + 1) == elTotalExits) {
             if ((exitCount + 1) == totalExitCount) {
-                CanFinishExits = true;
+                dKpLib::mIsFinishExits = true;
                 everythingFlag |= 2;
             }
 
             if ((globalExitCount + 1) == totalGlobalExitCount) {
-                CanFinishAllExits = true;
+                dKpLib::mIsFinishAllExits = true;
                 gEverythingFlag |= 2;
             }
         }
 
         // And could we obtain EVERYTHING?
-        if ((CanFinishCoins || CanFinishExits) && everythingFlag == 3) {
-            CanFinishWorld = true;
+        if ((dKpLib::mIsFinishCoins || dKpLib::mIsFinishExits) && everythingFlag == 3) {
+            dKpLib::mIsFinishWorld = true;
         }
 
-        if ((CanFinishAllCoins || CanFinishAllExits) && gEverythingFlag == 3) {
-            CanFinishEverything = true;
+        if ((dKpLib::mIsFinishAllCoins || dKpLib::mIsFinishAllExits) && gEverythingFlag == 3) {
+            dKpLib::mIsFinishEverything = true;
         }
     }
 
@@ -519,11 +465,11 @@ cannotFinishAnything:
 }
 
 void dWMPathManager_c::unlockPaths() {
-    u8 *oldPathAvData = sc_pathAvailabilityData;
-    sc_pathAvailabilityData = new u8[mpPathLayer->mPathNum];
+    u8 *oldPathAvData = dKpLib::mPathUnlockData;
+    dKpLib::mPathUnlockData = new u8[mpPathLayer->mPathNum];
 
-    u8 *oldNodeAvData = sc_nodeAvailabilityData;
-    sc_nodeAvailabilityData = new u8[mpPathLayer->mNodeNum];
+    u8 *oldNodeAvData = dKpLib::mNodeUnlockData;
+    dKpLib::mNodeUnlockData = new u8[mpPathLayer->mNodeNum];
 
     SpammyReport("Unlocking paths\n");
 
@@ -531,7 +477,7 @@ void dWMPathManager_c::unlockPaths() {
     for (int i = 0; i < mpPathLayer->mPathNum; i++) {
         dKPPath_s *path = mpPathLayer->mpPaths[i];
 
-        sc_pathAvailabilityData[i] = path->mIsAvailable;
+        dKpLib::mPathUnlockData[i] = path->mIsAvailable;
 
         //SpammyReport("Path %d: %d\n", i, path->isAvailable);
         // If this path is not "always available", then nuke its alpha
@@ -570,7 +516,7 @@ void dWMPathManager_c::unlockPaths() {
             UnlockCmdReport("[%p] Cmd %d: Affected %d: Path: %p\n", in, cmdID, i, path);
             path->mIsAvailable = value ? dKPPath_s::AVAILABLE : dKPPath_s::NOT_AVAILABLE;
             UnlockCmdReport("[%p] Cmd %d: Affected %d: IsAvailable written\n", in, cmdID, i);
-            sc_pathAvailabilityData[pathID] = value ? dKPPath_s::AVAILABLE : dKPPath_s::NOT_AVAILABLE;
+            dKpLib::mPathUnlockData[pathID] = value ? dKPPath_s::AVAILABLE : dKPPath_s::NOT_AVAILABLE;
             UnlockCmdReport("[%p] Cmd %d: Affected %d: AvailabilityData written\n", in, cmdID, i);
             // NEWLY_AVAILABLE is set later, when that stuff is figured out
 
@@ -586,7 +532,7 @@ void dWMPathManager_c::unlockPaths() {
 
     for (int i = 0; i < mpPathLayer->mNodeNum; i++) {
         dKPNode_s *node = mpPathLayer->mpNodes[i];
-        sc_nodeAvailabilityData[i] = node->isUnlocked();
+        dKpLib::mNodeUnlockData[i] = node->isUnlocked();
 
         // Set Koopatlas-exclude "UNLOCKED" flag
         if ((node->mNodeType == node->LEVEL) && node->isUnlocked() && node->mLevelNo[1] != 99) {
@@ -603,8 +549,8 @@ void dWMPathManager_c::unlockPaths() {
 
     if (!wm->mIsEndingScene && (oldPathAvData || forceFlag)) {
         for (int i = 0; i < mpPathLayer->mPathNum; i++) {
-            if ((sc_pathAvailabilityData[i] > 0) && (forceFlag || oldPathAvData[i] == 0)) {
-                if (forceFlag && sc_pathAvailabilityData[i] == dKPPath_s::ALWAYS_AVAILABLE) {
+            if ((dKpLib::mPathUnlockData[i] > 0) && (forceFlag || oldPathAvData[i] == 0)) {
+                if (forceFlag && dKpLib::mPathUnlockData[i] == dKPPath_s::ALWAYS_AVAILABLE) {
                     continue;
                 }
     
@@ -619,7 +565,7 @@ void dWMPathManager_c::unlockPaths() {
 
         // Check nodes too
         for (int i = 0; i < mpPathLayer->mNodeNum; i++) {
-            if ((sc_nodeAvailabilityData[i] > 0) && (forceFlag || oldNodeAvData[i] == 0)) {
+            if ((dKpLib::mNodeUnlockData[i] > 0) && (forceFlag || oldNodeAvData[i] == 0)) {
                 dKPNode_s *node = mpPathLayer->mpNodes[i];
                 node->mIsNew = true;
                 mNewlyAvailableNodes++;
@@ -1035,8 +981,8 @@ void dWMPathManager_c::execute() {
             {10, 25, 1}, // SC right
         };
 
-        int w = (LastLevelPlayed[0] & 0x7F) + 1;
-        int l = LastLevelPlayed[1] + 1;
+        int w = dKpLib::mCurrWorld + 1;
+        int l = dKpLib::mCurrLevel + 1;
 
         for (int i = 0; i < 11; i++) {
             if (sc_lastCourseDir[i][0] == w && sc_lastCourseDir[i][1] == l) {
@@ -1070,9 +1016,7 @@ void dWMPathManager_c::execute() {
     }
 
     int pressed = dGameKey_c::m_instance->mRemocon[0]->mTriggeredButtons;
-
-    // Left, right, up, down
-    int pressedDir = getPressedDir(pressed);
+    int pressedDir = dKpLib::getPressedDir(pressed);
 
     if (mIsMoving) {
         moveThroughPath(pressedDir);
@@ -1586,7 +1530,7 @@ void dWMPathManager_c::moveThroughPath(int pressedDir) {
 
             // Should we continue here? (Requested by Jason)
             int held = dGameKey_c::m_instance->mRemocon[0]->mHoldButtons;
-            int pressedDir = getPressedDir(held);
+            int pressedDir = dKpLib::getPressedDir(held);
 
             if (pressedDir >= 0) {
                 // Use an exit if possible
