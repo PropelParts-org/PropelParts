@@ -49,6 +49,18 @@ public:
         return (section_s*)(((char*)mpData) + mpData->mSectionOffsets[index]);
     }
 
+    section_s *getSectionForLevel(entry_s *level);
+
+    int getSectionIndex(section_s *section) {
+        for (int i = 0; i < sectionCount(); i++) {
+            if (section == getSectionByIndex(i)) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
     const char *getNameForLevel(entry_s *entry) {
         return (const char*)mpData + entry->mNameOffset;
     }

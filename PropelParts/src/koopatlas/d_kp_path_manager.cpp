@@ -182,6 +182,36 @@ void dWMPathManager_c::setup() {
         }
     }
 
+    // Fix world info if we're on a fresh load of the map
+    if (wm->mIsLoadFromGameSetup) {
+        bool didFixInfo = false;
+        const dKPWorldDef_s *world = nullptr;
+
+        if (mpCurrNode->mNodeType == dKPNode_s::LEVEL) {
+            // Try the LevelInfo index stored in the world defs
+            dLevelInfo_c::entry_s *entry = dLevelInfo_c::s_info.searchBySlot(mpCurrNode->mLevelNo[0] - 1, mpCurrNode->mLevelNo[1] - 1);
+            dLevelInfo_c::section_s *sect = dLevelInfo_c::s_info.getSectionForLevel(entry);
+            world = wm->mMapData.findWorldDefByWorldID(dLevelInfo_c::s_info.getSectionIndex(sect));
+            didFixInfo = true;
+        } else if (save->mWorldDefKeyID != 0) {
+            int currKeyID = save->mWorldDefKeyID;
+            world = wm->mMapData.findWorldDef(save->mWorldDefKeyID);
+        } else {
+            // We can't do much besides grab the first world here
+            world = wm->mMapData.findWorldDef(1);
+            didFixInfo = true;
+        }
+
+        if (didFixInfo) {
+            copyWorldDefToSave(world);
+        }
+
+        // Write the info back to the savefile
+        if (didFixInfo) {
+            startNandSave(nullptr, false);
+        }
+    }
+
     // Setup node models
     for (int i = 0; i < mpPathLayer->mNodeNum; i++) {
         if (mpPathLayer->mpNodes[i]->mNodeType == dKPNode_s::LEVEL) {
@@ -1557,6 +1587,11 @@ void dWMPathManager_c::moveThroughPath(int pressedDir) {
 }
 
 void dWMPathManager_c::copyWorldDefToSave(const dKPWorldDef_s *world) {
+    if (world == nullptr) {
+        OSReport("copyWorldDefToSave: Specified world is null!\n");
+        return;
+    }
+
     dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
 
     // World Name

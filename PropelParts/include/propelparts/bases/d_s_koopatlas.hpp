@@ -132,6 +132,8 @@ public:
 
     bool mIsWarpZone;
     bool mMusicPersist;
+    bool mIsLoadFromGameSetup;
+
     int mAdjustYesNoText;
 
     static dScKoopatlas_c *m_instance;

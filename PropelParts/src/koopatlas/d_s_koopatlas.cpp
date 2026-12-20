@@ -323,6 +323,9 @@ int dScKoopatlas_c::create() {
     if (dScene_c::m_oldScene == fProfile::GAME_SETUP) {
         dKpLib::resetCourseData();
         dKpLib::resetUnlockData();
+
+        // Helper
+        mIsLoadFromGameSetup = true;
     }
 
     SpammyReport("Freeing effects\n"); // Opening cutscene loads vs effects for some reason and fragments RAM too much for some maps

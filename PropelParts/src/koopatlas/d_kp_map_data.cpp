@@ -320,4 +320,14 @@ const dKPWorldDef_s *dKPMapData_c::findWorldDef(int id) const {
 
     return nullptr;
 }
+
+const dKPWorldDef_s *dKPMapData_c::findWorldDefByWorldID(int id) const {
+    for (int i = 0; i < mpData->mWorldNum; i++) {
+        if (mpData->mpWorlds[i].mWorldID == id) {
+            return &mpData->mpWorlds[i];
+        }
+    }
+
+    return nullptr;
+}
 #endif

@@ -82,6 +82,21 @@ dLevelInfo_c::entry_s *dLevelInfo_c::searchByDisplayNum(int world, int level) {
     return nullptr;
 }
 
+dLevelInfo_c::section_s *dLevelInfo_c::getSectionForLevel(dLevelInfo_c::entry_s *level) {
+    for (int i = 0; i < sectionCount(); i++) {
+        section_s *sect = getSectionByIndex(i);
+
+        for (int j = 0; j < sect->mLevelNum; j++) {
+            entry_s *entry = &sect->mLevels[j];
+            if (entry == level) {
+                return sect;
+            }
+        }
+    }
+
+    return nullptr;
+}
+
 // Update game completion flags
 kmBranchDefCpp(0x801028D0, NULL, void) {
     dLevelInfo_c *li = &dLevelInfo_c::s_info;

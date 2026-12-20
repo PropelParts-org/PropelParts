@@ -251,6 +251,7 @@ public:
     bool load(const char *filename);
 
     const dKPWorldDef_s *findWorldDef(int id) const;
+    const dKPWorldDef_s *findWorldDefByWorldID(int id) const;
 
 private:
     void fixup();
