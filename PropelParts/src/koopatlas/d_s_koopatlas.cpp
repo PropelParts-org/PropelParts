@@ -58,6 +58,10 @@ kmBranchDefCpp(0x800B2FF0, NULL, void) {
     dKpLib::resetUnlockData();
 }
 
+// Prevent retail music system from playing anything
+// (This fixes a few edge-case bugs)
+kmWrite32(0x800696CC, 0x38600020);
+
 STATE_DEFINE(dScKoopatlas_c, Limbo);
 STATE_DEFINE(dScKoopatlas_c, ContinueWait);
 STATE_DEFINE(dScKoopatlas_c, Normal);
