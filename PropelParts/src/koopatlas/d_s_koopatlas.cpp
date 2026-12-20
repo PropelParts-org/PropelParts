@@ -250,7 +250,7 @@ sPhase_c::METHOD_RESULT_e WMInit_SetupExtra(void *ptr) {
 
     // Layout players
     for (int i = 0; i < 4; i++) {
-        void *ply = fBase_c::createChild(fProfile::WM_2D_PLAYER, wm, 0, 2);
+        void *ply = fBase_c::createChild(fProfile::WM_2D_PLAYER, wm, i, 2);
         wm->mpStockItem->mpPlayers[i] = ply;
         NPCHG_2DPLAYER(wm->mpNumberPeopleChange, i) = ply;
     }
