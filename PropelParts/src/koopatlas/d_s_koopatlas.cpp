@@ -1293,7 +1293,6 @@ void NewerMapDrawFunc() {
     m3d::drawOpa();
     m3d::drawXlu();
     m3d::drawDone(1);
-    m3d::setCurrentCamera(0);
     for (int i = 0; i < 4; i++) {
         EffectManager_c::draw(0, 0xB + i);
     }
