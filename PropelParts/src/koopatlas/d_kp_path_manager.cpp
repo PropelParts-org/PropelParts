@@ -18,7 +18,6 @@
 #include <game/bases/d_a_player_manager.hpp>
 #include <lib/MSL/math.h>
 
-
 void dWMPathManager_c::setup() {
     dScKoopatlas_c *wm = dScKoopatlas_c::m_instance;
 
@@ -799,7 +798,7 @@ void dWMPathManager_c::execute() {
                 daWMPlayer_c::m_instance->startAnimation(dPyMdlBase_c::ENDING_WAIT, 1.0f, 0.0f, 0.0f);
                 mWaitAfterInitialPlayerAnim = 60;
 
-                SndAudioMgr::sInstance->startSystemSe(SE_VOC_MA_CS_COURSE_MISS, 1);
+                SndAudioMgr::sInstance->startSystemSe(dKpLib::getPlayerSe("CS_COURSE_MISS"), 1);
             } else if (mDoPlayAfterWinAnim) {
                 daWMPlayer_c::m_instance->mVisible = true;
                 if (dScKoopatlas_c::m_instance->mAfterW8Castle) {
@@ -809,7 +808,7 @@ void dWMPathManager_c::execute() {
                     mWaitAfterInitialPlayerAnim = 38;
 
                     if (!wm->mIsEndingScene) {
-                        SndAudioMgr::sInstance->startSystemSe(SE_VOC_MA_CS_JUMP, 1);
+                        SndAudioMgr::sInstance->startSystemSe(dKpLib::getPlayerSe("CS_JUMP"), 1);
                     }
                 }
             }
@@ -928,7 +927,7 @@ void dWMPathManager_c::execute() {
     if (mDmGladDuration > 0) {
         mDmGladDuration--;
         if (mDmGladDuration == 60) {
-            SndAudioMgr::sInstance->startSystemSe(SE_VOC_MA_CLEAR_MULTI, 1);
+            SndAudioMgr::sInstance->startSystemSe(dKpLib::getPlayerSe("CLEAR_MULTI"), 1);
         } else if (mDmGladDuration == 0) {
             daWMPlayer_c::m_instance->startAnimation(dPyMdlBase_c::WAIT_SELECT, 1.0f, 0.0f, 0.0f);
         }
@@ -1114,7 +1113,7 @@ void dWMPathManager_c::startMovementTo(dKPPath_s *path) {
         {dPyMdlBase_c::JUMP, 1.0f, 10.0f, -1, 2.5f, SE_NULL, SE_PLY_JUMP, nullptr, nullptr},
 
         // Jump water (actually cannon)
-        {dPyMdlBase_c::DM_NOTICE, 1.0f, 10.0f, -1, -1.0f, SE_NULL, SE_VOC_MA_CANNON_SHOT, nullptr, nullptr},
+        {dPyMdlBase_c::DM_NOTICE, 1.0f, 10.0f, -1, -1.0f, SE_NULL, dKpLib::getPlayerSe("CANNON_SHOT"), nullptr, nullptr},
 
         // Ladder up, left, right
         {dPyMdlBase_c::PEA_PLANT, 1.2f, 10.0f, -0x7FFF, 1.5f, SE_PLY_FOOTNOTE_CS_ROCK_CLIMB, SE_NULL, nullptr, nullptr},
@@ -1143,7 +1142,7 @@ void dWMPathManager_c::startMovementTo(dKPPath_s *path) {
         {dPyMdlBase_c::RUN, 1.0f, 10.0f, -1, 1.0f, SE_NULL, SE_NULL, nullptr, nullptr},
 
         // Cannon 2
-        {dPyMdlBase_c::DM_NOTI_WAIT, 1.0f, 10.0f, -1, -1.0f, SE_NULL, SE_VOC_MA_CANNON_SHOT, nullptr, nullptr},
+        {dPyMdlBase_c::DM_NOTI_WAIT, 1.0f, 10.0f, -1, -1.0f, SE_NULL, dKpLib::getPlayerSe("CANNON_SHOT"), nullptr, nullptr},
 
         // Invisible, this is handled specially
         {dPyMdlBase_c::WAIT, 2.0f, 10.0f, -1, 1.0f, SE_NULL, SE_NULL, nullptr, nullptr},
@@ -1151,6 +1150,7 @@ void dWMPathManager_c::startMovementTo(dKPPath_s *path) {
 
     mIsJumping = ((path->mAnimation >= dKPPath_s::JUMP) && (path->mAnimation <= dKPPath_s::JUMP_SAND));
 
+    // TODO: Move this into player
     float playerScale = 1.6f;
     int playerMode = player->mpMdlMng->mpMdl->mPowerupID;
 
@@ -1235,7 +1235,7 @@ void dWMPathManager_c::startMovementTo(dKPPath_s *path) {
             if (!mIsSwimming) {
                 nw4r::snd::SoundHandle something;
                 if (mIsFirstPathDone) {
-                    SndAudioMgr::sInstance->startSystemSe(SE_VOC_MA_PNGN_SLIDE, 1);
+                    SndAudioMgr::sInstance->startSystemSe(dKpLib::getPlayerSe("PNGN_SLIDE"), 1);
                 }
 
                 SndAudioMgr::sInstance->startSound(&mPenguinSlideSnd, SE_EMY_PENGUIN_SLIDE, 1);
@@ -1261,7 +1261,7 @@ void dWMPathManager_c::startMovementTo(dKPPath_s *path) {
 
             if (sc_animations[id].mInitialSound == SE_PLY_JUMP) {
                 nw4r::snd::SoundHandle handle;
-                SndAudioMgr::sInstance->startSound(&handle, SE_VOC_MA_CS_JUMP, 1);
+                SndAudioMgr::sInstance->startSound(&handle, dKpLib::getPlayerSe("CS_JUMP"), 1);
                 handle.SetPitch((playerMode == POWERUP_MINI_MUSHROOM) ? 1.5f : 1.0f);
             }
         }
@@ -1654,9 +1654,11 @@ void dWMPathManager_c::activatePoint() {
 
         SndAudioMgr::sInstance->startSystemSe(SE_SYS_GAME_START, 1);
 
-        int miniSound = (daPyMng_c::mPlayerMode[0] == POWERUP_MINI_MUSHROOM) ? SE_VOC_MA_PLAYER_DECIDE_MAME: SE_VOC_MA_CS_COURSE_IN;
         nw4r::snd::SoundHandle vocHandle;
-        SndAudioMgr::sInstance->startSound(&vocHandle, miniSound, 1);
+        SndAudioMgr::sInstance->startSound(&vocHandle, dKpLib::getPlayerSe("CS_COURSE_IN"), 1);
+        if (daPyMng_c::mPlayerMode[daPyMng_c::mPlayerType[0]] == POWERUP_MINI_MUSHROOM) {
+            vocHandle.SetPitch(1.5f);
+        }
 
         daWMPlayer_c::m_instance->startAnimation(dPyMdlBase_c::COURSE_IN, 1.2, 10.0, 0.0);
         daWMPlayer_c::m_instance->setTargetRotY(0);

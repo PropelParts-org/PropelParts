@@ -9,10 +9,19 @@
 
 class daWMPlayer_c : public dBaseActor_c {
 public:
+    enum SCALE_MODE_e {
+        MODE_NONE,
+        MODE_GROW,
+        MODE_SHRINK
+    };
+
     int create();
     int doDelete();
     int execute();
     int draw();
+
+    void createMdl();
+    void refreshMdl();
 
     void bindPats();
     void startAnimation(int id, float frame, float unk, float updateRate);
@@ -40,6 +49,7 @@ public:
 
     int mSoundID;
     int mTimer;
+    int mPlayerType;
 
     const char *mpEffectName;
 
@@ -47,9 +57,13 @@ public:
     bool mIsSound;
     bool mIsStep;
     bool mIsSpinning;
+    u8 mScaleMode; // See SCALE_MODE_e
 
     s16 mTargetAngle;
 
     static daWMPlayer_c *m_instance;
+    static const char *sc_modelName[];
+    static const char *sc_anmPatName[];
+    static const float sc_patFrames[];
 };
 #endif

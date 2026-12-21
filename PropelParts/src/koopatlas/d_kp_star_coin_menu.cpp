@@ -544,7 +544,7 @@ void dWMStarCoin_c::executeState_Wait() {
         if (!enableHardMode) {
             enableHardMode = true;
             OSReport("Hard Mode enabled!\n");
-            SndAudioMgr::sInstance->startSystemSe(SE_VOC_MA_CS_COURSE_IN_HARD, 1);
+            SndAudioMgr::sInstance->startSystemSe(dKpLib::getPlayerSe("CS_COURSE_IN_HARD"), 1);
 
             showSecretMessage(L"Hard Mode", linesOn, ARRAY_SIZE(linesOn));
         } else {
@@ -565,7 +565,7 @@ void dWMStarCoin_c::executeState_Wait() {
 
             if (secretCode[secretCodeIndex] == 0) {
                 secretCodeIndex = 0;
-                SndAudioMgr::sInstance->startSystemSe(SE_VOC_MA_THANK_YOU, 1);
+                SndAudioMgr::sInstance->startSystemSe(dKpLib::getPlayerSe("GET_STAR"), 1);
 
                 static const wchar_t *linesOn[] = {
                     L"The experimental Replay",
@@ -610,7 +610,7 @@ void dWMStarCoin_c::executeState_Wait() {
             enableDebugMode = !enableDebugMode;
 
             if (enableDebugMode) {
-                SndAudioMgr::sInstance->startSystemSe(SE_VOC_MA_GET_PRIZE, 1);
+                SndAudioMgr::sInstance->startSystemSe(dKpLib::getPlayerSe("GET_PRIZE"), 1);
 
                 static const wchar_t *msg[] = {
                     L"You've found the Totally",

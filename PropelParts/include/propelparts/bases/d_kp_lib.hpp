@@ -23,6 +23,9 @@ namespace dKpLib {
     // Resets the unlocked path/node arrays
     void resetUnlockData();
 
+    // Returns a sound ID for Player 1
+    ulong getPlayerSe(char *suffix);
+
     // Current course
     extern u8 mCurrWorld;
     extern u8 mCurrLevel;

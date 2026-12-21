@@ -8,6 +8,8 @@
 #include <types.h>
 #include <constants/sound_list.h>
 
+#include <game/bases/d_lyttextBox.hpp>
+
 extern int DWORD_8093CDF0;
 extern int mPlayerType__9daPyMng_c[4];
 
@@ -333,22 +335,9 @@ kmBranchDefAsm(0x8079fae0, 0x8079fae4) {
     blr
 }
  
-// ChangePSELBmgForPlayerCount
-kmBranchDefAsm(0x807A10C8, 0x807A10CC) {
-    nofralloc
 
-	cmpwi 	r0, 1
-	beq 	ChangePSELBmgForPlayerCount_1P
 
-	li 		r6, 0x1C // Original instruction
-	b 		ChangePSELBmgForPlayerCount_Out
 
-    ChangePSELBmgForPlayerCount_1P:
-	li 		r6, 0x63
-
-    ChangePSELBmgForPlayerCount_Out:
-	blr
-}
 
 // DontForceSetP1MarioPos1
 kmWriteNop(0x807A068C);

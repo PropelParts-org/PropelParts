@@ -5,6 +5,10 @@
 #include <propelparts/bases/d_kp_lib.hpp>
 #include <game/bases/d_save_mng.hpp>
 #include <game/mLib/m_pad.hpp>
+#include <constants/sound_list.h>
+
+#include <game/bases/d_a_player_manager.hpp>
+#include <game/snd/snd_audio_mgr.hpp>
 
 namespace dKpLib {
 
@@ -93,6 +97,31 @@ namespace dKpLib {
             delete[] dKpLib::mNodeUnlockData;
             dKpLib::mNodeUnlockData = nullptr;
         }
+    }
+
+    ulong getPlayerSe(char *suffix) {
+        static const char *sc_sndPlyGroup[] = {
+            "MA", "LU", "KO", "KO2"
+        };
+
+        int playerType = daPyMng_c::mPlayerType[0];
+
+        // CS_COURSE_IN is empty for other players
+        if (!strcmp(suffix, "CS_COURSE_IN") && (playerType != PLAYER_MARIO)) {
+            strcat(suffix, "_MULTI");
+        }
+
+        // Similarly, CS_COURSE_IN_HARD is empty for the other players too
+        if (!strcmp(suffix, "CS_COURSE_IN_HARD") && (playerType != PLAYER_MARIO)) {
+            suffix = "CS_COURSE_IN_MULTI";
+        }
+
+        // Assemble a string
+        char soundLabel[64];
+        sprintf(soundLabel, "SE_VOC_%s_%s", sc_sndPlyGroup[playerType], suffix);
+
+        // Return the matching sound ID
+        return SndAudioMgr::sInstance->mpSndArc->ConvertLabelStringToSoundId(soundLabel);
     }
 
     u8 mCurrWorld = 0xFF;

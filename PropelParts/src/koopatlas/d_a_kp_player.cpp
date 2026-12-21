@@ -9,9 +9,11 @@
 #include <game/sLib/s_lib.hpp>
 #include <game/snd/snd_audio_mgr.hpp>
 
-static const char *sc_modelName[] = {"MB_model", "SMB_model", "PLMB_model", "PMB_model"};
-static const char *sc_anmPatName[] = {"PB_switch_swim", "PB_switch_swim", "PLMB_switch_swim", "PLB_switch_swim"};
-static const float sc_patFrames[] = {0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 2.0f, 3.0f};
+// TODO: Make player grow/shrink like on retail maps
+
+const char *daWMPlayer_c::sc_modelName[] = {"MB_model", "SMB_model", "PLMB_model", "PMB_model"};
+const char *daWMPlayer_c::sc_anmPatName[] = {"PB_switch_swim", "PB_switch_swim", "PLMB_switch_swim", "PLB_switch_swim"};
+const float daWMPlayer_c::sc_patFrames[] = {0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 2.0f, 3.0f};
 
 daWMPlayer_c *daWMPlayer_c::m_instance = nullptr;
 
@@ -25,26 +27,8 @@ daWMPlayer_c *daWMPlayer_c_classInit() {
 kmWritePointer(0x80988DDC, &daWMPlayer_c_classInit);
 
 int daWMPlayer_c::create() {
-    mpMdlMng = new dPyMdlMng_c(dPyMdlMng_c::MODEL_MARIO);
-    dPlayerMdl_c *pyMdl = (dPlayerMdl_c*)mpMdlMng->mpMdl;
-
-    pyMdl->mSceneType = 1; // World Map
-    pyMdl->mPlayerNo = PLAYER_MARIO;
-    pyMdl->mAllocator.createFrmHeap(0xC000, mHeap::g_gameHeaps[0], 0, 0x20);
-    pyMdl->createModel();
-
-    // Setup the TexPAT anims
-    /*for (int i = 0; i < 4; i++) {
-        nw4r::g3d::ResMdl resMdl = pyMdl->mModelResFile.GetResMdl(sc_modelName[i]);
-        nw4r::g3d::ResAnmTexPat resPat = pyMdl->mModelResFile.GetResAnmTexPat(sc_anmPatName[i]);
-
-        mAnmTexPats[i].create(resMdl, resPat, &pyMdl->mAllocator, 0, 1);
-    }*/
-
-    pyMdl->mAllocator.adjustFrmHeap();
-    pyMdl->initialize();
-
-    pyMdl->setAnm(dPyMdlBase_c::WAIT, 1.2f, 10.0f, 0.0f);
+    createMdl();
+    startAnimation(dPyMdlBase_c::WAIT, 1.2f, 10.0f, 0.0f);
 
     mVec3_c pos(0.0f, 100.0f, -100.0f);
     mAng3_c angle(0, 0, 0);
@@ -62,19 +46,24 @@ int daWMPlayer_c::create() {
     mSoundID = 0;
     mTimer = 0;
     mJumpOffset = 0.0f;
-    return true;
+    return SUCCEEDED;
 }
 
 int daWMPlayer_c::doDelete() {
     delete mpMdlMng;
-    return true;
+    return SUCCEEDED;
 }
 
 int daWMPlayer_c::execute() {
-    if (daPyMng_c::mCreateItem[0] & CREATE_ITEM_STAR_POWER) {
+    u32 createItem = daPyMng_c::mCreateItem[daPyMng_c::mPlayerType[0]];
+    if (mVisible && (createItem & CREATE_ITEM_STAR_POWER)) {
         mpMdlMng->mpMdl->onStarAnm();
         mpMdlMng->mpMdl->onStarEffect();
         dKPMusic::playStarMusic();
+    } else {
+        mpMdlMng->mpMdl->offStarAnm();
+        mpMdlMng->mpMdl->offStarEffect();
+        dKPMusic::stopStarMusic();
     }
 
     if (mIsSpinning) {
@@ -87,6 +76,21 @@ int daWMPlayer_c::execute() {
 
     if (wm->mapIsRunning()) {
         wm->mPathManager.execute();
+    }
+
+    if (mScaleMode != MODE_NONE) {
+        float step = (mScaleMode == MODE_GROW) ? 0.2f : -0.2f;
+        float scale = mScale.x + step;
+
+        if ((mScaleMode == MODE_SHRINK) && mScale.x < 0.0f) {
+            scale = 0.0f;
+            mScaleMode = MODE_NONE;
+        } else if (mScale.x > 1.6f) {
+            scale = 1.6f;
+            mScaleMode = MODE_NONE;
+        }
+
+        mScale.x = mScale.y = mScale.z = scale;
     }
 
     mpMdlMng->play();
@@ -133,22 +137,48 @@ int daWMPlayer_c::execute() {
         }
     }
 
-    return true;
+    return SUCCEEDED;
 }
 
 int daWMPlayer_c::draw() {
-    if (!mVisible) {
-        return true;
+    if (mVisible && !dScKoopatlas_c::m_instance->mIsEndingScene) {
+        mpMdlMng->draw();
     }
-
-    if (dScKoopatlas_c::m_instance->mIsEndingScene) {
-        return true;
-    }
-
-    mpMdlMng->draw();
-    return true;
+    
+    return SUCCEEDED;
 }
 
+void daWMPlayer_c::createMdl() {
+    PLAYER_TYPE_e type = daPyMng_c::mPlayerType[0];
+    mPlayerType = type;
+
+    mpMdlMng = new dPyMdlMng_c((dPyMdlMng_c::ModelType_e)type);
+    dPlayerMdl_c *pyMdl = (dPlayerMdl_c*)mpMdlMng->mpMdl;
+
+    pyMdl->mSceneType = 1; // World Map
+    pyMdl->mPlayerNo = type;
+    pyMdl->mAllocator.createFrmHeap(0xC000, mHeap::g_gameHeaps[0], 0, 0x20);
+    pyMdl->createModel();
+
+    // Setup the TexPAT anims
+    /*for (int i = 0; i < 4; i++) {
+        nw4r::g3d::ResMdl resMdl = pyMdl->mModelResFile.GetResMdl(sc_modelName[i]);
+        nw4r::g3d::ResAnmTexPat resPat = pyMdl->mModelResFile.GetResAnmTexPat(sc_anmPatName[i]);
+
+        mAnmTexPats[i].create(resMdl, resPat, &pyMdl->mAllocator, 0, 1);
+    }*/
+
+    pyMdl->mAllocator.adjustFrmHeap();
+    pyMdl->initialize();
+}
+
+void daWMPlayer_c::refreshMdl() {
+    delete mpMdlMng;
+
+    createMdl();
+    mpMdlMng->mpMdl->setAnm(mCurrAnim, mCurrFrame, mCurrUnk, mCurrRate);
+    mpMdlMng->mpMdl->setPlayerMode(daPyMng_c::mPlayerMode[daPyMng_c::mPlayerType[0]]);
+}
 
 void daWMPlayer_c::startAnimation(int id, float frame, float unk, float rate) {
     if ((id == mCurrAnim) && (frame == mCurrFrame) && (unk == mCurrUnk) && (rate == mCurrRate)) {

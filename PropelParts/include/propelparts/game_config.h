@@ -14,13 +14,13 @@
 
 #define NO_SUPER_GUIDE
 
-//#define PLAYER_1_CAN_CHANGE_CHARACTER
+#define PLAYER_1_CAN_CHANGE_CHARACTER
 
 //#define NO_LIFE_DECREMENT
 
 //#define NO_TIMER
 
-#define NEWER_FILE_SELECT
+//#define NEWER_FILE_SELECT
 
 //#define QUICK_RESTART
 

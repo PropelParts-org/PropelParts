@@ -268,7 +268,7 @@ sPhase_c::METHOD_RESULT_e WMInit_SetupExtra(void *ptr) {
     // Need a player before we can set up paths
     SpammyReport("Creating Player\n");
     wm->mpPlayer = (daWMPlayer_c*)fBase_c::createChild(fProfile::WM_PLAYER, wm, 0, 2);
-    wm->mpPlayer->mpMdlMng->mpMdl->setPlayerMode(daPyMng_c::mPlayerMode[0]);
+    wm->mpPlayer->mpMdlMng->mpMdl->setPlayerMode(daPyMng_c::mPlayerMode[daPyMng_c::mPlayerType[0]]);
     wm->mpPlayer->bindPats();
     wm->mpPlayer->mpMdlMng->mpMdl->setAnm(dPyMdlBase_c::WAIT, 1.2f, 10.0f, 0.0f);
 
@@ -554,11 +554,13 @@ void dScKoopatlas_c::executeState_Normal() {
     int pressed = dGameKey_c::m_instance->mRemocon[0]->mTriggeredButtons;
 
     if (pressed & WPAD_BUTTON_1) {
+        mpPlayer->mScaleMode = daWMPlayer_c::MODE_SHRINK;
         mpStockItem->mIsVisible = true;
         mStateMgr.changeState(StateID_PowerupsWait);
         SndAudioMgr::sInstance->startSystemSe(SE_SYS_DECIDE, 1);
         mpHud->hideAll();
     } else if (pressed & WPAD_BUTTON_PLUS) {
+        mpPlayer->mScaleMode = daWMPlayer_c::MODE_SHRINK;
         CSMENU_ACTIVE(mpCourseSelectMenu) = true;
         mStateMgr.changeState(StateID_CSMenu);
         SndAudioMgr::sInstance->startSystemSe(SE_SYS_PAUSE, 1);
@@ -636,6 +638,7 @@ void dScKoopatlas_c::executeState_CSMenu() {
 
         } else {
             mpHud->unhideAll();
+            mpPlayer->mScaleMode = daWMPlayer_c::MODE_GROW;
             mStateMgr.changeState(StateID_Normal);
         }
     }
@@ -699,6 +702,7 @@ void dScKoopatlas_c::executeState_TitleConfirmHitWait() {
     if (!mpYesNoWindow->mIsAnimating) {
         if (mpYesNoWindow->getCursorPos() == 1) {
             mStateMgr.changeState(StateID_Normal);
+            mpPlayer->mScaleMode = daWMPlayer_c::MODE_GROW;
             mpHud->unhideAll();
         } else {
             mStateMgr.changeState(StateID_Limbo);
@@ -740,12 +744,14 @@ void dScKoopatlas_c::executeState_PlayerChangeWait() {
             for (int i = 0; i < 4; i++) {
                 bool isEntry = dGameCom::PlayerEnterCheck(i);
                 daPyMng_c::mPlayerEntry[i] = isEntry ? 1 : 0;
-                if (!isEntry) {
-                    daPyMng_c::mCreateItem[i] = 0;
-                }
+            }
+
+            if (mpPlayer->mPlayerType != daPyMng_c::mPlayerType[0]) {
+                mpPlayer->refreshMdl();
             }
 
             mStateMgr.changeState(StateID_Normal);
+            mpPlayer->mScaleMode = daWMPlayer_c::MODE_GROW;
             mpHud->unhideAll();
         }
     }
@@ -785,10 +791,11 @@ void dScKoopatlas_c::initializeState_PowerupsWait() { }
 
 void dScKoopatlas_c::executeState_PowerupsWait() {
     if (!mpStockItem->mIsVisible) {
-        mpPlayer->mpMdlMng->mpMdl->setPlayerMode(daPyMng_c::mPlayerMode[0]);
+        mpPlayer->mpMdlMng->mpMdl->setPlayerMode(daPyMng_c::mPlayerMode[daPyMng_c::mPlayerType[0]]);
         mpPlayer->bindPats();
 
         mStateMgr.changeState(StateID_Normal);
+        mpPlayer->mScaleMode = daWMPlayer_c::MODE_GROW;
         mpHud->unhideAll();
     }
 }
@@ -817,6 +824,7 @@ void dScKoopatlas_c::initializeState_CoinsWait() { }
 void dScKoopatlas_c::executeState_CoinsWait() {
     if (!mpStarCoins->mIsVisible) {
         mStateMgr.changeState(StateID_Normal);
+        mpPlayer->mScaleMode = daWMPlayer_c::MODE_GROW;
         mpHud->unhideAll();
     }
 }
@@ -880,6 +888,7 @@ void dScKoopatlas_c::executeState_SaveWindowClose() {
     if (!mpYesNoWindow->getIsActive()) {
         if (mpYesNoWindow->getCursorPos() == 1) {
             mStateMgr.changeState(StateID_Normal);
+            mpPlayer->mScaleMode = daWMPlayer_c::MODE_GROW;
             mpHud->unhideAll();
         } else {
             mStateMgr.changeState(StateID_SaveDo);
@@ -931,6 +940,7 @@ void dScKoopatlas_c::initializeState_SaveEndCloseWait() { }
 void dScKoopatlas_c::executeState_SaveEndCloseWait() {
     if (!mpYesNoWindow->mIsAnimating) {
         mStateMgr.changeState(StateID_Normal);
+        mpPlayer->mScaleMode = daWMPlayer_c::MODE_GROW;
         mpHud->unhideAll();
     }
 }
@@ -995,6 +1005,7 @@ void dScKoopatlas_c::executeState_QuickSaveWindowClose() {
     if (!mpYesNoWindow->getIsActive()) {
         if (mpYesNoWindow->getCursorPos() == 1) {
             mStateMgr.changeState(StateID_Normal);
+            mpPlayer->mScaleMode = daWMPlayer_c::MODE_GROW;
             mpHud->unhideAll();
         } else {
             mStateMgr.changeState(StateID_QuickSaveDo);
@@ -1045,6 +1056,7 @@ void dScKoopatlas_c::executeState_QuickSaveEndCloseWait() {
     if (!mpYesNoWindow->mIsAnimating) {
         if (mpYesNoWindow->getCursorPos() == 1) {
             mStateMgr.changeState(StateID_Normal);
+            mpPlayer->mScaleMode = daWMPlayer_c::MODE_GROW;
             mpHud->unhideAll();
         } else {
             mStateMgr.changeState(StateID_Limbo);

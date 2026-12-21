@@ -207,4 +207,16 @@ void dKPMusic::playStarMusic() {
     SndAudioMgr::sInstance->startSound(&s_starHandle, SE_BGM_CS_STAR, 1);
     s_starPlaying = true;
 }
+
+void dKPMusic::stopStarMusic() {
+	if (!s_starPlaying) {
+		return;
+    }
+
+	if (s_starHandle.IsAttachedSound()) {
+		s_starHandle.Stop(15);
+    }
+
+	s_starPlaying = false;
+}
 #endif
