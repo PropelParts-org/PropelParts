@@ -3,6 +3,10 @@
 
 #ifdef KOOPATLAS_ENABLED
 #include <game/bases/d_dvd.hpp>
+#include <game/bases/d_continue.hpp>
+#include <game/bases/d_course_select_menu.hpp>
+#include <game/bases/d_easy_pairing.hpp>
+#include <game/bases/d_number_of_people_change.hpp>
 #include <game/bases/d_scene.hpp>
 #include <game/bases/d_SelectCursor.hpp>
 #include <game/bases/d_stock_item.hpp>
@@ -103,14 +107,14 @@ public:
     sPhase_c mInitPhase;
     sFStateMgr_c<dScKoopatlas_c, sStateMethodUsr_FI_c> mStateMgr;
 
-    void *mpCourseSelectMenu;
+    dCourseSelectMenu_c *mpCourseSelectMenu;
     dSelectCursor_c *mpSelectCursor;
-    void *mpNumberPeopleChange;
+    dNumberOfPeopleChange_c *mpNumberPeopleChange;
     dYesNoWindow_c *mpYesNoWindow;
-    void *mpContinue;
+    dContinue_c *mpContinue;
     dStockItem_c *mpStockItem;
     dStockItemShadow_c *mpStockItemShadow;
-    void *mpEasyPairing;
+    dEasyPairing_c *mpEasyPairing;
 
     daWMPlayer_c *mpPlayer;
     dWMHud_c *mpHud;

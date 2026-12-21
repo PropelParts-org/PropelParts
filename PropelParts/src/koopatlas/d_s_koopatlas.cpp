@@ -120,38 +120,6 @@ dScKoopatlas_c::dScKoopatlas_c() : mInitPhase(sc_phaseMethod, ARRAY_SIZE(sc_phas
     mpPhase = &mInitPhase;
 }
 
-#define EASYP_SETUP_DONE(ep) (*((bool*)(((u32)(ep))+0x278)))
-#define EASYP_ACTIVE(ep) (*((bool*)(((u32)(ep))+0x279)))
-
-#define CSMENU_SETUP_DONE(csm) (*((bool*)(((u32)(csm))+0x270)))
-#define CSMENU_ACTIVE(csm) (*((bool*)(((u32)(csm))+0x271)))
-#define CSMENU_CHOICE_OK(csm) (*((bool*)(((u32)(csm))+0x272)))
-#define CSMENU_UNK(csm) (*((bool*)(((u32)(csm))+0x273)))
-#define CSMENU_CURRENT(csm) (*((int*)(((u32)(csm))+0x268)))
-
-#define NPCHG_SETUP_DONE(npc) (*((bool*)(((u32)(npc))+0x67C)))
-#define NPCHG_ACTIVE(npc) (*((bool*)(((u32)(npc))+0x67E)))
-#define NPCHG_HIDE_FOR_EASYP(npc) (*((bool*)(((u32)(npc))+0x67F)))
-#define NPCHG_READY(npc) (*((bool*)(((u32)(npc))+0x680)))
-#define NPCHG_CCSB(npc,idx) (((void**)(((u32)(npc))+0x74))[(idx)])
-#define NPCHG_CCSC(npc,idx) (((void**)(((u32)(npc))+0x84))[(idx)])
-#define NPCHG_CCSA(npc,idx) (((void**)(((u32)(npc))+0x94))[(idx)])
-#define NPCHG_CCI(npc,idx) (((void**)(((u32)(npc))+0xA4))[(idx)])
-#define NPCHG_2DPLAYER(npc,idx) (((void**)(((u32)(npc))+0x64C))[(idx)])
-
-#define CCSB_ACTIVE(ccsb) (*((bool*)(((u32)(ccsb))+0x29C)))
-
-#define CCSC_ACTIVE(ccsc) (*((bool*)(((u32)(ccsc))+0x2A1)))
-
-#define PLAYER2D_SHOW_EASY_PAIRING(p2d) (*((bool*)(((u32)(p2d))+0x264)))
-
-#define CONT_LIVES(cont,idx) (((int*)(((u32)(cont))+0x2B8))[(idx)])
-#define CONT_SETUP_DONE(cont) (*((bool*)(((u32)(cont))+0x2D4)))
-#define CONT_UNK1(cont) (*((bool*)(((u32)(cont))+0x2D5)))
-#define CONT_UNK2(cont) (*((bool*)(((u32)(cont))+0x2D6)))
-#define CONT_DONE(cont) (*((bool*)(((u32)(cont))+0x2D7)))
-#define CONT_UNK3(cont) (*((bool*)(((u32)(cont))+0x2E0)))
-
 sPhase_c::METHOD_RESULT_e WMInit_StartLoading(void *ptr) {
     SpammyReport("WMInit_StartLoading called\n");
     dAudio::loadSceneSnd();
@@ -227,14 +195,14 @@ sPhase_c::METHOD_RESULT_e WMInit_SetupWait(void *ptr) {
     dScKoopatlas_c *wm = (dScKoopatlas_c*)ptr;
 
     bool success = true;
-    success &= CSMENU_SETUP_DONE(wm->mpCourseSelectMenu);
+    success &= wm->mpCourseSelectMenu->mHasLayoutLoaded;
     success &= wm->mpSelectCursor->mHasLoadedLayout;
-    success &= NPCHG_SETUP_DONE(wm->mpNumberPeopleChange);
+    success &= wm->mpNumberPeopleChange->mHasLayoutLoaded;
     success &= wm->mpYesNoWindow->getLayoutLoaded();
-    success &= CONT_SETUP_DONE(wm->mpContinue);
+    success &= wm->mpContinue->mHasLayoutLoaded;
     success &= wm->mpStockItem->mHasLayoutLoaded;
     success &= wm->mpStockItemShadow->mHasLayoutLoaded;
-    success &= EASYP_SETUP_DONE(wm->mpEasyPairing);
+    success &= wm->mpEasyPairing->mHasLayoutLoaded;
 
     return (success) ? sPhase_c::OK : sPhase_c::WAIT;
 }
@@ -245,18 +213,17 @@ sPhase_c::METHOD_RESULT_e WMInit_SetupExtra(void *ptr) {
 
     // Check if we need to handle Continue
     if (dGameCom::chkContinue()) {
-        SpammyReport("continue is activated\n");
+        SpammyReport("Showing Continues\n");
         wm->mStateMgr.changeState(wm->StateID_ContinueWait);
     } else {
-        SpammyReport("continue is not activated\n");
         wm->mStateMgr.changeState(wm->StateID_Normal);
     }
 
     // Layout players
     for (int i = 0; i < 4; i++) {
-        void *ply = fBase_c::createChild(fProfile::WM_2D_PLAYER, wm, i, 2);
+        da2DPlayer_c *ply = (da2DPlayer_c*)fBase_c::createChild(fProfile::WM_2D_PLAYER, wm, i, 2);
         wm->mpStockItem->mpPlayers[i] = ply;
-        NPCHG_2DPLAYER(wm->mpNumberPeopleChange, i) = ply;
+        wm->mpNumberPeopleChange->mpPlayers[i] = ply;
     }
 
     // Powerup items for StockItem
@@ -352,35 +319,35 @@ int dScKoopatlas_c::create() {
     mpSelectCursor = (dSelectCursor_c*)fBase_c::createChild(fProfile::SELECT_CURSOR, this, 0, 0);
 
     SpammyReport("COURSE_SELECT_MENU\n");
-    mpCourseSelectMenu = fBase_c::createChild(fProfile::COURSE_SELECT_MENU, this, 0, 0);
+    mpCourseSelectMenu = (dCourseSelectMenu_c*)fBase_c::createChild(fProfile::COURSE_SELECT_MENU, this, 0, 0);
 
     SpammyReport("YES_NO_WINDOW\n");
     mpYesNoWindow = (dYesNoWindow_c*)fBase_c::createChild(fProfile::YES_NO_WINDOW, this, 0, 0);
 
     SpammyReport("NUMBER_OF_PEOPLE_CHANGE\n");
-    mpNumberPeopleChange = fBase_c::createChild(fProfile::NUMBER_OF_PEOPLE_CHANGE, this, 0, 0);
+    mpNumberPeopleChange = (dNumberOfPeopleChange_c*)fBase_c::createChild(fProfile::NUMBER_OF_PEOPLE_CHANGE, this, 0, 0);
 
     for (int i = 0; i < 4; i++) {
         SpammyReport("SELECT_BASE %d\n", i);
-        void *ccsb = fBase_c::createChild(fProfile::CHARACTER_CHANGE_SELECT_BASE, this, i, 0);
-        
+        dCharacterChangeSelectBase_c *ccsb = (dCharacterChangeSelectBase_c*)fBase_c::createChild(fProfile::CHARACTER_CHANGE_SELECT_BASE, this, i, 0);
+
         SpammyReport("SELECT_CONTENTS %d\n", i);
-        void *ccsc = fBase_c::createChild(fProfile::CHARACTER_CHANGE_SELECT_CONTENTS, this, i, 0);
-        
+        dCharacterChangeSelectContents_c *ccsc = (dCharacterChangeSelectContents_c*)fBase_c::createChild(fProfile::CHARACTER_CHANGE_SELECT_CONTENTS, this, i, 0);
+
         SpammyReport("SELECT_ARROW %d\n", i);
         void *ccsa = fBase_c::createChild(fProfile::CHARACTER_CHANGE_SELECT_ARROW, this, i, 0);
-        
+
         SpammyReport("INDICATOR %d\n", i);
         void *cci = fBase_c::createChild(fProfile::CHARACTER_CHANGE_INDICATOR, this, i, 0);
 
-        NPCHG_CCSB(mpNumberPeopleChange, i) = ccsb;
-        NPCHG_CCSC(mpNumberPeopleChange, i) = ccsc;
-        NPCHG_CCSA(mpNumberPeopleChange, i) = ccsa;
-        NPCHG_CCI(mpNumberPeopleChange, i) = cci;
+        mpNumberPeopleChange->mpBases[i] = ccsb;
+        mpNumberPeopleChange->mpContents[i] = ccsc;
+        mpNumberPeopleChange->mpArrows[i] = ccsa;
+        mpNumberPeopleChange->mpIndicators[i] = cci;
     }
 
     SpammyReport("CONTINUE\n");
-    mpContinue = fBase_c::createChild(fProfile::CONTINUE, this, 0, 0);
+    mpContinue = (dContinue_c*)fBase_c::createChild(fProfile::CONTINUE, this, 0, 0);
 
     SpammyReport("STOCK_ITEM\n");
     mpStockItem = (dStockItem_c*)fBase_c::createChild(fProfile::STOCK_ITEM, this, 0, 0);
@@ -390,7 +357,7 @@ int dScKoopatlas_c::create() {
     mpStockItem->mpShadow = mpStockItemShadow;
 
     SpammyReport("EASY_PAIRING\n");
-    mpEasyPairing = fBase_c::createChild(fProfile::EASY_PAIRING, this, 0, 0);
+    mpEasyPairing = (dEasyPairing_c*)fBase_c::createChild(fProfile::EASY_PAIRING, this, 0, 0);
 
     SpammyReport("WORLD_CAMERA\n");
     fBase_c::createChild(fProfile::WORLD_CAMERA, this, 0, 0);
@@ -512,22 +479,22 @@ void dScKoopatlas_c::finalizeState_Limbo() { }
 
 void dScKoopatlas_c::initializeState_ContinueWait() {
     dInfo_c::m_instance->mDrawEffectScene1 = true;
-    CONT_UNK1(mpContinue) = true;
-    CONT_UNK2(mpContinue) = true;
-    CONT_UNK3(mpContinue) = false;
+    mpContinue->mIsVisible = true;
+    mpContinue->mDoOpen = true;
+    mpContinue->mIsGameOver = false;
 }
 
 void dScKoopatlas_c::executeState_ContinueWait() {
     // Waiting for the Continue anim to finish
-    if (CONT_DONE(mpContinue)) {
-        CONT_UNK1(mpContinue) = 0;
-        CONT_UNK2(mpContinue) = 0;
-        CONT_UNK3(mpContinue) = 0;
+    if (mpContinue->mIsExit) {
+        mpContinue->mIsVisible = false;
+        mpContinue->mDoOpen = false;
+        mpContinue->mIsGameOver = false;
 
         static const PLAYER_TYPE_e playerTypes[] = {PLAYER_MARIO, PLAYER_LUIGI, PLAYER_BLUE_TOAD, PLAYER_YELLOW_TOAD};
         for (int i = 0; i < 4; i++) {
             int idx = daPyMng_c::getPlayerIndex(playerTypes[i]);
-            daPyMng_c::mRest[daPyMng_c::mPlayerType[idx]] = CONT_LIVES(mpContinue, i);
+            daPyMng_c::mRest[daPyMng_c::mPlayerType[idx]] = mpContinue->mRestNum[i];
         }
 
         mStateMgr.changeState(StateID_Normal);
@@ -561,7 +528,7 @@ void dScKoopatlas_c::executeState_Normal() {
         mpHud->hideAll();
     } else if (pressed & WPAD_BUTTON_PLUS) {
         mpPlayer->mScaleMode = daWMPlayer_c::MODE_SHRINK;
-        CSMENU_ACTIVE(mpCourseSelectMenu) = true;
+        mpCourseSelectMenu->mIsVisible = true;
         mStateMgr.changeState(StateID_CSMenu);
         SndAudioMgr::sInstance->startSystemSe(SE_SYS_PAUSE, 1);
         mpHud->hideAll();
@@ -578,7 +545,7 @@ void dScKoopatlas_c::executeState_Normal() {
             }
         }
 #endif
-    } 
+    }
 }
 
 void dScKoopatlas_c::finalizeState_Normal() { }
@@ -589,13 +556,13 @@ void dScKoopatlas_c::executeState_CSMenu() {
     // The course select menu is currently being shown
 
     // First off, check to see if it's been hidden
-    if (!CSMENU_ACTIVE(mpCourseSelectMenu)) {
+    if (!mpCourseSelectMenu->mIsVisible) {
         // That means something happened
-        if (CSMENU_CHOICE_OK(mpCourseSelectMenu)) {
+        if (mpCourseSelectMenu->mButtonHit) {
             // Player pressed a button
             dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
 
-            switch (CSMENU_CURRENT(mpCourseSelectMenu)) {
+            switch (mpCourseSelectMenu->mCurrButton) {
                 case 0:
                     // Star Coins
                     mpStarCoins->show();
@@ -606,7 +573,7 @@ void dScKoopatlas_c::executeState_CSMenu() {
                     // Add/Drop Players
                     MapReport("Add/Drop Players was pressed\n");
                     mStateMgr.changeState(StateID_PlayerChangeWait);
-                    NPCHG_ACTIVE(mpNumberPeopleChange) = true;
+                    mpNumberPeopleChange->mIsVisible = true;
                     mPad::setGetWPADInfoInterval(10);
                     break;
 
@@ -721,26 +688,22 @@ void dScKoopatlas_c::initializeState_PlayerChangeWait() { }
 void dScKoopatlas_c::executeState_PlayerChangeWait() {
     int pressed = dGameKey_c::m_instance->mRemocon[0]->mTriggeredButtons;
 
-    if (NPCHG_READY(mpNumberPeopleChange)) {
+    if (mpNumberPeopleChange->mAllowEasyPairing) {
         if (pressed & WPAD_BUTTON_PLUS) {
             // Activate easy pairing
-            NPCHG_HIDE_FOR_EASYP(mpNumberPeopleChange) = 1;
+            mpNumberPeopleChange->mIsEasyPairingDisp = true;
 
             for (int i = 0; i < 4; i++) {
-                void *obj = NPCHG_2DPLAYER(mpNumberPeopleChange, i);
-                void *ccsb = NPCHG_CCSB(mpNumberPeopleChange, i);
-                void *ccsc = NPCHG_CCSC(mpNumberPeopleChange, i);
-
-                PLAYER2D_SHOW_EASY_PAIRING(obj) = 1;
-                CCSB_ACTIVE(ccsb) = 1;
-                CCSC_ACTIVE(ccsc) = 1;
+                mpNumberPeopleChange->mpPlayers[i]->mIsEasyPairingDisp = true;
+                mpNumberPeopleChange->mpBases[i]->mIsEasyPairingDisp = true;
+                mpNumberPeopleChange->mpContents[i]->mIsEasyPairingDisp = true;
             }
 
-            EASYP_ACTIVE(mpEasyPairing) = 1;
+            mpEasyPairing->mIsVisible = true;
             mStateMgr.changeState(StateID_EasyPairingWait);
         }
     } else {
-        if (!NPCHG_ACTIVE(mpNumberPeopleChange)) {
+        if (!mpNumberPeopleChange->mIsVisible) {
             for (int i = 0; i < 4; i++) {
                 bool isEntry = dGameCom::PlayerEnterCheck(i);
                 daPyMng_c::mPlayerEntry[i] = isEntry ? 1 : 0;
@@ -765,17 +728,13 @@ void dScKoopatlas_c::finalizeState_PlayerChangeWait() { }
 void dScKoopatlas_c::initializeState_EasyPairingWait() { }
 
 void dScKoopatlas_c::executeState_EasyPairingWait() {
-    if (!EASYP_ACTIVE(mpEasyPairing)) {
-        NPCHG_HIDE_FOR_EASYP(mpNumberPeopleChange) = 0;
+    if (!mpEasyPairing->mIsVisible) {
+        mpNumberPeopleChange->mIsEasyPairingDisp = false;
 
         for (int i = 0; i < 4; i++) {
-            void *obj = NPCHG_2DPLAYER(mpNumberPeopleChange, i);
-            void *ccsb = NPCHG_CCSB(mpNumberPeopleChange, i);
-            void *ccsc = NPCHG_CCSC(mpNumberPeopleChange, i);
-
-            PLAYER2D_SHOW_EASY_PAIRING(obj) = 0;
-            CCSB_ACTIVE(ccsb) = 0;
-            CCSC_ACTIVE(ccsc) = 0;
+            mpNumberPeopleChange->mpPlayers[i]->mIsEasyPairingDisp = false;
+            mpNumberPeopleChange->mpBases[i]->mIsEasyPairingDisp = false;
+            mpNumberPeopleChange->mpContents[i]->mIsEasyPairingDisp = false;
         }
 
         mStateMgr.changeState(StateID_PlayerChangeWait);
@@ -1269,7 +1228,7 @@ void dScKoopatlas_c::finalizeState_CompletionMsgHideWait() { }
 void LoadMapScene() {
     d3d::createLightMgr(EGG::Heap::sCurrentHeap, 36, 8, 2, false, 0);
     EGG::LightManager *lightMgr = m3d::getLightMgr(0);
-    
+
     nw4r::g3d::ResFile file(dResMng_c::m_instance->getRes("Env_world", "scene/scene.brres"));
     nw4r::g3d::ResAnmScn anmScn = file.GetResAnmScn("MainSelect");
     anmScn.Bind(anmScn);
