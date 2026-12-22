@@ -61,12 +61,6 @@ struct dKPDoodad_s {
 struct dKPPath_s;
 
 struct dKPNode_s {
-    enum PAT_FRAME_e {
-        FRAME_COURSE,
-        FRAME_SHOP,
-        FRAME_SHOP_90DEG,
-    };
-
     enum NodeTypes {
         PASS_THROUGH, STOP, LEVEL, CHANGE, WORLD_CHANGE
     };
@@ -313,6 +307,12 @@ public:
 // Currently only available for LEVEL nodes
 class dKPNodeExtra_c {
 public:
+    enum PAT_FRAME_e {
+        FRAME_COURSE,
+        FRAME_SHOP,
+        FRAME_SHOP_90DEG,
+    };
+
     void setAnmClr(const char *name, float rate, m3d::playMode_e playMode);
 
     dHeapAllocator_c mAllocator;
@@ -322,5 +322,7 @@ public:
     m3d::anmChr_c mAnmChr;
     m3d::anmMatClr_c mAnmClr;
     m3d::anmTexPat_c mAnmTexPat;
+
+    int mPatFrameType;
 };
 #endif

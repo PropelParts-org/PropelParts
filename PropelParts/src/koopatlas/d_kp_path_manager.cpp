@@ -890,7 +890,9 @@ void dWMPathManager_c::execute() {
                     mAng3_c effAngle(0x2000, 0, 0);
                     mVec3_c effScale(0.8f, 0.8f, 0.8f);
                     mEf::createEffect("Wm_cs_pointlight", 0, &effPos, &effAngle, &effScale);
-                    node->mpExtra->setAnmClr("cobCourseOpen", 1.0f, m3d::FORWARD_LOOP);
+                    if (node->mpExtra->mPatFrameType == dKPNodeExtra_c::FRAME_COURSE) {
+                        node->mpExtra->setAnmClr("cobCourseOpen", 1.0f, m3d::FORWARD_LOOP);
+                    }
 
                     // Only play the new course sound if a level is unlocked on this map
                     if (!hasPlayedSound) {

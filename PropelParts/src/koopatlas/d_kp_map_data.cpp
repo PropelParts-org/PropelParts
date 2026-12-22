@@ -71,7 +71,7 @@ void dKPNode_s::setupNodeExtra() {
 
     // Default: Locked levels + completed one-time levels
     const char *anmClrName = "cobCourseClear";
-    float patFrame = FRAME_COURSE;
+    float patFrame = dKPNodeExtra_c::FRAME_COURSE;
     float clrFrame = 0.0f;
     float clrRate = 0.0f;
 
@@ -87,9 +87,9 @@ void dKPNode_s::setupNodeExtra() {
     else if (level == 99) {
         anmClrName = "cobCourseClear";
 #ifdef ADJUST_LEVEL_NODE_ANGLE
-        patFrame = FRAME_SHOP_90DEG;
+        patFrame = dKPNodeExtra_c::FRAME_SHOP_90DEG;
 #else
-        patFrame = FRAME_SHOP;
+        patFrame = dKPNodeExtra_c::FRAME_SHOP;
 #endif
     }
 
@@ -129,6 +129,8 @@ void dKPNode_s::setupNodeExtra() {
         clrRate = 0.0f;
         clrFrame = 0.0f;
     }
+
+    mpExtra->mPatFrameType = patFrame;
 
     // Setup the model
     mpExtra->mAllocator.createFrmHeap(-1, mHeap::g_gameHeaps[0], 0, 0x20);
