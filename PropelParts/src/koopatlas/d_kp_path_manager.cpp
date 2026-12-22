@@ -876,21 +876,27 @@ void dWMPathManager_c::execute() {
             }
         }
 
+        // We've reached the end
         if (mUnlockAlpha == 255) {
-            // We've reached the end
             mUnlockAlpha = -1;
-            SndAudioMgr::sInstance->startSystemSe(SE_OBJ_GEN_NEW_COURSE, 1);
-
             mAfterUnlockDelay = 15;
+            bool hasPlayedSound = false;
 
             for (int i = 0; i < mpPathLayer->mNodeNum; i++) {
                 dKPNode_s *node = mpPathLayer->mpNodes[i];
 
                 if (node->mIsNew && node->mNodeType == dKPNode_s::LEVEL) {
-                    mVec3_c effPos(node->mPosX, -node->mPosY, 3300.0f);
+                    mVec3_c effPos(node->mPosX, -node->mPosY + 4.0f, 3300.0f);
                     mAng3_c effAngle(0x2000, 0, 0);
                     mVec3_c effScale(0.8f, 0.8f, 0.8f);
                     mEf::createEffect("Wm_cs_pointlight", 0, &effPos, &effAngle, &effScale);
+                    node->mpExtra->setAnmClr("cobCourseOpen", 1.0f, m3d::FORWARD_LOOP);
+
+                    // Only play the new course sound if a level is unlocked on this map
+                    if (!hasPlayedSound) {
+                        SndAudioMgr::sInstance->startSystemSe(SE_OBJ_GEN_NEW_COURSE, 1);
+                        hasPlayedSound = true;
+                    }
                 }
             }
         }
@@ -1723,7 +1729,7 @@ void dWMPathManager_c::findCameraBoundsForUnlockedPaths() {
 
     mNodeStackLen = 0;
     for (int i = 0; i < data->mpPathLayer->mNodeNum; i++) {
-        data->mpPathLayer->mpNodes[i]->reserved1 = false;
+        data->mpPathLayer->mpNodes[i]->mIsVisited = false;
     }
 
     visitNodeForCamCheck(mpCurrNode);
@@ -1732,7 +1738,7 @@ void dWMPathManager_c::findCameraBoundsForUnlockedPaths() {
 
 void dWMPathManager_c::visitNodeForCamCheck(dKPNode_s *node) {
     mNodeStackLen++;
-    node->reserved1 = true; // mIsVisited
+    node->mIsVisited = true;
 
     for (int i = 0; i < 4; i++) {
         dKPPath_s *path = node->mpExits[i];
@@ -1748,7 +1754,7 @@ void dWMPathManager_c::visitNodeForCamCheck(dKPNode_s *node) {
 
         // Should we follow the other node?
         dKPNode_s *otherNode = path->getOtherNodeTo(node);
-        if (otherNode->reserved1) {
+        if (otherNode->mIsVisited) {
             continue;
         }
 

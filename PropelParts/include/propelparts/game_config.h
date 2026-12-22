@@ -1,4 +1,5 @@
 #pragma once
+#include <propelparts/koopatlas_config.h>
 
 // Defines to toggle certain code modules should be defined here.
 

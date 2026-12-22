@@ -47,6 +47,7 @@ bool dKPNode_s::isUnlocked() {
     return false;
 }
 
+// TODO: Part of this (or all of it?) should be split off into a method in dKPNodeExtra_c
 void dKPNode_s::setupNodeExtra() {
     int world = mLevelNo[0];
     int level = mLevelNo[1];
@@ -66,52 +67,120 @@ void dKPNode_s::setupNodeExtra() {
         secretComplete = true;
     }
 
-    const char *colour;
     //OSReport("Level %d-%d, unlocked: %d, exitComplete: %d", world, level, unlocked, exitComplete);
 
-    // Default: non-unlocked levels AND completed one-time levels
-    colour = "g3d/black.brres";
+    // Default: Locked levels + completed one-time levels
+    const char *anmClrName = "cobCourseClear";
+    float patFrame = FRAME_COURSE;
+    float clrFrame = 0.0f;
+    float clrRate = 0.0f;
 
     // One-time levels
     if ((level >= 30) && (level <= 37)) {
         if (unlocked && !exitComplete) {
-            colour = "g3d/red.brres";
+            anmClrName = "cobCourseOpen";
+            clrRate = 1.0f;
         }
     }
 
     // Shop
     else if (level == 99) {
-        colour = "g3d/shop.brres";
+        anmClrName = "cobCourseClear";
+#ifdef ADJUST_LEVEL_NODE_ANGLE
+        patFrame = FRAME_SHOP_90DEG;
+#else
+        patFrame = FRAME_SHOP;
+#endif
     }
 
     // Everything else
     else if (unlocked) {
         if (mHasSecretExit) {
             if (exitComplete && secretComplete) {
-                colour = "g3d/blue.brres";
+                anmClrName = "cobCourseClear";
+                clrFrame = 1.0f;
             } else if (exitComplete || secretComplete) {
-                colour = "g3d/purple.brres";
+                anmClrName = "cobCourseSecret";
             } else {
-                colour = "g3d/red.brres";
+                anmClrName = "cobCourseOpen";
+                clrRate = 1.0f;
             }
         } else {
             if (exitComplete) {
-                colour = "g3d/blue.brres";
+                anmClrName = "cobCourseClear";
+                clrFrame = 1.0f;
             } else {
-                colour = "g3d/red.brres";
+                anmClrName = "cobCourseOpen";
+                clrRate = 1.0f;
             }
         }
+    }
+
+#ifndef ANIMATE_LEVEL_NODES
+    // Use the Super Guide anim if the user wants static node colors
+    if (!strcmp(anmClrName, "cobCourseOpen")) {
+        anmClrName = "cobCourseHelp";
+    }
+#endif
+
+    // Don't make the node red yet if its a new unlock
+    if (!strcmp(anmClrName, "cobCourseOpen") && mIsNew) {
+        anmClrName = "cobCourseClear";
+        clrRate = 0.0f;
+        clrFrame = 0.0f;
     }
 
     // Setup the model
     mpExtra->mAllocator.createFrmHeap(-1, mHeap::g_gameHeaps[0], 0, 0x20);
 
-    nw4r::g3d::ResFile file(dResMng_c::m_instance->getRes("cobCourse", colour));
-    mpExtra->mModel.create(file.GetResMdl("cobCourse"), &mpExtra->mAllocator, 0x224, 1, 0);
+    mpExtra->mResFile = dResMng_c::m_instance->getRes("cobCourse", "g3d/model.brres");
+    nw4r::g3d::ResMdl resMdl = mpExtra->mResFile.GetResMdl("cobCourse");
+
+    mpExtra->mModel.create(resMdl, &mpExtra->mAllocator, 0x32F, 1, 0);
+
+    // Prepare the TexPAT anim
+    nw4r::g3d::ResAnmTexPat resPat = mpExtra->mResFile.GetResAnmTexPat("cobCourse");
+    mpExtra->mAnmTexPat.create(resMdl, resPat, &mpExtra->mAllocator);
+    mpExtra->mAnmTexPat.setAnm(mpExtra->mModel, resPat, 0, m3d::FORWARD_ONCE);
+    mpExtra->mModel.setAnm(mpExtra->mAnmTexPat);
+
+    mpExtra->mAnmTexPat.setRate(0.0f, 0);
+    mpExtra->mAnmTexPat.setFrame(patFrame, 0);
+
+    // Prepare CLR animation
+    nw4r::g3d::ResAnmClr resClr = mpExtra->mResFile.GetResAnmClr(anmClrName);
+    mpExtra->mAnmClr.create(resMdl, resClr, &mpExtra->mAllocator, 0, 1);
+    mpExtra->mAnmClr.setAnm(mpExtra->mModel, resClr, 0, m3d::FORWARD_LOOP);
+    mpExtra->mModel.setAnm(mpExtra->mAnmClr);
+
+    mpExtra->mAnmClr.setRate(clrRate, 0);
+    mpExtra->mAnmClr.setFrame(clrFrame, 0);
+
+    // Dummy CHR animation to rotate the node
+    nw4r::g3d::ResAnmChr resChr = mpExtra->mResFile.GetResAnmChr("cobCourse");
+    mpExtra->mAnmChr.create(resMdl, resChr, &mpExtra->mAllocator);
+    mpExtra->mAnmChr.setAnm(mpExtra->mModel, resChr, m3d::FORWARD_ONCE);
+    mpExtra->mModel.setAnm(mpExtra->mAnmChr);
+
+    mpExtra->mAnmChr.setRate(0.0f);
+#ifdef ADJUST_LEVEL_NODE_ANGLE
+    mpExtra->mAnmChr.setFrame(1.0f);
+#else
+    mpExtra->mAnmChr.setFrame(0.0f);
+#endif
+
     PSMTXIdentity(mpExtra->mMatrix);
     dGameCom::SetSoftLight_MapObj(mpExtra->mModel, 0);
 
     mpExtra->mAllocator.adjustFrmHeap();
+}
+
+void dKPNodeExtra_c::setAnmClr(const char *name, float rate, m3d::playMode_e playMode) {
+    nw4r::g3d::ResAnmClr resClr = mResFile.GetResAnmClr(name);
+    mAnmClr.setAnm(mModel, resClr, 0, playMode);
+    mModel.setAnm(mAnmClr);
+
+    mAnmClr.setRate(rate, 0);
 }
 
 void dKPNode_s::setLayerAlpha(u8 alpha) {

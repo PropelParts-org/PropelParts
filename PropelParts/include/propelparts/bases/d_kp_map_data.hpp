@@ -5,6 +5,9 @@
 #include <game/bases/d_dvd.hpp>
 #include <game/bases/d_heap_allocator.hpp>
 #include <game/mLib/m_mtx.hpp>
+#include <game/mLib/m_3d/anm_chr.hpp>
+#include <game/mLib/m_3d/anm_mat_clr.hpp>
+#include <game/mLib/m_3d/anm_tex_pat.hpp>
 #include <game/mLib/m_3d/mdl.hpp>
 
 // Forward declarations
@@ -58,6 +61,12 @@ struct dKPDoodad_s {
 struct dKPPath_s;
 
 struct dKPNode_s {
+    enum PAT_FRAME_e {
+        FRAME_COURSE,
+        FRAME_SHOP,
+        FRAME_SHOP_90DEG,
+    };
+
     enum NodeTypes {
         PASS_THROUGH, STOP, LEVEL, CHANGE, WORLD_CHANGE
     };
@@ -100,7 +109,7 @@ struct dKPNode_s {
     dKPLayer_s *mpTileLayer;
     dKPLayer_s *mpDoodadLayer;
 
-    u8 reserved1;
+    u8 mIsVisited;
     u8 mPad[2];
     u8 mNodeType;
 
@@ -304,8 +313,14 @@ public:
 // Currently only available for LEVEL nodes
 class dKPNodeExtra_c {
 public:
+    void setAnmClr(const char *name, float rate, m3d::playMode_e playMode);
+
     dHeapAllocator_c mAllocator;
     mMtx_c mMatrix;
+    nw4r::g3d::ResFile mResFile;
     m3d::mdl_c mModel;
+    m3d::anmChr_c mAnmChr;
+    m3d::anmMatClr_c mAnmClr;
+    m3d::anmTexPat_c mAnmTexPat;
 };
 #endif

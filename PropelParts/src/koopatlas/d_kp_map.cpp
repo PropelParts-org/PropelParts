@@ -540,6 +540,10 @@ void dWMMap_c::renderPathLayer(dKPLayer_s *layer) {
             node->mpExtra->mModel.setScale(0.8f, 0.8f, 0.8f);
             node->mpExtra->mModel.calc(false);
 
+#ifdef ANIMATE_LEVEL_NODES
+            node->mpExtra->mAnmClr.play();
+#endif
+
             node->mpExtra->mModel.entry();
         }
     }
