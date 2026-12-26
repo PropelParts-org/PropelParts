@@ -1,6 +1,7 @@
 #include <propelparts/game_config.h>
 
 #ifdef KOOPATLAS_ENABLED
+#include <propelparts/bases/d_s_koopatlas.hpp>
 #include <propelparts/bases/d_kp_map_data.hpp>
 #include <game/bases/d_game_com.hpp>
 #include <game/bases/d_res_mng.hpp>
@@ -123,14 +124,21 @@ void dKPNode_s::setupNodeExtra() {
     }
 #endif
 
-    // Don't make the node red yet if its a new unlock
-    if (!strcmp(anmClrName, "cobCourseOpen") && mIsNew) {
-        anmClrName = "cobCourseClear";
-        clrRate = 0.0f;
-        clrFrame = 0.0f;
+    if (!strcmp(anmClrName, "cobCourseOpen")) {
+        if (mIsNew) {
+            // Don't make the node red yet if its a new unlock
+            anmClrName = "cobCourseClear";
+            clrRate = 0.0f;
+            clrFrame = 0.0f;
+        } else if (dScKoopatlas_c::m_instance->mPathManager.mNewlyAvailableLevels != 0) {
+            // Freeze the node here while we wait on new ones to unlock
+            clrRate = 0.0f;
+            clrFrame = 60.0f;
+        }
     }
 
     mpExtra->mPatFrameType = patFrame;
+    mpExtra->mpAnmClrName = anmClrName;
 
     // Setup the model
     mpExtra->mAllocator.createFrmHeap(-1, mHeap::g_gameHeaps[0], 0, 0x20);
@@ -177,12 +185,15 @@ void dKPNode_s::setupNodeExtra() {
     mpExtra->mAllocator.adjustFrmHeap();
 }
 
-void dKPNodeExtra_c::setAnmClr(const char *name, float rate, m3d::playMode_e playMode) {
+void dKPNodeExtra_c::setAnmClr(const char *name, float frame, float rate, m3d::playMode_e playMode) {
     nw4r::g3d::ResAnmClr resClr = mResFile.GetResAnmClr(name);
+    mpAnmClrName = name;
+
     mAnmClr.setAnm(mModel, resClr, 0, playMode);
     mModel.setAnm(mAnmClr);
 
     mAnmClr.setRate(rate, 0);
+    mAnmClr.setFrame(frame, 0);
 }
 
 void dKPNode_s::setLayerAlpha(u8 alpha) {

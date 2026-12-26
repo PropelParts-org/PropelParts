@@ -563,15 +563,16 @@ void dWMPathManager_c::unlockPaths() {
         dKPNode_s *node = mpPathLayer->mpNodes[i];
         dKpLib::mNodeUnlockData[i] = node->isUnlocked();
 
-        // Set Koopatlas-exclude "UNLOCKED" flag
+        // Set Koopatlas-exclusive "UNLOCKED" flag
         if ((node->mNodeType == node->LEVEL) && node->isUnlocked() && node->mLevelNo[1] != 99) {
             save->onCourseDataFlag(node->mLevelNo[0] - 1, node->mLevelNo[1] - 1, 0x200);
         }
     }
 
-    // did anything become newly available?!
+    // Did anything become newly available?!
     mNewlyAvailablePaths = 0;
     mNewlyAvailableNodes = 0;
+    mNewlyAvailableLevels = 0;
 
     dScKoopatlas_c *wm = dScKoopatlas_c::m_instance;
     bool forceFlag = (wm->mAfterW8Castle || wm->mAfterKamekCutscene);
@@ -598,6 +599,9 @@ void dWMPathManager_c::unlockPaths() {
                 dKPNode_s *node = mpPathLayer->mpNodes[i];
                 node->mIsNew = true;
                 mNewlyAvailableNodes++;
+                if (node->mNodeType == dKPNode_s::LEVEL) {
+                    mNewlyAvailableLevels++;
+                }
             }
         }
     }
@@ -647,6 +651,9 @@ void dWMPathManager_c::unlockPaths() {
                 if (nextNode->isUnlocked()) {
                     nextNode->mIsNew = true;
                     mNewlyAvailableNodes++;
+                    if (nextNode->mNodeType == dKPNode_s::LEVEL) {
+                        mNewlyAvailableLevels++;
+                    }
                 }
 
                 currentNode = nextNode;
@@ -669,7 +676,7 @@ void dWMPathManager_c::unlockPaths() {
 
 void dWMPathManager_c::finalisePathUnlocks() {
     // If anything was new, set it as such
-    if (mNewlyAvailablePaths || mNewlyAvailableNodes) {
+    if (mNewlyAvailablePaths || mNewlyAvailableNodes || mNewlyAvailableLevels) {
         mFadeInDelay = 30;
         findCameraBoundsForUnlockedPaths();
     }
@@ -885,19 +892,26 @@ void dWMPathManager_c::execute() {
             for (int i = 0; i < mpPathLayer->mNodeNum; i++) {
                 dKPNode_s *node = mpPathLayer->mpNodes[i];
 
-                if (node->mIsNew && node->mNodeType == dKPNode_s::LEVEL) {
-                    mVec3_c effPos(node->mPosX, -node->mPosY + 4.0f, 3300.0f);
-                    mAng3_c effAngle(0x2000, 0, 0);
-                    mVec3_c effScale(0.8f, 0.8f, 0.8f);
-                    mEf::createEffect("Wm_cs_pointlight", 0, &effPos, &effAngle, &effScale);
-                    if (node->mpExtra->mPatFrameType == dKPNodeExtra_c::FRAME_COURSE) {
-                        node->mpExtra->setAnmClr("cobCourseOpen", 1.0f, m3d::FORWARD_LOOP);
+                if (node->mNodeType == dKPNode_s::LEVEL) {
+                    if (node->mIsNew) {
+                        mVec3_c effPos(node->mPosX, -node->mPosY + 4.0f, 3300.0f);
+                        mAng3_c effAngle(0x2000, 0, 0);
+                        mVec3_c effScale(0.8f, 0.8f, 0.8f);
+                        mEf::createEffect("Wm_cs_pointlight", 0, &effPos, &effAngle, &effScale);
+                        if (node->mpExtra->mPatFrameType == dKPNodeExtra_c::FRAME_COURSE) {
+                            node->mpExtra->setAnmClr("cobCourseOpen", 60.0f, 1.0f, m3d::FORWARD_LOOP);
+                        }
+
+                        // Only play the new course sound if a level is unlocked on this map
+                        if (!hasPlayedSound) {
+                            SndAudioMgr::sInstance->startSystemSe(SE_OBJ_GEN_NEW_COURSE, 1);
+                            hasPlayedSound = true;
+                        }
                     }
 
-                    // Only play the new course sound if a level is unlocked on this map
-                    if (!hasPlayedSound) {
-                        SndAudioMgr::sInstance->startSystemSe(SE_OBJ_GEN_NEW_COURSE, 1);
-                        hasPlayedSound = true;
+                    // Start playing all of the red course nodes
+                    if (!strcmp(node->mpExtra->mpAnmClrName, "cobCourseOpen")) {
+                        node->mpExtra->mAnmClr.setRate(1.0f, 0);
                     }
                 }
             }

@@ -103,6 +103,7 @@ public:
 
     int mNewlyAvailablePaths;
     int mNewlyAvailableNodes;
+    int mNewlyAvailableLevels;
 
     bool mIsPanTo;
     bool mIsPanFrom;

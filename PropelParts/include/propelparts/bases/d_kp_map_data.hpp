@@ -313,7 +313,7 @@ public:
         FRAME_SHOP_90DEG,
     };
 
-    void setAnmClr(const char *name, float rate, m3d::playMode_e playMode);
+    void setAnmClr(const char *name, float frame, float rate, m3d::playMode_e playMode);
 
     dHeapAllocator_c mAllocator;
     mMtx_c mMatrix;
@@ -324,5 +324,6 @@ public:
     m3d::anmTexPat_c mAnmTexPat;
 
     int mPatFrameType;
+    const char *mpAnmClrName;
 };
 #endif
