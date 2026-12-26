@@ -84,7 +84,7 @@ void dWMPathManager_c::setup() {
                         continue;
                     }
 
-                    // find out if this path is a candidate
+                    // Find out if this path is a candidate
                     dKPNode_s *srcNode = node;
                     dKPPath_s *path = candidateExit;
 
@@ -92,14 +92,14 @@ void dWMPathManager_c::setup() {
                         dKPNode_s *destNode = (path->mpStartPoint == srcNode) ? path->mpEndPoint : path->mpStartPoint;
                         //OSReport("Path: %p nodes %p to %p\n", path, srcNode, destNode);
                         int ct = destNode->getAvailableExitCount();
-                        //OSReport("Dest Node available exits: %d; type: %d\n", ct, destNode->type);
+                        //OSReport("Dest Node available exits: %d; type: %d\n", ct, destNode->mNodeType);
                         if (destNode == node || ct > 2 || destNode->mNodeType == dKPNode_s::LEVEL || destNode->mNodeType == dKPNode_s::CHANGE) {
                             exitTo = candidateExit;
                             //OSReport("Accepting this node\n");
                             break;
                         }
 
-                        if (ct == 1) {
+                        if (ct <= 1) {
                             break;
                         }
 
@@ -108,12 +108,12 @@ void dWMPathManager_c::setup() {
                         srcNode = destNode;
                     }
 
-                    if (exitTo) {
+                    if (exitTo != nullptr) {
                         break;
                     }
                 }
 
-                if (!exitTo) {
+                if (exitTo == nullptr) {
                     exitTo = node->getAnyExit();
                 }
 
