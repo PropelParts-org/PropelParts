@@ -1074,7 +1074,7 @@ void dWMPathManager_c::execute() {
 
 
 void dWMPathManager_c::startMovementTo(dKPPath_s *path) {
-    SpammyReport("moving to path %p [%d,%d to %d,%d]\n", path, path->start->x, path->start->y, path->end->x, path->end->y);
+    SpammyReport("moving to path %p [%d,%d to %d,%d]\n", path, path->mpStartPoint->mPosX, path->mpStartPoint->mPosY, path->mpEndPoint->mPosX, path->mpEndPoint->mPosY);
     if (!path->mIsAvailable) {
         return;
     }
@@ -1537,7 +1537,7 @@ void dWMPathManager_c::moveThroughPath(int pressedDir) {
             }
 
             dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
-            SpammyReport("Node: %x, %s\n", to->destMap, to->destMap);
+            SpammyReport("Node: %x, %s\n", to->mpDestMap, to->mpDestMap);
             save->setCurrentWorld(dScKoopatlas_c::m_instance->getIndexForMapName(to->mpDestMap));
 
             SpammyReport("Change to map ID %d (%s), entrance ID %d\n", save->getCurrentWorld(), to->mpDestMap, to->mDestID);
