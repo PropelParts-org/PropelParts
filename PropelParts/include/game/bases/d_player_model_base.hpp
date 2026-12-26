@@ -61,6 +61,7 @@ public:
         GOAL_PUTON_CAP2 = 0x5C,
         STAR_ROLL = 0x75,
         SJUMPED = 0x78,
+        SHOOT = 0x7F,
         P_SLIP = 0x8B,
         DM_NOTICE = 0xA5,
         DM_NOTI_WAIT = 0xA6,

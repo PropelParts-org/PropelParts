@@ -1134,8 +1134,8 @@ void dWMPathManager_c::startMovementTo(dKPPath_s *path) {
         {dPyMdlBase_c::JUMP, 1.0f, 10.0f, -1, 2.5f, SE_NULL, SE_PLY_JUMP, nullptr, nullptr},
         {dPyMdlBase_c::JUMP, 1.0f, 10.0f, -1, 2.5f, SE_NULL, SE_PLY_JUMP, nullptr, nullptr},
 
-        // Jump water (actually cannon)
-        {dPyMdlBase_c::DM_NOTICE, 1.0f, 10.0f, -1, -1.0f, SE_NULL, dKpLib::getPlayerSe("CANNON_SHOT"), nullptr, nullptr},
+        // Cannon/Launch Star (right)
+        {dPyMdlBase_c::SHOOT, 1.0f, 10.0f, -1, -1.0f, SE_NULL, dKpLib::getPlayerSe("CANNON_SHOT"), nullptr, nullptr},
 
         // Ladder up, left, right
         {dPyMdlBase_c::PEA_PLANT, 1.2f, 10.0f, -0x7FFF, 1.5f, SE_PLY_FOOTNOTE_CS_ROCK_CLIMB, SE_NULL, nullptr, nullptr},
@@ -1163,8 +1163,8 @@ void dWMPathManager_c::startMovementTo(dKPPath_s *path) {
         // Enter cave, this is handled specially
         {dPyMdlBase_c::RUN, 1.0f, 10.0f, -1, 1.0f, SE_NULL, SE_NULL, nullptr, nullptr},
 
-        // Cannon 2
-        {dPyMdlBase_c::DM_NOTI_WAIT, 1.0f, 10.0f, -1, -1.0f, SE_NULL, dKpLib::getPlayerSe("CANNON_SHOT"), nullptr, nullptr},
+        // Cannon/Launch Star Left
+        {dPyMdlBase_c::SHOOT, 1.0f, 10.0f, -1, -1.0f, SE_NULL, dKpLib::getPlayerSe("CANNON_SHOT"), nullptr, nullptr},
 
         // Invisible, this is handled specially
         {dPyMdlBase_c::WAIT, 2.0f, 10.0f, -1, 1.0f, SE_NULL, SE_NULL, nullptr, nullptr},
@@ -1209,10 +1209,12 @@ void dWMPathManager_c::startMovementTo(dKPPath_s *path) {
     if (sc_animations[id].mForceAngle != -1) {
         mIsForcedRotation = true;
         player->setTargetRotY(sc_animations[id].mForceAngle);
-    } else if (id == dKPPath_s::JUMP_WATER || id == dKPPath_s::RESERVED_18) {
+    } else if (id == dKPPath_s::CANNON_LEFT || id == dKPPath_s::CANNON_RIGHT) {
         // Keep the current rotation
         mIsForcedRotation = true;
-        dPyMdlBase_c::scPyAnmData[dPyMdlBase_c::DM_NOTICE].mPlayMode = m3d::FORWARD_LOOP;
+
+        // Rotate the player on the Z axis
+        player->mIsSpinningZ = true;
 
         SndAudioMgr::sInstance->startSystemSe(SE_OBJ_WARP_CANNON_SHOT, 1);
         dWMMap_c::m_instance->spinLaunchStar();
@@ -1321,10 +1323,10 @@ void dWMPathManager_c::moveThroughPath(int pressedDir) {
             // Are we using a forbidden animation?
             static const dKPPath_s::Animation sc_forbidAnim[] = {
                 dKPPath_s::JUMP, dKPPath_s::JUMP_SAND,
-                dKPPath_s::JUMP_SNOW, dKPPath_s::JUMP_WATER,
+                dKPPath_s::JUMP_SNOW, dKPPath_s::CANNON_LEFT,
                 dKPPath_s::PIPE, dKPPath_s::DOOR,
                 dKPPath_s::ENTER_CAVE_UP, dKPPath_s::INVISIBLE,
-                dKPPath_s::RESERVED_18, dKPPath_s::MAX_ANIM
+                dKPPath_s::CANNON_RIGHT, dKPPath_s::MAX_ANIM
             };
 
             bool allowed = true;

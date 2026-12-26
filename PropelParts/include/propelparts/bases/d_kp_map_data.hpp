@@ -128,11 +128,26 @@ struct dKPPath_s {
     };
 
     enum Animation {
-        WALK = 0, WALK_SAND = 1, WALK_SNOW = 2, WALK_WATER = 3,
-        JUMP = 4, JUMP_SAND = 5, JUMP_SNOW = 6, JUMP_WATER = 7,
-        LADDER = 8, LADDER_LEFT = 9, LADDER_RIGHT = 10, FALL = 11,
-        SWIM = 12, RUN = 13, PIPE = 14, DOOR = 15,
-        TJUMPED = 16, ENTER_CAVE_UP = 17, RESERVED_18 = 18, INVISIBLE = 19,
+        WALK = 0,
+        WALK_SAND = 1,
+        WALK_SNOW = 2,
+        WALK_WATER = 3,
+        JUMP = 4,
+        JUMP_SAND = 5,
+        JUMP_SNOW = 6,
+        CANNON_RIGHT = 7,
+        LADDER = 8,
+        LADDER_LEFT = 9,
+        LADDER_RIGHT = 10,
+        FALL = 11,
+        SWIM = 12,
+        RUN = 13,
+        PIPE = 14,
+        DOOR = 15,
+        TJUMPED = 16,
+        ENTER_CAVE_UP = 17,
+        CANNON_LEFT = 18,
+        INVISIBLE = 19,
         MAX_ANIM = 20
     };
 

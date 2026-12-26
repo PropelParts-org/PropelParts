@@ -72,6 +72,10 @@ int daWMPlayer_c::execute() {
         sLib::chaseAngle(&mAngle.y.mAngle, mTargetAngle, 0xC00);
     }
 
+    if (mIsSpinningZ) {
+        mAngle.z += 0xC00;
+    }
+
     dScKoopatlas_c *wm = dScKoopatlas_c::m_instance;
 
     if (wm->mapIsRunning()) {
@@ -108,7 +112,8 @@ int daWMPlayer_c::execute() {
 
     matrix.XrotM(mAngle.x);
     matrix.YrotM(mAngle.y);
-    // Z is unused for now
+    matrix.ZrotM(mAngle.z);
+
     mpMdlMng->calc(matrix);
 
     if (wm->mapIsRunning()) {

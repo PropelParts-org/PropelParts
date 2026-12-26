@@ -57,6 +57,7 @@ public:
     bool mIsSound;
     bool mIsStep;
     bool mIsSpinning;
+    bool mIsSpinningZ;
     u8 mScaleMode; // See SCALE_MODE_e
 
     s16 mTargetAngle;
