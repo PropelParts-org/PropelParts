@@ -105,7 +105,7 @@ void dWMShop_c::ShopModel_c::setupLakitu(int id) {
 void dWMShop_c::ShopModel_c::playAnim(const char *name, float rate, m3d::playMode_e playMode) {
     nw4r::g3d::ResAnmChr resChr = mResFile.GetResAnmChr(name);
     mAnmChr.setAnm(mModel, resChr, playMode);
-    mModel.setAnm(mAnmChr, 0.0f);
+    mModel.setAnm(mAnmChr, 10.0f);
     mAnmChr.setRate(rate);
 }
 
