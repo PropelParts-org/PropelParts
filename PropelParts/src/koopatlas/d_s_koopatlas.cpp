@@ -39,8 +39,9 @@ dScKoopatlas_c *dScKoopatlas_c_classInit() {
 kmWritePointer(0x8098DCF0, &dScKoopatlas_c_classInit);
 
 // Reset m_exitMode after a Game Over
-kmBranchDefCpp(0x809216EC, NULL, void) {
+kmBranchDefCpp(0x809216EC, NULL, bool, bool ret) {
     dScStage_c::m_exitMode = dScStage_c::EXIT_CLEAR;
+    return ret;
 }
 
 // Fix crash when equipping stars
