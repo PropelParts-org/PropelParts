@@ -1231,17 +1231,17 @@ void LoadMapScene() {
     d3d::createLightMgr(EGG::Heap::sCurrentHeap, 36, 8, 2, false, 0);
     EGG::LightManager *lightMgr = m3d::getLightMgr(0);
 
-    nw4r::g3d::ResFile file(dResMng_c::m_instance->getRes("Env_world", "scene/scene.brres"));
-    nw4r::g3d::ResAnmScn anmScn = file.GetResAnmScn("MainSelect");
+    nw4r::g3d::ResFile file(dResMng_c::m_instance->getRes(GLOBAL_LIGHT_ARC, "scene/scene.brres"));
+    nw4r::g3d::ResAnmScn anmScn = file.GetResAnmScn(GLOBAL_RES_ANM_SCN);
     anmScn.Bind(anmScn);
 
     lightMgr->LoadScnLightInner(anmScn, 0.0f, -1, 3);
 
     // Now get the lighting
-    nw4r::g3d::ResFile resBlight(dResMng_c::m_instance->getRes("Env_world", "light/W8.blight"));
+    nw4r::g3d::ResFile resBlight(dResMng_c::m_instance->getRes(GLOBAL_LIGHT_ARC, GLOBAL_LIGHT_NAME));
     lightMgr->LoadBinary(resBlight.ptr());
 
-    nw4r::g3d::ResFile resBlmap(dResMng_c::m_instance->getRes("Env_world", "light/W8.blmap"));
+    nw4r::g3d::ResFile resBlmap(dResMng_c::m_instance->getRes(GLOBAL_LIGHT_ARC, GLOBAL_LTMAP_NAME));
     lightMgr->ltMgr->LoadBinary(resBlmap.ptr());
 }
 

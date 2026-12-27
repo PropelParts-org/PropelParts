@@ -9,3 +9,13 @@
 // Rotates level nodes 90 degrees counter-clockwise
 // This makes them consistent with the retail World Maps
 #define ADJUST_LEVEL_NODE_ANGLE
+
+// Controls which global lighting files will be loaded
+// by the lighting engine across all maps
+#define GLOBAL_LIGHT_ARC "Env_world"
+
+#define GLOBAL_LIGHT_NAME "light/W8.blight"
+
+#define GLOBAL_LTMAP_NAME "light/W8.blmap"
+
+#define GLOBAL_RES_ANM_SCN "MainSelect"
