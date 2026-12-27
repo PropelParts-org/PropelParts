@@ -26,6 +26,9 @@ public:
     void bindPats();
     void startAnimation(int id, float frame, float unk, float updateRate);
 
+    void initCourseLoseDemo();
+    void procCourseLoseDemo();
+
     void setTargetRotY(s16 value) {
         mTargetAngle = value;
         mIsSpinning = false;
@@ -46,6 +49,7 @@ public:
     float mCurrUnk;
     float mCurrRate;
     float mJumpOffset;
+    float mOriginPosY;
 
     int mSoundID;
     int mTimer;
@@ -59,6 +63,8 @@ public:
     bool mIsSpinning;
     bool mIsSpinningZ;
     u8 mScaleMode; // See SCALE_MODE_e
+
+    bool mIsCourseMiss;
 
     s16 mTargetAngle;
 

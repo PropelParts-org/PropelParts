@@ -801,8 +801,7 @@ void dWMPathManager_c::execute() {
         mWaitAtStart--;
         if (mWaitAtStart == 0) {
             if (mDoPlayAfterDeathAnim) {
-                daWMPlayer_c::m_instance->mVisible = true;
-                daWMPlayer_c::m_instance->startAnimation(dPyMdlBase_c::ENDING_WAIT, 1.0f, 0.0f, 0.0f);
+                daWMPlayer_c::m_instance->initCourseLoseDemo();
                 mWaitAfterInitialPlayerAnim = 60;
 
                 SndAudioMgr::sInstance->startSystemSe(dKpLib::getPlayerSe("CS_COURSE_MISS"), 1);
@@ -826,7 +825,7 @@ void dWMPathManager_c::execute() {
     if (mWaitAfterInitialPlayerAnim > 0) {
         mWaitAfterInitialPlayerAnim--;
         if (mWaitAfterInitialPlayerAnim == 0) {
-            daWMPlayer_c::m_instance->startAnimation(dPyMdlBase_c::WAIT_SELECT, 1.0f, 0.0f, 0.0f);
+            daWMPlayer_c::m_instance->startAnimation(dPyMdlBase_c::WAIT_SELECT, 1.0f, 20.0f, 0.0f);
         }
 
         if (mDoPlayAfterWinAnim && (mWaitAfterInitialPlayerAnim == 9) && !wm->mIsEndingScene) {

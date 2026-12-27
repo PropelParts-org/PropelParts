@@ -3,6 +3,7 @@
 
 #ifdef KOOPATLAS_ENABLED
 #include <propelparts/bases/d_a_kp_player.hpp>
+#include <constants/sound_list.h>
 #include <constants/game_constants.h>
 #include <game/bases/d_a_player_manager.hpp>
 #include <game/bases/d_player_model.hpp>
@@ -76,6 +77,10 @@ int daWMPlayer_c::execute() {
         mAngle.z += 0xC00;
     }
 
+    if (mIsCourseMiss) {
+        procCourseLoseDemo();
+    }
+
     dScKoopatlas_c *wm = dScKoopatlas_c::m_instance;
 
     if (wm->mapIsRunning()) {
@@ -86,10 +91,10 @@ int daWMPlayer_c::execute() {
         float step = (mScaleMode == MODE_GROW) ? 0.2f : -0.2f;
         float scale = mScale.x + step;
 
-        if ((mScaleMode == MODE_SHRINK) && mScale.x < 0.0f) {
+        if ((mScaleMode == MODE_SHRINK) && mScale.x <= 0.0f) {
             scale = 0.0f;
             mScaleMode = MODE_NONE;
-        } else if (mScale.x > 1.6f) {
+        } else if (mScale.x >= 1.6f) {
             scale = 1.6f;
             mScaleMode = MODE_NONE;
         }
@@ -222,5 +227,58 @@ void daWMPlayer_c::bindPats() {
     mAnmTexPats[modelID].setFrame(frame, 0);
 
     pyMdl->mModels[modelID].mBody.setAnm(mAnmTexPats[modelID]);
+}
+
+void daWMPlayer_c::initCourseLoseDemo() {
+    mOriginPosY = mPos.y;
+    mScale.x = mScale.y = mScale.z = 0.0f;
+    mVisible = true;
+
+    mIsCourseMiss = true;
+    startAnimation(dPyMdlBase_c::WAIT_SELECT, 1.0f, 20.0f, 0.0f);
+    dWorldCamera_c::m_instance->mFollowPlayer = false;
+}
+
+void daWMPlayer_c::procCourseLoseDemo() {
+    if (mTimer > 60) {
+        mTimer = 0;
+        mIsCourseMiss = false;
+        mPos.y = mOriginPosY;
+        dWorldCamera_c::m_instance->mFollowPlayer = true;
+        return;
+    }
+
+    bool isLanding = false;
+    bool setNewAnm = false;
+
+    if (mTimer < 10) {
+        if (mTimer == 2) {
+            setNewAnm = true;
+        }
+        mScaleMode = MODE_GROW;
+        mPos.y += 1.7f;
+    } else if (mTimer < 20) {
+        mPos.y -= 1.7f;
+    } else if (mTimer == 22) {
+        isLanding = true;
+    } else if (mTimer > 22 && mTimer < 28) {
+        mPos.y += 1.3f;
+    } else if (mTimer > 27 && mTimer < 32) {
+        mPos.y -= 1.3f;
+    } else if (mTimer == 32) {
+        isLanding = true;
+    }
+
+    if (isLanding) {
+        mVec3_c effScale(0.8f, 0.8f, 0.8f);
+        mEf::createEffect("Wm_cs_mrlandsmoke", 0, &mPos, &mAngle, &effScale);
+        SndAudioMgr::sInstance->startSystemSe(SE_PLY_CS_LAND_POINT, 1);
+    }
+
+    if (setNewAnm) {
+        startAnimation(dPyMdlBase_c::HIPAT, 1.0f, 5.0f, 0.0f);
+    }
+
+    mTimer++;
 }
 #endif
