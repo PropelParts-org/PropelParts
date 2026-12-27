@@ -811,10 +811,10 @@ void dWMPathManager_c::execute() {
                 if (dScKoopatlas_c::m_instance->mAfterW8Castle) {
                     mWaitAfterInitialPlayerAnim = 1;
                 } else {
-                    daWMPlayer_c::m_instance->startAnimation(dPyMdlBase_c::DM_SURP_WAIT, 1.0f, 0.0f, 0.0f);
-                    mWaitAfterInitialPlayerAnim = 38;
+                    mWaitAfterInitialPlayerAnim = (wm->mIsEndingScene) ? 60 : 100;
 
                     if (!wm->mIsEndingScene) {
+                        daWMPlayer_c::m_instance->initCourseClearDemo();
                         SndAudioMgr::sInstance->startSystemSe(dKpLib::getPlayerSe("CS_JUMP"), 1);
                     }
                 }
@@ -829,9 +829,6 @@ void dWMPathManager_c::execute() {
             daWMPlayer_c::m_instance->startAnimation(dPyMdlBase_c::WAIT_SELECT, 1.0f, 20.0f, 0.0f);
         }
 
-        if (mDoPlayAfterWinAnim && (mWaitAfterInitialPlayerAnim == 9) && !wm->mIsEndingScene) {
-            SndAudioMgr::sInstance->startSystemSe(SE_PLY_LAND_ROCK, 1);
-        }
         return;
     }
 

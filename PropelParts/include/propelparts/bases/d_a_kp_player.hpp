@@ -22,12 +22,16 @@ public:
 
     void createMdl();
     void refreshMdl();
+    void calcMdl();
 
     void bindPats();
     void startAnimation(int id, float frame, float unk, float updateRate);
 
     void initCourseLoseDemo();
     void procCourseLoseDemo();
+
+    void initCourseClearDemo();
+    void procCourseClearDemo();
 
     void setTargetRotY(s16 value) {
         mTargetAngle = value;
@@ -65,6 +69,7 @@ public:
     u8 mScaleMode; // See SCALE_MODE_e
 
     bool mIsCourseMiss;
+    bool mIsCourseClear;
 
     s16 mTargetAngle;
 

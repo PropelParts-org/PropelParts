@@ -10,8 +10,6 @@
 #include <game/sLib/s_lib.hpp>
 #include <game/snd/snd_audio_mgr.hpp>
 
-// TODO: Make player grow/shrink like on retail maps
-
 const char *daWMPlayer_c::sc_modelName[] = {"MB_model", "SMB_model", "PLMB_model", "PMB_model"};
 const char *daWMPlayer_c::sc_anmPatName[] = {"PB_switch_swim", "PB_switch_swim", "PLMB_switch_swim", "PLB_switch_swim"};
 const float daWMPlayer_c::sc_patFrames[] = {0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 2.0f, 3.0f};
@@ -79,10 +77,11 @@ int daWMPlayer_c::execute() {
 
     if (mIsCourseMiss) {
         procCourseLoseDemo();
+    } else if (mIsCourseClear) {
+        procCourseClearDemo();
     }
 
     dScKoopatlas_c *wm = dScKoopatlas_c::m_instance;
-
     if (wm->mapIsRunning()) {
         wm->mPathManager.execute();
     }
@@ -91,10 +90,10 @@ int daWMPlayer_c::execute() {
         float step = (mScaleMode == MODE_GROW) ? 0.2f : -0.2f;
         float scale = mScale.x + step;
 
-        if ((mScaleMode == MODE_SHRINK) && mScale.x <= 0.0f) {
+        if ((mScaleMode == MODE_SHRINK) && scale <= 0.0f) {
             scale = 0.0f;
             mScaleMode = MODE_NONE;
-        } else if (mScale.x >= 1.6f) {
+        } else if (scale >= 1.6f) {
             scale = 1.6f;
             mScaleMode = MODE_NONE;
         }
@@ -102,24 +101,7 @@ int daWMPlayer_c::execute() {
         mScale.x = mScale.y = mScale.z = scale;
     }
 
-    mpMdlMng->play();
-    int modelID = ((dPlayerMdl_c*)mpMdlMng->mpMdl)->mModelIdx;
-    //mAnmTexPats[modelID].play();
-
-    mMtx_c matrix;
-    PSMTXScale(matrix, mScale.x, mScale.y, mScale.z);
-    PSMTXTransApply(matrix, matrix, mPos.x, mPos.y + mJumpOffset, mPos.z);
-    
-    // Adjust Z Position for Warp Zone
-    if (wm->mIsWarpZone && ((mCurrAnim == dPyMdlBase_c::JUMP) || (mCurrAnim == dPyMdlBase_c::JUMPED))) {
-        PSMTXTransApply(matrix, matrix, 0, 0, 600.0f);
-    }
-
-    matrix.XrotM(mAngle.x);
-    matrix.YrotM(mAngle.y);
-    matrix.ZrotM(mAngle.z);
-
-    mpMdlMng->calc(matrix);
+    calcMdl();
 
     if (wm->mapIsRunning()) {
         if (mIsEffect) { 
@@ -188,6 +170,30 @@ void daWMPlayer_c::refreshMdl() {
     createMdl();
     mpMdlMng->mpMdl->setAnm(mCurrAnim, mCurrFrame, mCurrUnk, mCurrRate);
     mpMdlMng->mpMdl->setPlayerMode(daPyMng_c::mPlayerMode[daPyMng_c::mPlayerType[0]]);
+}
+
+void daWMPlayer_c::calcMdl() {
+    mpMdlMng->play();
+
+    // Process the current swimming animation
+    //int modelID = ((dPlayerMdl_c*)mpMdlMng->mpMdl)->mModelIdx;
+    //mAnmTexPats[modelID].play();
+
+    mMtx_c matrix;
+    PSMTXScale(matrix, mScale.x, mScale.y, mScale.z);
+    PSMTXTransApply(matrix, matrix, mPos.x, mPos.y + mJumpOffset, mPos.z);
+
+    // Adjust Z Position for Warp Zone
+    // This allows the player to appear above the blue pipe overlays when jumping onto them
+    if (dScKoopatlas_c::m_instance->mIsWarpZone && ((mCurrAnim == dPyMdlBase_c::JUMP) || (mCurrAnim == dPyMdlBase_c::JUMPED))) {
+        PSMTXTransApply(matrix, matrix, 0.0f, 0.0f, 600.0f);
+    }
+
+    matrix.XrotM(mAngle.x);
+    matrix.YrotM(mAngle.y);
+    matrix.ZrotM(mAngle.z);
+
+    mpMdlMng->calc(matrix);
 }
 
 void daWMPlayer_c::startAnimation(int id, float frame, float unk, float rate) {
@@ -277,6 +283,45 @@ void daWMPlayer_c::procCourseLoseDemo() {
 
     if (setNewAnm) {
         startAnimation(dPyMdlBase_c::HIPAT, 1.0f, 5.0f, 0.0f);
+    }
+
+    mTimer++;
+}
+
+void daWMPlayer_c::initCourseClearDemo() {
+    mOriginPosY = mPos.y;
+
+    mIsCourseClear = true;
+    startAnimation(dPyMdlBase_c::WAIT_SELECT, 1.0f, 20.0f, 0.0f);
+    dWorldCamera_c::m_instance->mFollowPlayer = false;
+}
+
+void daWMPlayer_c::procCourseClearDemo() {
+    if (mTimer > 100) {
+        mTimer = 0;
+        mIsCourseClear = false;
+        mPos.y = mOriginPosY;
+        dWorldCamera_c::m_instance->mFollowPlayer = true;
+        return;
+    }
+
+    if (mTimer < 14) {
+        if (mTimer == 2) {
+            mVisible = true;
+            startAnimation(dPyMdlBase_c::JUMP, 1.0f, 10.0f, 0.0f);
+        }
+
+        mPos.y += 2.6f;
+    } else if (mTimer > 16 && mTimer < 31) {
+        if (mTimer == 28) {
+            mVec3_c effScale(0.8f, 0.8f, 0.8f);
+            mEf::createEffect("Wm_cs_mrlandsmoke", 0, &mPos, &mAngle, &effScale);
+            startAnimation(dPyMdlBase_c::WAIT_SELECT, 1.0f, 20.0f, 0.0f);
+        }
+
+        mPos.y -= 2.6f;
+    } else if (mTimer == 34) {
+        SndAudioMgr::sInstance->startSystemSe(SE_PLY_CS_LAND_POINT, 1);
     }
 
     mTimer++;
