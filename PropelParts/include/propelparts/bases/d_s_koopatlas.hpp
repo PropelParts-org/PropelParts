@@ -138,7 +138,7 @@ public:
     bool mMusicPersist;
     bool mIsLoadFromGameSetup;
 
-    int mAdjustYesNoText;
+    int mSetCompletionMessage;
 
     static dScKoopatlas_c *m_instance;
 };

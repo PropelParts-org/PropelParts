@@ -338,7 +338,9 @@ void dWMShop_c::finalizeState_ButtonActivateWait() { }
 
 // Wait
 void dWMShop_c::initializeState_Wait() {
+#ifdef DISPLAY_SHOP_CURSOR
     dGameCom::SelectCursorSetup(Buttons[mCurrButton], 0, false);
+#endif
 }
 
 void dWMShop_c::executeState_Wait() {
@@ -401,7 +403,9 @@ void dWMShop_c::executeState_Wait() {
             mTopRowButton = newButton;
         }
 
+#ifdef DISPLAY_SHOP_CURSOR
         dGameCom::SelectCursorSetup(Buttons[mCurrButton], 0, false);
+#endif
     }
 }
 

@@ -10,6 +10,7 @@
 #include <constants/game_constants.h>
 
 // TODO: Move this somewhere else
+// And allow for it to be changed without needing to fix the item lists
 #define SHOP_ITEM_COUNT 12
 
 class dWMShop_c : public dBaseActor_c {

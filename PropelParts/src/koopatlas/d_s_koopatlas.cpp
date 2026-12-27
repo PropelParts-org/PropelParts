@@ -1160,7 +1160,7 @@ void dScKoopatlas_c::initializeState_CompletionMsg() {
         /*EVERYTHING*/ 21
     };
     mpYesNoWindow->setType((dYesNoWindow_c::WINDOW_TYPE_e)sc_yesNoType[mPathManager.mCompletionType]);
-    mAdjustYesNoText = 10; // hacky shit
+    mSetCompletionMessage = true;
 }
 
 void dScKoopatlas_c::finalizeState_CompletionMsg() {
@@ -1169,10 +1169,8 @@ void dScKoopatlas_c::finalizeState_CompletionMsg() {
 }
 
 void dScKoopatlas_c::executeState_CompletionMsg() {
-    // hacky shit
-    if (mAdjustYesNoText > 0) {
-        mAdjustYesNoText--;
-
+    if (mSetCompletionMessage) {
+        mSetCompletionMessage = false;
         int type = mPathManager.mCompletionType;
 
         const wchar_t *baseText = completionMsgs[type];
@@ -1182,6 +1180,9 @@ void dScKoopatlas_c::executeState_CompletionMsg() {
 #ifndef FALLING_LEAF
         if (type >= CMP_MSG_COINS && type <= CMP_MSG_WORLD) {
             // Title
+
+            // TODO: Instead of hardcoding which world half to use,
+            // use the half that the current level node is assigned to
             int w = mPathManager.mCompletionWorldNo;
             int l = ((w == 5) || (w == 7)) ? 101 : 100;
             dLevelInfo_c::entry_s *titleEntry = dLevelInfo_c::s_info.searchByDisplayNum(w, l);
