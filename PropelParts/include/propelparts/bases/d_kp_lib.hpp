@@ -29,6 +29,7 @@ namespace dKpLib {
     // Current course
     extern u8 mCurrWorld;
     extern u8 mCurrLevel;
+    extern bool mIsCourse;
 
     // Enabled if a save prompt will occur after this level
     extern bool mDoSavePrompt;

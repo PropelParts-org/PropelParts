@@ -32,7 +32,7 @@ public:
     struct PathAnimation_s {
         int mAnimID;
         float mRate;
-        float mAnimParam2;
+        float mBlendFrame;
         s16 mForceAngle;
         float mForceSpeed;
         int mRepeatSound;

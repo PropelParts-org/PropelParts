@@ -29,7 +29,7 @@ kmWritePointer(0x80988DDC, &daWMPlayer_c_classInit);
 
 int daWMPlayer_c::create() {
     createMdl();
-    startAnimation(dPyMdlBase_c::WAIT, 1.2f, 10.0f, 0.0f);
+    startAnimation(dPyMdlBase_c::WAIT_SELECT, 1.2f, 10.0f, 0.0f);
 
     mVec3_c pos(0.0f, 100.0f, -100.0f);
     mAng3_c angle(0, 0, 0);

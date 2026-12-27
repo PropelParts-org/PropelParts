@@ -1211,7 +1211,7 @@ void dScKoopatlas_c::executeState_CompletionMsg() {
 
     if (!mpYesNoWindow->mIsAnimating) {
         if (dGameKey_c::m_instance->mRemocon[0]->mTriggeredButtons & (WPAD_BUTTON_A | WPAD_BUTTON_2)) {
-            mpYesNoWindow->mCancel = true;
+            mpYesNoWindow->mHitButton = true;
             mStateMgr.changeState(StateID_CompletionMsgHideWait);
         }
     }
@@ -1220,8 +1220,9 @@ void dScKoopatlas_c::executeState_CompletionMsg() {
 void dScKoopatlas_c::initializeState_CompletionMsgHideWait() { }
 
 void dScKoopatlas_c::executeState_CompletionMsgHideWait() {
-    if (!mpYesNoWindow->getIsActive())
+    if (!mpYesNoWindow->getIsActive()) {
         mStateMgr.changeState(StateID_Normal);
+    }
 }
 
 void dScKoopatlas_c::finalizeState_CompletionMsgHideWait() { }

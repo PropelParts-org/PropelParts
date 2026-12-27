@@ -73,8 +73,7 @@ namespace dKpLib {
 
     void resetCourseData() {
         mDoSavePrompt = false;
-        mCurrWorld = 0xFF;
-        mCurrLevel = 0xFF;
+        mIsCourse = false;
 
         mIsFinishCoins = false;
         mIsFinishExits = false;
@@ -126,6 +125,7 @@ namespace dKpLib {
 
     u8 mCurrWorld = 0xFF;
     u8 mCurrLevel = 0xFF;
+    bool mIsCourse = false;
     bool mDoSavePrompt = false;
 
     bool mIsFinishCoins = false;

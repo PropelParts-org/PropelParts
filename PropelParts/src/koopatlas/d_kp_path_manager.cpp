@@ -47,7 +47,7 @@ void dWMPathManager_c::setup() {
         mDoPlayAfterDeathAnim = true;
         daWMPlayer_c::m_instance->mVisible = false;
         dScStage_c::m_exitMode = dScStage_c::EXIT_CLEAR;
-    } else if ((dScStage_c::m_exitMode == dScStage_c::EXIT_CLEAR) && (dKpLib::mCurrWorld != 0xFF) && !wm->mAfterW8Castle) {
+    } else if ((dScStage_c::m_exitMode == dScStage_c::EXIT_CLEAR) && (dKpLib::mIsCourse) && !wm->mAfterW8Castle) {
         mDoPlayAfterWinAnim = true;
         daWMPlayer_c::m_instance->mVisible = false;
     }
@@ -226,7 +226,7 @@ void dWMPathManager_c::setup() {
     }
 
     // Have we got any completions?
-    if (dKpLib::mCurrWorld != 0xFF) {
+    if (dKpLib::mIsCourse) {
         u32 conds = save->getCourseDataFlag(dKpLib::mCurrWorld, dKpLib::mCurrLevel);
         dLevelInfo_c::entry_s *entry = dLevelInfo_c::s_info.searchBySlot(dKpLib::mCurrWorld, dKpLib::mCurrLevel);
 
@@ -330,6 +330,7 @@ dWMPathManager_c::~dWMPathManager_c() {
 
         dKpLib::mCurrWorld = mpLevelEntry->mWorldNo;
         dKpLib::mCurrLevel = mpLevelEntry->mLevelNo;
+        dKpLib::mIsCourse = true;
 
         // Now, a fuckton of checks for the various possible things we can finish!
         dLevelInfo_c *li = &dLevelInfo_c::s_info;
@@ -1222,7 +1223,7 @@ void dWMPathManager_c::startMovementTo(dKPPath_s *path) {
         player->setTargetRotY(direction);
     }
 
-    player->startAnimation(animID, rate, sc_animations[id].mAnimParam2, 0.0f);
+    player->startAnimation(animID, rate, sc_animations[id].mBlendFrame, 0.0f);
 
     mMoveSpeed = (sc_animations[id].mForceSpeed >= 0.0f) ? sc_animations[id].mForceSpeed : 3.0f;
     mMoveSpeed = path->mSpeed * mMoveSpeed * 1.3f;
@@ -1683,7 +1684,7 @@ void dWMPathManager_c::activatePoint() {
             vocHandle.SetPitch(1.5f);
         }
 
-        daWMPlayer_c::m_instance->startAnimation(dPyMdlBase_c::COURSE_IN, 1.2, 10.0, 0.0);
+        daWMPlayer_c::m_instance->startAnimation(dPyMdlBase_c::COURSE_IN, 1.2f, 10.0f, 0.0f);
         daWMPlayer_c::m_instance->setTargetRotY(0);
 
         mIsEnterLevel = true;
