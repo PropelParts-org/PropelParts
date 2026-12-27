@@ -196,23 +196,23 @@ void dKPNodeExtra_c::setAnmClr(const char *name, float frame, float rate, m3d::p
     mAnmClr.setFrame(frame, 0);
 }
 
-void dKPNode_s::setLayerAlpha(u8 alpha) {
+void dKPNode_s::setLayerAlpha(u8 tileAlpha, u8 doodadAlpha) {
     if (mpTileLayer != nullptr) {
-        mpTileLayer->mAlpha = alpha;
+        mpTileLayer->mAlpha = tileAlpha;
     }
 
     if (mpDoodadLayer != nullptr) {
-        mpDoodadLayer->mAlpha = alpha;
+        mpDoodadLayer->mAlpha = doodadAlpha;
     }
 }
 
-void dKPPath_s::setLayerAlpha(u8 alpha) {
+void dKPPath_s::setLayerAlpha(u8 tileAlpha, u8 doodadAlpha) {
     if (mpTileLayer != nullptr) {
-        mpTileLayer->mAlpha = alpha;
+        mpTileLayer->mAlpha = tileAlpha;
     }
 
     if (mpDoodadLayer != nullptr) {
-        mpDoodadLayer->mAlpha = alpha;
+        mpDoodadLayer->mAlpha = doodadAlpha;
     }
 }
 

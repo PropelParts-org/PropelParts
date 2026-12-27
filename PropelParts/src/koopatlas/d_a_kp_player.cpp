@@ -297,7 +297,7 @@ void daWMPlayer_c::initCourseClearDemo() {
 }
 
 void daWMPlayer_c::procCourseClearDemo() {
-    if (mTimer > 100) {
+    if (mTimer > 80) {
         mTimer = 0;
         mIsCourseClear = false;
         mPos.y = mOriginPosY;

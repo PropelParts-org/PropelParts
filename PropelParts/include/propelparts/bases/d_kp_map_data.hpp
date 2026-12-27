@@ -88,7 +88,11 @@ struct dKPNode_s {
         return getExitCount(true);
     }
 
-    void setLayerAlpha(u8 alpha);
+    void setLayerAlpha(u8 tileAlpha, u8 doodadAlpha);
+
+    inline void setLayerAlpha(u8 alpha) {
+        setLayerAlpha(alpha, alpha);
+    }
 
     short mPosX, mPosY;
     union {
@@ -155,7 +159,11 @@ struct dKPPath_s {
         return (n == mpStartPoint) ? mpEndPoint : mpStartPoint;
     }
 
-    void setLayerAlpha(u8 alpha);
+    void setLayerAlpha(u8 tileAlpha, u8 doodadAlpha);
+
+    inline void setLayerAlpha(u8 alpha) {
+        setLayerAlpha(alpha, alpha);
+    }
 
     dKPNode_s *mpStartPoint;
     dKPNode_s *mpEndPoint;

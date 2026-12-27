@@ -1,6 +1,7 @@
 #include <propelparts/game_config.h>
 
 #ifdef KOOPATLAS_ENABLED
+#include <propelparts/constants/koopatlas_constants.h>
 #include <propelparts/bases/d_kp_path_manager.hpp>
 #include <propelparts/bases/d_s_koopatlas.hpp>
 #include <propelparts/bases/d_kp_lib.hpp>
@@ -508,10 +509,13 @@ void dWMPathManager_c::unlockPaths() {
         dKPPath_s *path = mpPathLayer->mpPaths[i];
 
         dKpLib::mPathUnlockData[i] = path->mIsAvailable;
+        //SpammyReport("Path %d: %d\n", i, path->mIsAvailable);
 
-        //SpammyReport("Path %d: %d\n", i, path->isAvailable);
         // If this path is not "always available", then nuke its alpha
-        path->setLayerAlpha((path->mIsAvailable == dKPPath_s::ALWAYS_AVAILABLE) ? 255 : 0);
+        bool isOpen = (path->mIsAvailable == dKPPath_s::ALWAYS_AVAILABLE);
+        u8 tile = (isOpen) ? ALPHA_TILE_UNLOCKED : ALPHA_TILE_LOCKED;
+        u8 doodad = (isOpen) ? ALPHA_DOODAD_UNLOCKED : ALPHA_DOODAD_LOCKED;
+        path->setLayerAlpha(tile, doodad);
     }
 
     dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
@@ -550,7 +554,9 @@ void dWMPathManager_c::unlockPaths() {
             UnlockCmdReport("[%p] Cmd %d: Affected %d: AvailabilityData written\n", in, cmdID, i);
             // NEWLY_AVAILABLE is set later, when that stuff is figured out
 
-            path->setLayerAlpha(value ? 255 : 0);
+            u8 tile = value ? ALPHA_TILE_UNLOCKED : ALPHA_TILE_LOCKED;
+            u8 doodad = value ? ALPHA_DOODAD_UNLOCKED : ALPHA_DOODAD_LOCKED;
+            path->setLayerAlpha(tile, doodad);
             UnlockCmdReport("[%p] Cmd %d: Affected %d: Layer alpha applied\n", in, cmdID, i);
         }
 
@@ -590,7 +596,7 @@ void dWMPathManager_c::unlockPaths() {
                 mNewlyAvailablePaths++;
 
                 // Set this path's alpha to 0, we'll fade it in later
-                path->setLayerAlpha(0);
+                path->setLayerAlpha(ALPHA_TILE_LOCKED, ALPHA_DOODAD_LOCKED);
             }
         }
 
@@ -641,7 +647,7 @@ void dWMPathManager_c::unlockPaths() {
                 if (nextPath->mIsAvailable == dKPPath_s::AVAILABLE) {
                     nextPath->mIsAvailable = dKPPath_s::NEWLY_AVAILABLE;
                     mNewlyAvailablePaths++;
-                    nextPath->setLayerAlpha(0);
+                    nextPath->setLayerAlpha(ALPHA_TILE_LOCKED, ALPHA_DOODAD_LOCKED);
                 }
 
                 dKPNode_s *nextNode = nextPath->getOtherNodeTo(currentNode);
@@ -671,7 +677,11 @@ void dWMPathManager_c::unlockPaths() {
     for (int i = 0; i < mpPathLayer->mNodeNum; i++) {
         dKPNode_s *node = mpPathLayer->mpNodes[i];
 
-        node->setLayerAlpha((node->isUnlocked() & !node->mIsNew) ? 255 : 0);
+        bool isOpen = (node->isUnlocked() & !node->mIsNew);
+        u8 tile = (isOpen) ? ALPHA_TILE_UNLOCKED : ALPHA_TILE_LOCKED;
+        u8 doodad = (isOpen) ? ALPHA_DOODAD_UNLOCKED : ALPHA_DOODAD_LOCKED;
+
+        node->setLayerAlpha(tile, doodad);
     }
 }
 
@@ -682,7 +692,8 @@ void dWMPathManager_c::finalisePathUnlocks() {
         findCameraBoundsForUnlockedPaths();
     }
 
-    mUnlockAlpha = -1;
+    mTileUnlockAlpha = -1;
+    mDoodadUnlockAlpha = -1;
 }
 
 bool dWMPathManager_c::evaluateUnlockCondition(u8 *&in, dMj2dGame_c *save, int stack) {
@@ -770,9 +781,9 @@ bool dWMPathManager_c::evaluateUnlockCondition(u8 *&in, dMj2dGame_c *save, int s
 bool dWMPathManager_c::doingThings() {
     if (mIsEnterLevel || (mAfterUnlockDelay > 0) || (mCompletionAnimDelay > 0) ||
             (mWaitAtStart > 0) || (mWaitAfterInitialPlayerAnim > 0) ||
-            mIsPanTo || mIsPanFrom ||
-            (mPanBackDelay > 0) || !mInitialLoad ||
-            (mFadeInDelay > 0) || (mUnlockAlpha != -1) ||
+            mIsPanTo || mIsPanFrom || (mPanBackDelay > 0) ||
+            !mInitialLoad || (mFadeInDelay > 0) ||
+            (mTileUnlockAlpha != -1) || (mDoodadUnlockAlpha != -1) ||
             dScKoopatlas_c::m_instance->mIsEndingScene) {
         return true;
     }
@@ -811,7 +822,7 @@ void dWMPathManager_c::execute() {
                 if (dScKoopatlas_c::m_instance->mAfterW8Castle) {
                     mWaitAfterInitialPlayerAnim = 1;
                 } else {
-                    mWaitAfterInitialPlayerAnim = (wm->mIsEndingScene) ? 60 : 100;
+                    mWaitAfterInitialPlayerAnim = (wm->mIsEndingScene) ? 60 : 80;
 
                     if (!wm->mIsEndingScene) {
                         daWMPlayer_c::m_instance->initCourseClearDemo();
@@ -844,7 +855,8 @@ void dWMPathManager_c::execute() {
 
                 mIsPanTo = true;
             } else {
-                mUnlockAlpha = 0;
+                mTileUnlockAlpha = ALPHA_TILE_LOCKED;
+                mDoodadUnlockAlpha = ALPHA_DOODAD_LOCKED;
             }
 
             SndAudioMgr::sInstance->startSystemSe(SE_OBJ_GEN_LOAD, 1);
@@ -859,30 +871,53 @@ void dWMPathManager_c::execute() {
         }
 
         mIsPanTo = false;
-        mUnlockAlpha = 0;
+        mTileUnlockAlpha = ALPHA_TILE_LOCKED;
+        mDoodadUnlockAlpha = ALPHA_DOODAD_LOCKED;
     }
 
-    if (mUnlockAlpha != -1) {
-        mUnlockAlpha += 3;
+    if (mTileUnlockAlpha != -1 || mDoodadUnlockAlpha != -1) {
+        u8 tileMax = ALPHA_TILE_UNLOCKED;
+        u8 tileInc = ALPHA_TILE_INC;
+        u8 doodadMax = ALPHA_DOODAD_UNLOCKED;
+        u8 doodadInc = ALPHA_DOODAD_INC;
+
+        if (mTileUnlockAlpha < tileMax) {
+            mTileUnlockAlpha += tileInc;
+        }
+
+        if (mDoodadUnlockAlpha < doodadMax) {
+            mDoodadUnlockAlpha += doodadInc;
+        }
+
+        // Prevent overflowing
+        if ((mTileUnlockAlpha + tileInc) > tileMax) {
+            mTileUnlockAlpha = tileMax;
+        }
+
+        if ((mDoodadUnlockAlpha + doodadInc) > doodadMax) {
+            mDoodadUnlockAlpha = doodadMax;
+        }
 
         for (int i = 0; i < mpPathLayer->mPathNum; i++) {
             dKPPath_s *path = mpPathLayer->mpPaths[i];
 
-            if (path->mIsAvailable == dKPPath_s::NEWLY_AVAILABLE)
-                path->setLayerAlpha(mUnlockAlpha);
+            if (path->mIsAvailable == dKPPath_s::NEWLY_AVAILABLE) {
+                path->setLayerAlpha(mTileUnlockAlpha, mDoodadUnlockAlpha);
+            }
         }
 
         for (int i = 0; i < mpPathLayer->mNodeNum; i++) {
             dKPNode_s *node = mpPathLayer->mpNodes[i];
 
             if (node->mIsNew) {
-                node->setLayerAlpha(mUnlockAlpha);
+                node->setLayerAlpha(mTileUnlockAlpha, mDoodadUnlockAlpha);
             }
         }
 
         // We've reached the end
-        if (mUnlockAlpha == 255) {
-            mUnlockAlpha = -1;
+        if ((mTileUnlockAlpha == tileMax) && (mDoodadUnlockAlpha == doodadMax)) {
+            mTileUnlockAlpha = -1;
+            mDoodadUnlockAlpha = -1;
             mAfterUnlockDelay = 15;
             bool hasPlayedSound = false;
 

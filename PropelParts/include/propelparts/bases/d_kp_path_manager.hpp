@@ -107,7 +107,8 @@ public:
 
     bool mIsPanTo;
     bool mIsPanFrom;
-    int mUnlockAlpha; // -1 if not used
+    int mTileUnlockAlpha; // -1 if not used
+    int mDoodadUnlockAlpha; // -1 if not used
     int mFadeInDelay;
     int mAfterUnlockDelay;
     int mPanBackDelay;
