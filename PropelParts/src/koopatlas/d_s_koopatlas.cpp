@@ -4,6 +4,7 @@
 #ifdef KOOPATLAS_ENABLED
 #include <propelparts/bases/d_s_koopatlas.hpp>
 #include <propelparts/bases/d_kp_lib.hpp>
+#include <propelparts/constants/message_list.h>
 
 #include <game/bases/d_3d.hpp>
 #include <game/bases/d_a_player_manager.hpp>
@@ -1131,22 +1132,6 @@ void dScKoopatlas_c::showSaveWindow() {
     mpYesNoWindow->setType(dYesNoWindow_c::SAVE);
 }
 
-static const wchar_t *completionMsgs[] = {
-    L"The most erudite of Buttocks",
-    L"You've collected all of\nthe \x0B\x014F\xBEEF Star Coins in\n",
-#ifdef FALLING_LEAF
-    L"You've gotten all of the\nexits in Newer Falling Leaf!",
-    L"You've done everything there\nis to do in the game!\nYou're a super player!\nThanks for playing!",
-#else
-    L"You have gotten every \x0B\x013B\xBEEF exit\nin",
-    L"You have gotten everything\nin",
-#endif
-    L"You have collected all the\nnecessary \x0B\x014F\xBEEF coins to enter\nthe Special World!",
-    L"You have collected all the \x0B\x014F\xBEEF Star\nCoins in the game!",
-    L"You've found every \x0B\x013B\xBEEF exit in the\ngame!",
-    L"You've completed everything in\nNEWER SUPER MARIO BROS. Wii!\n\nWe present to you a new quest.\nTry pressing \x0B\x0122\xBEEF and \x0B\x0125\xBEEF\n on the Star Coin menu."
-};
-
 void dScKoopatlas_c::initializeState_CompletionMsg() {
     OSReport("CompletionMsg beginning with type %d\n", mPathManager.mCompletionType);
     static const int sc_yesNoType[8] = {
@@ -1165,49 +1150,38 @@ void dScKoopatlas_c::initializeState_CompletionMsg() {
 
 void dScKoopatlas_c::finalizeState_CompletionMsg() {
     mPathManager.mIsCompletionMessagePending = false;
-    mPathManager.mCompletionType = 0;
+    mPathManager.mCompletionType = CMP_MSG_NULL;
 }
 
 void dScKoopatlas_c::executeState_CompletionMsg() {
     if (mSetCompletionMessage) {
         mSetCompletionMessage = false;
+        MsgRes_c *msgRes = dMessage_c::getPropelMsgRes();
+        wchar_t worldName[64];
         int type = mPathManager.mCompletionType;
 
-        const wchar_t *baseText = completionMsgs[type];
-        // Used when we assemble a dynamic message
-        wchar_t text[512];
-
 #ifndef FALLING_LEAF
+        // We need a world name
         if (type >= CMP_MSG_COINS && type <= CMP_MSG_WORLD) {
-            // Title
+            int world = mPathManager.mCompletionWorldNo;
+            int level = 100;
 
-            // TODO: Instead of hardcoding which world half to use,
-            // use the half that the current level node is assigned to
-            int w = mPathManager.mCompletionWorldNo;
-            int l = ((w == 5) || (w == 7)) ? 101 : 100;
-            dLevelInfo_c::entry_s *titleEntry = dLevelInfo_c::s_info.searchByDisplayNum(w, l);
-            const char *title = dLevelInfo_c::s_info.getNameForLevel(titleEntry);
-
-            // Assemble the string
-            wcscpy(text, baseText);
-            int pos = wcslen(text);
-
-            text[pos++] = ' ';
-
-            while (*title) {
-                char chr = *(title++);
-                if (chr != '-') {
-                    text[pos++] = chr;
-                }
+            // Figure out which section of the world we're currently in
+            dKPNode_s *currNode = mPathManager.mpCurrNode;
+            dLevelInfo_c::entry_s *entry = dLevelInfo_c::s_info.searchBySlot(currNode->mLevelNo[0] - 1, currNode->mLevelNo[1] - 1);
+            if (entry != nullptr) {
+                level = (entry->mFlags & dLevelInfo_c::IN_SUB_WORLD) ? 101 : 100;
             }
 
-            text[pos++] = '!';
-            text[pos++] = 0;
-            baseText = text;
+            dLevelInfo_c::entry_s *titleEntry = dLevelInfo_c::s_info.searchByDisplayNum(world, level);
+            if (titleEntry != nullptr) {
+                const char *title = dLevelInfo_c::s_info.getNameForLevel(titleEntry);
+                mbstowcs(worldName, title, ARRAY_SIZE(worldName));
+            }
         }
 #endif
-        mpYesNoWindow->getQuestion()->SetString(baseText, 0);
-        mpYesNoWindow->getQuestionS()->SetString(baseText, 0);
+        mpYesNoWindow->getQuestion()->setMessage(msgRes, BMG_CATEGORY_KP_COMMON, type - 1, 1, worldName);
+        mpYesNoWindow->getQuestionS()->setMessage(msgRes, BMG_CATEGORY_KP_COMMON, type - 1, 1, worldName);
     }
 
     if (!mpYesNoWindow->mIsAnimating) {

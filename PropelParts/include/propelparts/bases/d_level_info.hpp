@@ -11,7 +11,7 @@ public:
         GOAL_NORMAL = BIT_FLAG(4),
         GOAL_SECRET = BIT_FLAG(5),
         GOAL_MASK = GOAL_SECRET | GOAL_NORMAL,
-        IN_SUB_WORLD = BIT_FLAG(9)
+        IN_SUB_WORLD = BIT_FLAG(10)
     };
 
     struct header_s {

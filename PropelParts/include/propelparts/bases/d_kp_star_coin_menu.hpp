@@ -68,8 +68,7 @@ public:
         *LevelName[COLUMN_COUNT][ROW_COUNT],
         *LeftTitle, *RightTitle,
         *TotalCoinCount, *UnspentCoinCount,
-        *EarnedCoinCount, *EarnedCoinMax,
-        *BtnBackText;
+        *EarnedCoinCount, *EarnedCoinMax;
 
     int mCurrSection;
     int mCurrSectionIdx;

@@ -4,6 +4,7 @@
 #ifdef KOOPATLAS_ENABLED
 #include <propelparts/bases/d_kp_star_coin_menu.hpp>
 #include <propelparts/bases/d_kp_lib.hpp>
+#include <propelparts/constants/message_list.h>
 #include <game/bases/d_game_com.hpp>
 #include <game/bases/d_game_key.hpp>
 #include <game/bases/d_save_mng.hpp>
@@ -74,8 +75,25 @@ int dWMStarCoin_c::create() {
         "TotalCoinCount",
         "UnspentCoinCount",
         "EarnedCoinCount",
-        "EarnedCoinMax",
-        "BtnBackText"
+        "EarnedCoinMax"
+    };
+
+    static const char *T_PANE_NAME_TBL[] = {
+        "TotalCoinsTitle",
+        "CollectedTitle",
+        "UnspentTitle",
+        "BtnBackText",
+        "BtnWorldSelText",
+        "EarnedCoinsTitle"
+    };
+
+    static const int MESSAGE_DATA_TBL[] = {
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
     };
 
     if (!mHasLayoutLoaded) {
@@ -130,6 +148,7 @@ int dWMStarCoin_c::create() {
             }
         }
 
+        mLayout.TPaneNameRegister2(T_PANE_NAME_TBL, MESSAGE_DATA_TBL, BMG_CATEGORY_KP_STAR_COIN_MENU, ARRAY_SIZE(MESSAGE_DATA_TBL));
         mLayout.PPaneRegister(P_PANE_TBL, &DPadLeft, ARRAY_SIZE(P_PANE_TBL));
         mLayout.TPaneRegister(T_PANE_TBL, &LeftTitle, ARRAY_SIZE(T_PANE_TBL));
 
@@ -219,9 +238,6 @@ bool dWMStarCoin_c::canScrollRight() const {
 }
 
 void dWMStarCoin_c::loadInfo() {
-    MsgRes_c *msgRes = dMessage_c::getMesRes();
-    BtnBackText->setMessage(msgRes, 0x3, 0x1, 0);
-
     int unspentCoins = dKpLib::getUnspentCollectionCoin();
     int coins = dKpLib::getTotalCollectionCoin();
 

@@ -78,7 +78,7 @@ int dWMHud_c::create() {
         "ItemsButtonInfo"
     };
 
-    static const char *T_PANE_NAME_TBL[2] = {
+    static const char *T_PANE_NAME_TBL[] = {
         "MenuButtonInfo",
         "ItemsButtonInfo"
     };

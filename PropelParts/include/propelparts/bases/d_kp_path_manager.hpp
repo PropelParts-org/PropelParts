@@ -16,7 +16,8 @@
 #define UnlockCmdReport(...)
 #endif
 
-enum CompletionMessageType {
+// TODO: Maybe move to dKpLib
+enum COMPLETION_MSG_e {
     CMP_MSG_NULL = 0,
     CMP_MSG_COINS = 1,
     CMP_MSG_EXITS = 2,
