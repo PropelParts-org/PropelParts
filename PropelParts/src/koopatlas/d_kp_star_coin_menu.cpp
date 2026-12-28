@@ -431,63 +431,11 @@ void dWMStarCoin_c::loadSectionInfo() {
     dGameCom::LayoutDispNumberDigit(earnableCoins, EarnedCoinMax, false);
 }
 
-void dWMStarCoin_c::showSecretMessage(const wchar_t *title, const wchar_t **body, int lineCount, const wchar_t **body2, int lineCount2) {
-    LeftTitle->SetVisible(true);
-    LeftTitle->SetString(title, 0);
-    RightTitle->SetVisible(false);
-
-    // Hide all of the level info
-    for (int c = 0; c < COLUMN_COUNT; c++) {
-        for (int i = 0; i < SHINE_COUNT; i++) {
-            Shine[c][i]->SetVisible(false);
-        }
-
-        for (int r = 0; r < ROW_COUNT; r++) {
-            LevelName[c][r]->SetVisible(false);
-
-            for (int i = 0; i < 3; i++) {
-                CoinOutline[c][r][i]->SetVisible(false);
-                Coin[c][r][i]->SetVisible(false);
-            }
-        }
-    }
-
-    for (int i = 0; i < lineCount; i++) {
-        LevelName[0][i]->SetVisible(true);
-        LevelName[0][i]->SetString(body[i], 0);
-    }
-
-    if (body2) {
-        for (int i = 0; i < lineCount2; i++) {
-            LevelName[1][i]->SetVisible(true);
-            LevelName[1][i]->SetString(body2[i], 0);
-        }
-    }
-}
-
-
 void dWMStarCoin_c::initializeState_Hidden() { }
 
 void dWMStarCoin_c::executeState_Hidden() { }
 
 void dWMStarCoin_c::finalizeState_Hidden() { }
-
-static const int secretCode[] = {
-    WPAD_BUTTON_RIGHT, WPAD_BUTTON_RIGHT, WPAD_BUTTON_LEFT, WPAD_BUTTON_LEFT,
-    WPAD_BUTTON_UP, WPAD_BUTTON_DOWN, WPAD_BUTTON_UP, WPAD_BUTTON_DOWN,
-    WPAD_BUTTON_1, WPAD_BUTTON_2, 0
-};
-static const int secretCodeButtons = WPAD_BUTTON_UP|WPAD_BUTTON_DOWN|WPAD_BUTTON_LEFT|WPAD_BUTTON_RIGHT|WPAD_BUTTON_1|WPAD_BUTTON_2;
-static int secretCodeIndex = 0;
-static int minusCount = 0;
-
-/*extern bool enableHardMode;
-extern bool enableDebugMode;
-extern u8 isReplayEnabled;*/
-
-static bool enableHardMode = false;
-static bool enableDebugMode = false;
-static u8 isReplayEnabled = 0;
 
 void dWMStarCoin_c::initializeState_ShowWait() {
     mIsVisible = true;
@@ -496,9 +444,6 @@ void dWMStarCoin_c::initializeState_ShowWait() {
     mLayout.ReverseAnimeStartSetup(SHOW_SECTION, false);
     mLayout.ReverseAnimeStartSetup(SHOW_LEFT_ARROW, false);
     mLayout.ReverseAnimeStartSetup(SHOW_RIGHT_ARROW, false);
-
-    secretCodeIndex = 0;
-    minusCount = 0;
 }
 
 void dWMStarCoin_c::executeState_ShowWait() {
@@ -534,151 +479,6 @@ void dWMStarCoin_c::initializeState_Wait() { }
 
 void dWMStarCoin_c::executeState_Wait() {
     int pressed = dGameKey_c::m_instance->mRemocon[0]->mTriggeredButtons;
-    int held = dGameKey_c::m_instance->mRemocon[0]->mHoldButtons;
-
-    int hardModeKeys = WPAD_BUTTON_PLUS | WPAD_BUTTON_A;
-
-    // Hard Mode
-    if ((held == hardModeKeys) && (pressed & hardModeKeys)) {
-        static const wchar_t *linesOn[] = {
-            L"You've activated Hard Mode!",
-            L" ",
-            L"In Hard Mode, Mario will die",
-            L"any time he takes damage, and",
-            L"the timer will be more strict.",
-            L" ",
-            L"So treasure your Yoshi and",
-            L"hold on to your hat, 'cause",
-            L"you're in for a wild ride!",
-        };
-
-        static const wchar_t *linesOff[] = {
-            L"Hard Mode has been",
-            L"turned off.",
-        };
-
-        if (!enableHardMode) {
-            enableHardMode = true;
-            OSReport("Hard Mode enabled!\n");
-            SndAudioMgr::sInstance->startSystemSe(dKpLib::getPlayerSe("CS_COURSE_IN_HARD"), 1);
-
-            showSecretMessage(L"Hard Mode", linesOn, ARRAY_SIZE(linesOn));
-        } else {
-            enableHardMode = false;
-            OSReport("Hard Mode disabled!\n");
-            showSecretMessage(L"Classic Mario", linesOff, ARRAY_SIZE(linesOff));
-        }
-
-        return;
-    }
-
-    // Replay recorder
-    if (pressed & secretCodeButtons) {
-        int nextKey = secretCode[secretCodeIndex];
-
-        if (pressed & nextKey) {
-            secretCodeIndex++;
-
-            if (secretCode[secretCodeIndex] == 0) {
-                secretCodeIndex = 0;
-                SndAudioMgr::sInstance->startSystemSe(dKpLib::getPlayerSe("GET_STAR"), 1);
-
-                static const wchar_t *linesOn[] = {
-                    L"The experimental Replay",
-                    L"Recording feature has",
-                    L"been enabled. Enjoy!",
-                    L"You'll find your Replays",
-                    L"on your SD or USB, depending",
-                    L"on where Newer's files are.",
-                    L"It might not work, so",
-                    L"save your game before you",
-                    L"play a level!",
-                };
-                static const wchar_t *linesOff[] = {
-                    L"Replay Recording",
-                    L"turned off.",
-                };
-
-                if (isReplayEnabled != 100) {
-                    isReplayEnabled = 100;
-                    OSReport("Replay Recording enabled!\n");
-                    showSecretMessage(L"Nice!", linesOn, ARRAY_SIZE(linesOn));
-                } else {
-                    isReplayEnabled = 0;
-                    OSReport("Replay Recording disabled!\n");
-                    showSecretMessage(L"Nice!", linesOff, ARRAY_SIZE(linesOff));
-                }
-            }
-
-            return;
-        } else {
-            secretCodeIndex = 0;
-        }
-    }
-
-    // Collision Debug
-    if (pressed & WPAD_BUTTON_MINUS) {
-        minusCount++;
-
-        if (minusCount >= 16) {
-            minusCount = 0;
-
-            enableDebugMode = !enableDebugMode;
-
-            if (enableDebugMode) {
-                SndAudioMgr::sInstance->startSystemSe(dKpLib::getPlayerSe("GET_PRIZE"), 1);
-
-                static const wchar_t *msg[] = {
-                    L"You've found the Totally",
-                    L"Secret Collision Debug Mode.",
-                    L"We used this to make the",
-                    L"hitboxes on our custom sprites",
-                    L"and bosses suck less. Awesome,",
-                    L"right?!",
-                    L"Actually, I did it just to waste",
-                    L"some time, but it ended up",
-                    L"being pretty useful!",
-                };
-
-                static const wchar_t *msg2[] = {
-                    L"And yes, I know it doesn't show",
-                    L"a couple of things properly",
-                    L"like round objects and rolling",
-                    L"hills and so on.",
-                    L"Can't have it all, can you?",
-                    L"Wonder if Nintendo had",
-                    L"something like this...",
-                    L"",
-                    L"    Treeki, 9th February 2013",
-                };
-                showSecretMessage(L"Groovy!", msg, ARRAY_SIZE(msg), msg2, ARRAY_SIZE(msg2));
-            } else {
-                static const wchar_t *msg[] = {
-                    L"You've turned off the Totally",
-                    L"Secret Collision Debug Mode.",
-                    L"",
-                    L"... and no, I'm not going to write",
-                    L"another ridiculously long",
-                    L"message to go here. Sorry!",
-                };
-
-                static const wchar_t *hiddenMsg[] = {
-                    L"If you found these messages by",
-                    L"looking through strings in the DLCode",
-                    L"file, then... that's kind of cheating.",
-                    L"Though I can't say I wouldn't do the",
-                    L"same!",
-                    L"You won't actually see this in game",
-                    L"btw :p So why am I bothering with linebreaks anyway? I dunno. Oh well.",
-                    L"Also, don't put this message on TCRF. Or do! Whatever. :(",
-                };
-
-                showSecretMessage(L"Groovy!", msg, ARRAY_SIZE(msg), hiddenMsg, 0);
-            }
-        }
-
-        return;
-    }
 
     if (pressed & WPAD_BUTTON_1) {
         SndAudioMgr::sInstance->startSystemSe(SE_SYS_DIALOGUE_OUT_AUTO, 1);

@@ -8,7 +8,7 @@
 
 class dWMStarCoin_c : public dBase_c {
 public:
-    enum Animation {
+    enum ANIMS_e {
         SHOW_ALL = 0,
         SHOW_SECTION,
         HIDE_SECTION,
@@ -45,8 +45,6 @@ public:
     void hideRightArrow();
     void setLeftArrowVisible(bool value);
     void setRightArrowVisible(bool value);
-
-    void showSecretMessage(const wchar_t *title, const wchar_t **body, int lineCount, const wchar_t **body2 = 0, int lineCount2 = 0);
 
     STATE_FUNC_DECLARE(dWMStarCoin_c, Hidden);
     STATE_FUNC_DECLARE(dWMStarCoin_c, ShowWait);
