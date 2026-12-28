@@ -103,7 +103,11 @@ public:
     sFStateMgr_c<dWMShop_c, sStateMethodUsr_FI_c> mStateMgr;
 
     nw4r::lyt::Pane *Buttons[6], *Btn1Base, *Btn2Base;
+#ifdef RETAIL_STYLE_SHOP
+    nw4r::lyt::Picture *P_SBBase[6];
+#else
     nw4r::lyt::Picture *BtnLeft[6], *BtnMid[6], *BtnRight[6];
+#endif
     LytTextBox_c
         *Title, *TitleShadow,
         *CoinCount, *CoinCountShadow,

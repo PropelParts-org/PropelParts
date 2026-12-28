@@ -23,3 +23,6 @@
 #define GLOBAL_LTMAP_NAME "light/W8.blmap"
 
 #define GLOBAL_RES_ANM_SCN "MainSelect"
+
+// Enables the retail-styled shop layout
+//#define RETAIL_STYLE_SHOP

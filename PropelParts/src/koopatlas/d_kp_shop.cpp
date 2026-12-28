@@ -35,10 +35,10 @@ void dWMShop_c::ShopModel_c::setupItem(float x, float y, ITEM_TYPE_e type) {
     };
 
     mPos = mVec2_c(x, y);
-    mScaleFactor = 2.3f;
-
     if (type == MINI_SHROOM) {
-        mScaleFactor *= 0.65f;
+        mScaleFactor = (dGameCom::GetAspectRatio()) ? 1.625f : 1.15f;
+    } else {
+        mScaleFactor = (dGameCom::GetAspectRatio()) ? 2.3f : 1.6f;
     }
 
     ItemInfo_s item = sc_items[type];
@@ -82,7 +82,7 @@ void dWMShop_c::ShopModel_c::setupLakitu(int id) {
         "g3d/goldwood.brres"
     };
 
-    mScaleFactor = 1.0f;
+    mScaleFactor = (dGameCom::GetAspectRatio()) ? 1.0f : 0.77f;
     mScaleEase = 0.0f;
     mIsLakitu = true;
 
@@ -184,9 +184,14 @@ int dWMShop_c::create() {
     };
 
     static const char *P_PANE_TBL[] = {
+#ifdef RETAIL_STYLE_SHOP
+        "P_SBBase_00", "P_SBBase_01", "P_SBBase_02", 
+        "P_SBBase_03", "P_SBBase_04", "P_SBBase_05", 
+#else
         "BtnLeft00", "BtnLeft01", "BtnLeft02", "BtnLeft03", "BtnLeft1", "BtnLeft2",
         "BtnMid00", "BtnMid01", "BtnMid02", "BtnMid03", "BtnMid1", "BtnMid2",
         "BtnRight00", "BtnRight01", "BtnRight02", "BtnRight03", "BtnRight1", "BtnRight2"
+#endif
     };
 
     static const char *T_PANE_TBL[] = {
@@ -196,7 +201,12 @@ int dWMShop_c::create() {
     };
 
     if (!mHasLayoutLoaded) {
-        if (!mLayout.ReadResource("shop.arc", false)) {
+#ifdef RETAIL_STYLE_SHOP
+        const char *shopName = "shop_retail.arc";
+#else
+        const char *shopName = "shop.arc";
+#endif
+        if (!mLayout.ReadResource(shopName, false)) {
             return NOT_READY;
         }
 
@@ -224,9 +234,14 @@ int dWMShop_c::create() {
         mLayout.mDrawOrder = 1;
 
         mLayout.NPaneRegister(N_PANE_TBL, Buttons, ARRAY_SIZE(N_PANE_TBL));
+#ifdef RETAIL_STYLE_SHOP
+        mLayout.PPaneRegister(P_PANE_TBL, P_SBBase, ARRAY_SIZE(P_PANE_TBL));
+#else
         mLayout.PPaneRegister(P_PANE_TBL, BtnLeft, ARRAY_SIZE(P_PANE_TBL));
+#endif
         mLayout.TPaneRegister(T_PANE_TBL, &Title, ARRAY_SIZE(T_PANE_TBL));
 
+#ifndef RETAIL_STYLE_SHOP
         mButtonColorL.setTexMap(BtnLeft[0]->GetMaterial()->GetTexMapAry());
         mButtonColorM.setTexMap(BtnMid[0]->GetMaterial()->GetTexMapAry());
         mButtonColorR.setTexMap(BtnRight[0]->GetMaterial()->GetTexMapAry());
@@ -236,6 +251,7 @@ int dWMShop_c::create() {
             mButtonColorM.applyAlso(BtnMid[i]->GetMaterial()->GetTexMapAry());
             mButtonColorR.applyAlso(BtnRight[i]->GetMaterial()->GetTexMapAry());
         }
+#endif
 
         mHasLayoutLoaded = true;
         mCurrButton = 0;
@@ -509,7 +525,6 @@ void dWMShop_c::loadModels() {
         mpLakitu->mPos.x = (0.731f * (mpLakitu->mPos.x + 416.0f)) - 292.0f;
         mpLakitu->mPos.y *= 0.7711f;
         mpLakitu->mPos.y += 52.0f;
-        mpLakitu->mScaleFactor = 0.77f;
     }
 
     static const float sc_itemPos[SHOP_ITEM_COUNT][2] = {
@@ -537,7 +552,6 @@ void dWMShop_c::loadModels() {
             effectiveX = (0.731f * (effectiveX + 416.0f)) - 296.0f;
             effectiveY *= 0.7711f;
             effectiveY += 50.0f;
-            mpItems[i].mScaleFactor = 1.6f;
         }
 
         mpItems[i].setupItem(effectiveX, effectiveY, sc_inventory[mWorldNo][i]);
@@ -561,9 +575,18 @@ void dWMShop_c::deleteModels() {
 void dWMShop_c::loadInfo() {
     dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
 
+#ifdef RETAIL_STYLE_SHOP
+    for (int i = 0; i < 6; i++) {
+        for (int j = 0; j < 2; j++) {
+            P_SBBase[i]->SetVtxColor(j * 2, save->mFileBackColors[!j]);
+            P_SBBase[i]->SetVtxColor(j * 2 + 1, save->mFileBackColors[!j]);
+        }
+    }
+#else
     mButtonColorL.colourise(save->mHudHue, save->mHudSat, save->mHudLight);
     mButtonColorM.colourise(save->mHudHue, save->mHudSat, save->mHudLight);
     mButtonColorR.colourise(save->mHudHue, save->mHudSat, save->mHudLight);
+#endif
 
     // Find out the shop name
     dLevelInfo_c::entry_s *shopNameEntry = dLevelInfo_c::s_info.searchBySlot(mWorldNo, 98);
