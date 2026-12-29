@@ -363,10 +363,24 @@ void dWMHud_c::loadHeaderInfo() {
     bool haveSC = (infEntry->mFlags & dLevelInfo_c::HAS_STAR_COINS);
 
     for (int i = 0; i < 3; i++) {
-        bool flag = (conds & (dMj2dGame_c::COIN1_COLLECTED << i));
-        StarCoinOn[i]->SetVisible(flag);
         StarCoinOff[i]->SetVisible(haveSC);
-        StarCoinOff[i]->SetAlpha((flag ? 0 : 255));
+
+        if (conds & (dMj2dGame_c::COIN1_COLLECTED << i)) {
+            // Star coin is collected and saved
+            StarCoinOn[i]->SetVisible(true);
+        } else if (dInfo_c::m_instance->mCyuukan.mCoinCollection[i] != PLAYER_COUNT) {
+            // Star coin is collected before a checkpoint
+            StarCoinOn[i]->SetVisible(true);
+            StarCoinOn[i]->SetAlpha(100);
+        } else {
+            // Not collected
+            StarCoinOn[i]->SetVisible(false);
+        }
+
+        // Fixes a visual issue where the outlines can be
+        // seen during show/hide animations
+        StarCoinOff[i]->SetAlpha((StarCoinOn[i]->IsVisible() ? 0 : 255));
+
         if (haveSC) {
             StarCoinOff[i]->SetSRTElement(0, currentPos);
             currentPos += StarCoinOff[i]->GetSize().width + 4.0f;
