@@ -500,6 +500,7 @@ void dScKoopatlas_c::executeState_ContinueWait() {
         }
 
         mStateMgr.changeState(StateID_Normal);
+        mpHud->mSetRest = true;
     }
 }
 
@@ -720,6 +721,7 @@ void dScKoopatlas_c::executeState_PlayerChangeWait() {
 
             mStateMgr.changeState(StateID_Normal);
             mpPlayer->mScaleMode = daWMPlayer_c::MODE_GROW;
+            mpHud->mSetRest = true;
             mpHud->unhideAll();
         }
     }

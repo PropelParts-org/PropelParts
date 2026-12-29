@@ -139,6 +139,7 @@ int dWMHud_c::create() {
 
         loadFooterInfo();
         setupLives();
+        mSetCoinNum = true;
     }
 
     return SUCCEEDED;
@@ -185,12 +186,17 @@ int dWMHud_c::execute() {
         playShowAnim(SHOW_FOOTER);
     }
 
-    setupLives(); // TODO: Only run when needed
-    updatePressableButtonThingies();
+    if (mSetRest) {
+        setupLives();
+    }
 
-    // TODO: Only run when needed
-    int coinCount = dKpLib::getUnspentCollectionCoin();
-    dGameCom::LayoutDispNumberDigit(coinCount, StarCoinCounter, false);
+    if (mSetCoinNum) {
+        int coinCount = dKpLib::getUnspentCollectionCoin();
+        dGameCom::LayoutDispNumber(coinCount, 3, StarCoinCounter, false);
+        mSetCoinNum = false;
+    }
+
+    controllerConnectCheck();
 
     mLayout.AnimePlay();
     mLayout.calc();
@@ -534,11 +540,11 @@ void dWMHud_c::setupLives() {
     }
 
     N_IconPosXP_00[playerCount - 1]->SetVisible(true);
+    mSetRest = false;
 }
 
-void dWMHud_c::updatePressableButtonThingies() {
+void dWMHud_c::controllerConnectCheck() {
     int type = dGameKey_c::m_instance->mRemocon[0]->mAttachedExtension;
-
     if (type != mCurrController) {
         mCurrController = type;
         dInfo_c::m_instance->mExtensionAttached = type;

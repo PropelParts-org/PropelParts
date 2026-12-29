@@ -47,7 +47,7 @@ private:
     void playHideAnim(int animID);
     void loadHeaderInfo();
 
-    void updatePressableButtonThingies();
+    void controllerConnectCheck();
 
     void loadFooterInfo();
 
@@ -89,6 +89,9 @@ private:
 public:
     bool mHasLayoutLoaded;
     bool mAfterInitialLoad;
+
+    bool mSetRest;
+    bool mSetCoinNum;
 
     static dWMHud_c *m_instance;
 };
