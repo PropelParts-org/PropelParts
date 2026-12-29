@@ -65,7 +65,7 @@ public:
         const char *mpArcName;
         const char *mpResName;
         const char *mpModelName;
-        const char *mpAnmChrName;
+        const char *mpAnmArcName;
         const char *mpAnmPatName;
         float mPatFrame;
     };

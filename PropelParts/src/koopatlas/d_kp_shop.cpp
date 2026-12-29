@@ -23,15 +23,15 @@ STATE_DEFINE(dWMShop_c, HideWait);
 
 void dWMShop_c::ShopModel_c::setupItem(float x, float y, ITEM_TYPE_e type) {
     static const ItemInfo_s sc_items[ITEM_TYPE_COUNT] = {
-        {"I_kinoko",     "g3d/I_kinoko.brres",     "I_kinoko",          "wait2", "I_kinoko_switch", 0.0f},
-        {"I_fireflower", "g3d/I_fireflower.brres", "I_fireflower",      "wait2", nullptr, 0.0f},
-        {"I_propeller",  "g3d/I_propeller.brres",  "I_propeller_model", "wait2", nullptr, 0.0f},
-        {"I_iceflower",  "g3d/I_iceflower.brres",  "I_iceflower",       "wait2", nullptr, 0.0f},
-        {"I_penguin",    "g3d/I_penguin.brres",    "I_penguin",         "wait2", nullptr, 0.0f},
-        {"I_kinoko",     "g3d/I_kinoko.brres",     "I_kinoko",          "wait2", "I_kinoko_switch", 2.0f}, // Mini mushroom
-        {"I_star",       "g3d/I_star.brres",       "I_star",            "wait2", nullptr, 0.0f},
-        {"I_hammer",     "g3d/I_fireflower.brres", "I_fireflower",      "wait2", nullptr, 0.0f},
-        {"I_kinoko",     "g3d/I_kinoko.brres",     "I_kinoko",          "wait2", "I_kinoko_switch", 1.0f}  // 1-Up
+        {"I_kinoko",     "g3d/I_kinoko.brres",     "I_kinoko",          "SI_kinoko",     "I_kinoko_switch", 0.0f},
+        {"I_fireflower", "g3d/I_fireflower.brres", "I_fireflower",      "SI_fireflower", nullptr,           0.0f},
+        {"I_propeller",  "g3d/I_propeller.brres",  "I_propeller_model", "SI_propeller",  nullptr,           0.0f},
+        {"I_iceflower",  "g3d/I_iceflower.brres",  "I_iceflower",       "SI_iceflower",  nullptr,           0.0f},
+        {"I_penguin",    "g3d/I_penguin.brres",    "I_penguin",         "SI_penguin",    nullptr,           0.0f},
+        {"I_kinoko",     "g3d/I_kinoko.brres",     "I_kinoko",          "SI_kinoko",     "I_kinoko_switch", 2.0f}, // Mini mushroom
+        {"I_star",       "g3d/I_star.brres",       "I_star",            "SI_star",       nullptr,           0.0f},
+        {"I_hammer",     "g3d/I_fireflower.brres", "I_fireflower",      "SI_hammer",     nullptr,           0.0f},
+        {"I_kinoko",     "g3d/I_kinoko.brres",     "I_kinoko",          "SI_kinoko",     "I_kinoko_switch", 1.0f}  // 1-Up
     };
 
     mPos = mVec2_c(x, y);
@@ -50,9 +50,11 @@ void dWMShop_c::ShopModel_c::setupItem(float x, float y, ITEM_TYPE_e type) {
     nw4r::g3d::ResMdl resMdl = mResFile.GetResMdl(item.mpModelName);
     mModel.create(resMdl, &mAllocator, 0x227, 1, 0);
 
-    nw4r::g3d::ResAnmChr resChr = mResFile.GetResAnmChr(item.mpAnmChrName);
+    nw4r::g3d::ResFile stockRes = dResMng_c::m_instance->getRes(item.mpAnmArcName, "g3d/model.brres");
+    nw4r::g3d::ResAnmChr resChr = stockRes.GetResAnmChr("stok_wait");
     mAnmChr.create(resMdl, resChr, &mAllocator, 0);
-    playAnim(item.mpAnmChrName, 1.0f, m3d::FORWARD_LOOP);
+    mAnmChr.setAnm(mModel, resChr, m3d::FORWARD_LOOP);
+    mModel.setAnm(mAnmChr, 0.0f);
 
     if (item.mpAnmPatName != nullptr) {
         nw4r::g3d::ResAnmTexPat resPat = mResFile.GetResAnmTexPat(item.mpAnmPatName);
