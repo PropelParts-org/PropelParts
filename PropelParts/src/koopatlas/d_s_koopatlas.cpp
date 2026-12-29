@@ -568,6 +568,7 @@ void dScKoopatlas_c::executeState_CSMenu() {
                 case 0:
                     // Star Coins
                     mpStarCoins->show();
+                    SndAudioMgr::sInstance->startSystemSe(SE_SYS_DIALOGUE_IN, 1);
                     mStateMgr.changeState(StateID_CoinsWait);
                     break;
 
@@ -575,7 +576,9 @@ void dScKoopatlas_c::executeState_CSMenu() {
                     // Add/Drop Players
                     MapReport("Add/Drop Players was pressed\n");
                     mStateMgr.changeState(StateID_PlayerChangeWait);
+
                     mpNumberPeopleChange->mIsVisible = true;
+                    SndAudioMgr::sInstance->startSystemSe(SE_SYS_DIALOGUE_IN, 1);
                     mPad::setGetWPADInfoInterval(10);
                     break;
 
