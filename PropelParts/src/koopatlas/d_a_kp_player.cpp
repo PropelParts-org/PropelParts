@@ -87,12 +87,14 @@ int daWMPlayer_c::execute() {
     }
 
     if (mScaleMode != MODE_NONE) {
+        mVisible = true;
         float step = (mScaleMode == MODE_GROW) ? 0.2f : -0.2f;
         float scale = mScale.x + step;
 
         if ((mScaleMode == MODE_SHRINK) && scale <= 0.0f) {
             scale = 0.0f;
             mScaleMode = MODE_NONE;
+            mVisible = false;
         } else if (scale >= 1.6f) {
             scale = 1.6f;
             mScaleMode = MODE_NONE;
