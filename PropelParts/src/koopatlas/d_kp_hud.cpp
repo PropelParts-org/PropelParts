@@ -128,7 +128,7 @@ int dWMHud_c::create() {
         mLayout.TPaneRegister(T_PANE_TBL, &LevelName, ARRAY_SIZE(T_PANE_TBL));
 
         mHeaderColor.setTexMap(Header_Right->GetMaterial()->GetTexMapAry());
-        mHeaderColor.applyAlso(Header_Centre->GetMaterial()->GetTexMapAry());
+        mHeaderColor.copyTexMap(Header_Centre->GetMaterial()->GetTexMapAry());
         mFooterColor.setTexMap(Footer->GetMaterial()->GetTexMapAry());
 
         mHasLayoutLoaded = true;
@@ -263,7 +263,7 @@ void dWMHud_c::loadHeaderInfo() {
     dLevelInfo_c::entry_s *infEntry = levelInfo->searchBySlot(world, level);
 
     dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
-    mHeaderColor.colourise(save->mHudHue % 1000, save->mHudSat, save->mHudLight);
+    mHeaderColor.setColorHSL(save->mHudHue % 1000, save->mHudSat, save->mHudLight);
 
     // Show some dummy info
     if (infEntry == nullptr) {
@@ -420,7 +420,7 @@ void dWMHud_c::loadFooterInfo() {
     WorldName->SetVtxColor(0, save->mHudTextColors[0]);
     WorldName->SetVtxColor(2, save->mHudTextColors[1]);
 
-    mFooterColor.colourise(save->mHudHue % 1000, save->mHudSat, save->mHudLight);
+    mFooterColor.setColorHSL(save->mHudHue % 1000, save->mHudSat, save->mHudLight);
 
     // Figure out if stars are needed
     // Star 0: World is complete

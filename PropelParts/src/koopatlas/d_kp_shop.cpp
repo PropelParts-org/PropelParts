@@ -249,9 +249,9 @@ int dWMShop_c::create() {
         mButtonColorR.setTexMap(BtnRight[0]->GetMaterial()->GetTexMapAry());
 
         for (int i = 1; i < 6; i++) {
-            mButtonColorL.applyAlso(BtnLeft[i]->GetMaterial()->GetTexMapAry());
-            mButtonColorM.applyAlso(BtnMid[i]->GetMaterial()->GetTexMapAry());
-            mButtonColorR.applyAlso(BtnRight[i]->GetMaterial()->GetTexMapAry());
+            mButtonColorL.copyTexMap(BtnLeft[i]->GetMaterial()->GetTexMapAry());
+            mButtonColorM.copyTexMap(BtnMid[i]->GetMaterial()->GetTexMapAry());
+            mButtonColorR.copyTexMap(BtnRight[i]->GetMaterial()->GetTexMapAry());
         }
 #endif
 
@@ -585,9 +585,9 @@ void dWMShop_c::loadInfo() {
         }
     }
 #else
-    mButtonColorL.colourise(save->mHudHue, save->mHudSat, save->mHudLight);
-    mButtonColorM.colourise(save->mHudHue, save->mHudSat, save->mHudLight);
-    mButtonColorR.colourise(save->mHudHue, save->mHudSat, save->mHudLight);
+    mButtonColorL.setColorHSL(save->mHudHue, save->mHudSat, save->mHudLight);
+    mButtonColorM.setColorHSL(save->mHudHue, save->mHudSat, save->mHudLight);
+    mButtonColorR.setColorHSL(save->mHudHue, save->mHudSat, save->mHudLight);
 #endif
 
     // Find out the shop name

@@ -3,7 +3,7 @@
 
 #ifdef KOOPATLAS_ENABLED
 #include <propelparts/bases/d_s_koopatlas.hpp>
-#include <propelparts/bases/d_tex_map_colouriser.hpp>
+#include <propelparts/bases/d_tex_map_color.hpp>
 #include <game/bases/d_base_actor.hpp>
 #include <game/bases/d_lytbase.hpp>
 #include <game/mLib/m_3d/anm_tex_pat.hpp>
@@ -113,9 +113,9 @@ public:
         *CoinCount, *CoinCountShadow,
         *BackText, *BuyText;
 
-    dTexMapColouriser_c mButtonColorL;
-    dTexMapColouriser_c mButtonColorM;
-    dTexMapColouriser_c mButtonColorR;
+    dTexMapColor_c mButtonColorL;
+    dTexMapColor_c mButtonColorM;
+    dTexMapColor_c mButtonColorR;
 
     ShopModel_c *mpItems;
     ShopModel_c *mpLakitu;

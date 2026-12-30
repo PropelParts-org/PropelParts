@@ -3,7 +3,7 @@
 
 #ifdef KOOPATLAS_ENABLED
 #include <propelparts/bases/d_s_koopatlas.hpp>
-#include <propelparts/bases/d_tex_map_colouriser.hpp>
+#include <propelparts/bases/d_tex_map_color.hpp>
 #include <game/bases/d_lytbase.hpp>
 
 class dWMHud_c : public dBase_c {
@@ -55,8 +55,8 @@ public:
     LytBase_c mLayout;
 
 private:
-    dTexMapColouriser_c mHeaderColor;
-    dTexMapColouriser_c mFooterColor;
+    dTexMapColor_c mHeaderColor;
+    dTexMapColor_c mFooterColor;
 
     nw4r::lyt::Pane
         *N_IconPosXP_00[4];
