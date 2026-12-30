@@ -142,12 +142,16 @@ void dWMPathManager_c::setup() {
             SpammyReport("Node out of bounds (%d), using node 0\n", mpPathLayer->mNodeNum);
             mpCurrNode = mpPathLayer->mpNodes[0];
         } else {
-            /*int pressed = dGameKey_c::m_instance->mRemocon[0]->mHoldButtons;
-            if ((pressed & WPAD_BUTTON_MINUS) && (pressed & WPAD_BUTTON_PLUS) && (pressed & WPAD_BUTTON_1)) {
+#ifdef ENABLE_DEBUG_MODE
+            int held = dGameKey_c::m_instance->mRemocon[0]->mHoldButtons;
+#else
+            int held = 0;
+#endif
+            if ((held & WPAD_BUTTON_MINUS) && (held & WPAD_BUTTON_PLUS) && (held & WPAD_BUTTON_1)) {
                 mpCurrNode = mpPathLayer->mpNodes[0];
-            } else {*/
+            } else {
                 mpCurrNode = mpPathLayer->mpNodes[saveNode];
-            //}
+            }
             SpammyReport("Got: %p\n", mpCurrNode);
         }
 
@@ -843,15 +847,15 @@ void dWMPathManager_c::execute() {
         return;
     }
 
+    dKpCamera_c *camera = dKpCamera_c::m_instance;
 
     // Handle path fading
     if (mFadeInDelay > 0) {
         mFadeInDelay--;
         if (mFadeInDelay <= 0) {
             if (mAreCamBoundsValid) {
-                dWorldCamera_c::m_instance->mPosX = mpCurrNode->mPosX;
-                dWorldCamera_c::m_instance->mPosY = -mpCurrNode->mPosY;
-                dWorldCamera_c::m_instance->panToBounds(mCamMinX, mCamMinY, mCamMaxX, mCamMaxY);
+                camera->setPos(mpCurrNode->mPosX, -mpCurrNode->mPosY);
+                camera->panToBounds(mCamMinX, mCamMinY, mCamMaxX, mCamMaxY);
 
                 mIsPanTo = true;
             } else {
@@ -866,7 +870,7 @@ void dWMPathManager_c::execute() {
     }
 
     if (mIsPanTo) {
-        if (dWorldCamera_c::m_instance->mIsPanning) {
+        if (camera->mIsPanning) {
             return;
         }
 
@@ -963,19 +967,19 @@ void dWMPathManager_c::execute() {
     if (mPanBackDelay > 0) {
         mPanBackDelay--;
         if (mPanBackDelay == 0 && mAreCamBoundsValid) {
-            dWorldCamera_c::m_instance->panToPosition(mpCurrNode->mPosX, -mpCurrNode->mPosY, STD_ZOOM);
+            camera->panToPosition(mpCurrNode->mPosX, -mpCurrNode->mPosY, CAMERA_ZOOM_DEFAULT);
             mIsPanFrom = true;
         }
         return;
     }
 
     if (mIsPanFrom) {
-        if (dWorldCamera_c::m_instance->mIsPanning) {
+        if (camera->mIsPanning) {
             return;
         }
 
         mIsPanFrom = false;
-        dWorldCamera_c::m_instance->mFollowPlayer = true;
+        camera->mFollowPlayer = true;
     }
 
     if (mDmGladDuration > 0) {

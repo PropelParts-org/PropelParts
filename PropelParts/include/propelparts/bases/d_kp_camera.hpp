@@ -7,24 +7,27 @@
 #include <lib/egg/gfxe/eggLookAtCamera.h>
 #include <lib/egg/gfxe/eggOrthoData.h>
 
-#define STD_ZOOM 2.8f
-
-class dWorldCamera_c : public dBase_c {
+class dKpCamera_c : public dBase_c {
 public:
-    dWorldCamera_c();
+    dKpCamera_c();
 
     int create();
     int execute();
     int draw();
 
-    void calculateScreenGeometry();
+    void calcScreen();
+    void calcCamera();
+    void setCamera();
+
+    void setCamPosTarget(float posZ);
 
     void panToBounds(float left, float top, float right, float bottom);
-    void panToPosition(float x, float y, float zoom=STD_ZOOM);
+    void panToPosition(float x, float y, float zoom);
 
-    void setPosTarget(float posZ);
-    void generateCameraMatrices();
-    void updateCameras();
+    inline void setPos(float x, float y) {
+        mPosX = x;
+        mPosY = y;
+    }
 
     EGG::Screen mScreen;
     EGG::LookAtCamera mCamera0;
@@ -57,6 +60,6 @@ public:
     float mPanCurrStep;
     float mPanStepNum;
 
-    static dWorldCamera_c *m_instance;
+    static dKpCamera_c *m_instance;
 };
 #endif

@@ -2,6 +2,8 @@
 
 // Defines for Koopatlas-specific features
 
+// TODO: Sort into "groups", apply alphabetical order per-group
+
 // Allows unlocked (red) course nodes to play their color
 // animation from the retail World Maps
 #define ANIMATE_LEVEL_NODES
@@ -16,3 +18,9 @@
 
 // Enables the retail-styled shop layout
 //#define RETAIL_STYLE_SHOP
+
+// Enables various debugging features:
+// * Press (-) to clear the current level node
+// * Press (A) to clear ALL levels
+// * Hold (-), (+), and (+) during map loading to be placed on path node 0
+//#define ENABLE_DEBUG_MODE

@@ -247,7 +247,7 @@ void daWMPlayer_c::initCourseLoseDemo() {
 
     mIsCourseMiss = true;
     startAnimation(dPyMdlBase_c::WAIT_SELECT, 1.0f, 20.0f, 0.0f);
-    dWorldCamera_c::m_instance->mFollowPlayer = false;
+    dKpCamera_c::m_instance->mFollowPlayer = false;
 }
 
 void daWMPlayer_c::procCourseLoseDemo() {
@@ -255,7 +255,7 @@ void daWMPlayer_c::procCourseLoseDemo() {
         mTimer = 0;
         mIsCourseMiss = false;
         mPos.y = mOriginPosY;
-        dWorldCamera_c::m_instance->mFollowPlayer = true;
+        dKpCamera_c::m_instance->mFollowPlayer = true;
         return;
     }
 
@@ -298,7 +298,7 @@ void daWMPlayer_c::initCourseClearDemo() {
 
     mIsCourseClear = true;
     startAnimation(dPyMdlBase_c::WAIT_SELECT, 1.0f, 20.0f, 0.0f);
-    dWorldCamera_c::m_instance->mFollowPlayer = false;
+    dKpCamera_c::m_instance->mFollowPlayer = false;
 }
 
 void daWMPlayer_c::procCourseClearDemo() {
@@ -306,7 +306,7 @@ void daWMPlayer_c::procCourseClearDemo() {
         mTimer = 0;
         mIsCourseClear = false;
         mPos.y = mOriginPosY;
-        dWorldCamera_c::m_instance->mFollowPlayer = true;
+        dKpCamera_c::m_instance->mFollowPlayer = true;
         return;
     }
 

@@ -219,7 +219,7 @@ void dWMMap_c::renderer_c::beginRendering() {
 
     GXSetCurrentMtx(GX_PNMTX0);
 
-    dWorldCamera_c *camera = dWorldCamera_c::m_instance;
+    dKpCamera_c *camera = dKpCamera_c::m_instance;
     mMinX = ((int)camera->mScreenLeft) / 24;
     mMinY = ((int)(-camera->mScreenTop) - 23) / 24;
     mMaxX = (((int)(camera->mScreenLeft + camera->mScreenWidth)) + 23) / 24;

@@ -181,11 +181,8 @@ sPhase_c::METHOD_RESULT_e KpInit_SetMapRes(void *ptr) {
 
     if (wm->mpMapPath == nullptr) {
         wm->mpMapPath = wm->getMapNameForIndex(wm->mCurrMapID);
-        if (wm->mpMapPath == nullptr) {
-            wm->mpMapPath = wm->getMapNameForIndex(0);
-        }
 
-        wm->mIsWarpZone = !strcmp(wm->mpMapPath, "/Maps/WSEL.kpbin");
+        wm->mIsWarpZone = !strcmp(wm->mpMapPath, WARP_ZONE_MAP_NAME);
         OSReport("Loading map: %s\n", wm->mpMapPath);
     }
 
@@ -419,11 +416,11 @@ int dScKoopatlas_c::doDelete() {
 int dScKoopatlas_c::execute() {
     dKPMusic::execute();
     if (!chkExecute(false)) {
-        return true;
+        return SUCCEEDED;
     }
 
     mStateMgr.executeState();
-    return true;
+    return SUCCEEDED;
 }
 
 bool dScKoopatlas_c::chkExecute(bool doStateCheck) {
@@ -607,7 +604,7 @@ void dScKoopatlas_c::executeState_KeyWait() {
         openWindow(SE_SYS_PAUSE);
         mpCourseSelectMenu->mIsVisible = true;
         mStateMgr.changeState(StateID_CourseSelectMenu);
-#ifdef NEWER_DEBUG
+#ifdef ENABLE_DEBUG_MODE
     } else if (pressed & WPAD_BUTTON_MINUS) {
         mPathManager.unlockAllPaths(dWMPathManager_c::TYPE_CURR_NODE);
     } else if (pressed & WPAD_BUTTON_A) {
@@ -1004,7 +1001,7 @@ void dScKoopatlas_c::finalizeState_NextSceneWait() { }
 void dScKoopatlas_c_painter() {
     m3d::reset();
     m3d::setCurrentCamera(0);
-    m3d::screenEffectReset(0, dWorldCamera_c::m_instance->mScreen);
+    m3d::screenEffectReset(0, dKpCamera_c::m_instance->mScreen);
     m3d::drawLightMapTexture(0);
     m3d::calcWorld(0);
     m3d::calcView(0);
