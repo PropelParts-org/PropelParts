@@ -2,10 +2,11 @@
 #include <propelparts/game_config.h>
 
 #ifdef KOOPATLAS_ENABLED
+#include <propelparts/bases/d_level_info.hpp>
+
 #include <game/bases/d_dvd.hpp>
 #include <game/bases/d_s_world_map_static.hpp>
-#include <game/bases/d_save_mng.hpp>
-#include <propelparts/bases/d_level_info.hpp>
+#include <constants/game_constants.h>
 
 dDvd::loader_c s_levelInfoLoader;
 bool s_levelInfoLoaded = false;
@@ -28,7 +29,6 @@ kmBranchDefCpp(0x8015BCD0, NULL, bool) {
     return false;
 }
 
-
 void dLevelInfo_c::load(void *buffer) {
     mpData = (header_s*)buffer;
 
@@ -39,7 +39,7 @@ void dLevelInfo_c::load(void *buffer) {
             entry_s *level = &thisSect->mLevels[lev];
 
             // Set course type flags
-            if ((level->mWorldNo < 10) && (level->mLevelNo < 42)) {
+            if ((level->mWorldNo < WORLD_COUNT) && (level->mLevelNo < STAGE_COUNT)) {
                 dScWMap_c::SetCourseTypeForce(level->mWorldNo, level->mLevelNo, (dScWMap_c::CourseType_e)level->mFlags);
             }
 
@@ -97,72 +97,13 @@ dLevelInfo_c::section_s *dLevelInfo_c::getSectionForLevel(dLevelInfo_c::entry_s 
     return nullptr;
 }
 
-// Update game completion flags
-kmBranchDefCpp(0x801028D0, NULL, void) {
-    dLevelInfo_c *li = &dLevelInfo_c::s_info;
-    dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
-
-    bool coinsNormal = true, exitsNormal = true;
-    bool coinsW9 = true, exitsW9 = true;
-
-    for (int i = 0; i < li->sectionCount(); i++) {
-        dLevelInfo_c::section_s *sect = li->getSectionByIndex(i);
-
-        for (int j = 0; j < sect->mLevelNum; j++) {
-            dLevelInfo_c::entry_s *entry = &sect->mLevels[j];
-
-            // Levels only
-            if (!(entry->mFlags & dLevelInfo_c::HAS_STAR_COINS)) {
-                continue;
-            }
-
-            u32 conds = save->getCourseDataFlag(entry->mWorldNo, entry->mLevelNo);
-
-            if (entry->mDisplayWorld == 9) {
-                if ((conds & dMj2dGame_c::COIN_MASK) != dMj2dGame_c::COIN_MASK) {
-                    coinsW9 = false;
-                }
-
-                if (entry->mFlags & dLevelInfo_c::GOAL_NORMAL) {
-                    if (!(conds & dMj2dGame_c::GOAL_NORMAL)) {
-                        exitsW9 = false;
-                    }
-                }
-
-                if (entry->mFlags & dLevelInfo_c::GOAL_SECRET) {
-                    if (!(conds & dMj2dGame_c::GOAL_SECRET)) {
-                        exitsW9 = false;
-                    }
-                }
-            } else {
-                if ((conds & dMj2dGame_c::COIN_MASK) != dMj2dGame_c::COIN_MASK) {
-                    coinsNormal = false;
-                }
-
-                if (entry->mFlags & dLevelInfo_c::GOAL_NORMAL) {
-                    if (!(conds & dMj2dGame_c::GOAL_NORMAL)) {
-                        exitsNormal = false;
-                    }
-                }
-
-                if (entry->mFlags & dLevelInfo_c::GOAL_SECRET) {
-                    if (!(conds & dMj2dGame_c::GOAL_SECRET)) {
-                        exitsNormal = false;
-                    }
-                }
-            }
+int dLevelInfo_c::getSectionIndex(section_s *section) {
+    for (int i = 0; i < sectionCount(); i++) {
+        if (section == getSectionByIndex(i)) {
+            return i;
         }
     }
 
-    bool beatGame = save->isCourseDataFlag(7, 23, dMj2dGame_c::GOAL_NORMAL);
-
-    save->clearGameData(0x3C); // 0x3E if checking beatGame
-    //save->onGameDataFlag((beatGame ? 2 : 0));
-    save->onGameDataFlag((exitsNormal ? 4 : 0));
-    save->onGameDataFlag((coinsNormal ? 8 : 0));
-    save->onGameDataFlag((exitsW9 ? 0x10 : 0));
-    save->onGameDataFlag((coinsW9 ? 0x20 : 0));
-
-    OSReport("Stars updated: Game beaten: %d, exits: %d, coins: %d, W9 exits: %d, W9 coins: %d\n", beatGame, exitsNormal, coinsNormal, exitsW9, coinsW9);
+    return -1;
 }
 #endif

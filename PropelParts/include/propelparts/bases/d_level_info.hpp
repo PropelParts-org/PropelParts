@@ -41,27 +41,19 @@ public:
     entry_s *searchBySlot(int world, int level);
     entry_s *searchByDisplayNum(int world, int level);
 
-    u32 sectionCount() {
+    section_s *getSectionForLevel(entry_s *level);
+
+    int getSectionIndex(section_s *section);
+
+    inline u32 sectionCount() {
         return mpData->mSectionNum;
     }
 
-    section_s *getSectionByIndex(u32 index) {
+    inline section_s *getSectionByIndex(u32 index) {
         return (section_s*)(((char*)mpData) + mpData->mSectionOffsets[index]);
     }
 
-    section_s *getSectionForLevel(entry_s *level);
-
-    int getSectionIndex(section_s *section) {
-        for (int i = 0; i < sectionCount(); i++) {
-            if (section == getSectionByIndex(i)) {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
-    const char *getNameForLevel(entry_s *entry) {
+    inline const char *getNameForLevel(entry_s *entry) {
         return (const char*)mpData + entry->mNameOffset;
     }
 
