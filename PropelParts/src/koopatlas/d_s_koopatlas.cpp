@@ -464,6 +464,7 @@ void dScKoopatlas_c::startGame(dLevelInfo_c::entry_s *entry) {
 void dScKoopatlas_c::parseMapList(nw4r::ut::CharStrmReader *reader, void *bufEnd) {
     char pathBuffer[64];
     int pathLength = 0;
+    bool isComment = false;
 
     memset(pathBuffer, 0, ARRAY_SIZE(pathBuffer));
 
@@ -478,8 +479,8 @@ void dScKoopatlas_c::parseMapList(nw4r::ut::CharStrmReader *reader, void *bufEnd
 
         u8 currChar = nextChar & 0x7F;
 
-        // Ignore carriage returns and tabs
-        if (currChar == '\t' || currChar == '\r') {
+        // Ignore carriage returns, tabs, and whitespace
+        if (currChar == ' ' || currChar == '\t' || currChar == '\r') {
             continue;
         }
 
@@ -497,7 +498,14 @@ void dScKoopatlas_c::parseMapList(nw4r::ut::CharStrmReader *reader, void *bufEnd
             // Now reset everything and start over...
             memset(pathBuffer, 0, ARRAY_SIZE(pathBuffer));
             pathLength = 0;
-        } else {
+            isComment = false;
+
+        } else if (!isComment) {
+            if (currChar == '#') {
+                isComment = true;
+                continue;
+            }
+
             if (pathLength < ARRAY_MAX_STRLEN(pathBuffer)) {
                 pathBuffer[pathLength] = currChar;
                 pathLength++;
