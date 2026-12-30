@@ -30,6 +30,14 @@ enum COMPLETION_MSG_e {
 
 class dWMPathManager_c {
 public:
+    enum UNLOCK_TYPE_e {
+        TYPE_ALL_NORMAL,
+        TYPE_ALL_SECRET,
+        TYPE_CURR_NODE,
+
+        TYPE_COUNT
+    };
+
     struct PathAnimation_s {
         int mAnimID;
         float mRate;
@@ -59,7 +67,7 @@ public:
     void startMovementTo(dKPPath_s *path);
     void moveThroughPath(int pressedDir);
     void activatePoint();
-    void unlockAllPaths(char type);
+    void unlockAllPaths(UNLOCK_TYPE_e type);
 
     void copyWorldDefToSave(const dKPWorldDef_s *world);
 

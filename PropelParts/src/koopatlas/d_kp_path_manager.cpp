@@ -29,9 +29,9 @@ void dWMPathManager_c::setup() {
     mpCurrPath = nullptr;
     mIsReverseThroughPath = false;
 
-    mRequestSave = ((wm->mParam & 0x80000) != 0);
-    mCheckedForMoveAfterLevel = ((wm->mParam & 0x40000) != 0);
-    mAfterFortressMode = ((wm->mParam & 0x20000) != 0);
+    mRequestSave = ACTOR_PARAM_EXTERNAL(dScKoopatlas_c, wm->mParam, PromptSave);
+    mCheckedForMoveAfterLevel = ACTOR_PARAM_EXTERNAL(dScKoopatlas_c, wm->mParam, CheckedForAutoWalk);
+    mAfterFortressMode = ACTOR_PARAM_EXTERNAL(dScKoopatlas_c, wm->mParam, IsAutoWalk);
 
     mpPathLayer = wm->mMapData.mpPathLayer;
 
@@ -56,9 +56,9 @@ void dWMPathManager_c::setup() {
     SpammyReport("done\n");
 
     // Figure out what path node to start at
-    if (wm->mParam & 0x10000000) {
+    if (ACTOR_PARAM_EXTERNAL(dScKoopatlas_c, wm->mParam, MapChange)) {
         // Start off from a "Change"
-        u8 changeID = (wm->mParam >> 20) & 0xFF;
+        u8 changeID = ACTOR_PARAM_EXTERNAL(dScKoopatlas_c, wm->mParam, ExitDestID);
         SpammyReport("Entering at Change ID %d\n", changeID);
         SpammyReport("Path layer: %p\n", mpPathLayer);
         SpammyReport("Node count: %d\n", mpPathLayer->mNodeNum);
@@ -1577,10 +1577,8 @@ void dWMPathManager_c::moveThroughPath(int pressedDir) {
 
             // Should we continue moving?
             if (to->getAvailableExitCount() == 1) {
-                OSReport("Stopping");
                 mIsMoving = false;
             } else {
-                OSReport("Continuing");
                 startMovementTo(to->getOppositeAvailableExitTo(mpCurrPath));
             }
 
@@ -1728,42 +1726,43 @@ void dWMPathManager_c::activatePoint() {
 }
 
 
-void dWMPathManager_c::unlockAllPaths(char type) {
-    dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
-    if (type > 2) {
+void dWMPathManager_c::unlockAllPaths(UNLOCK_TYPE_e type) {
+    if (type >= TYPE_COUNT) {
         return;
     }
 
-    if (type == 0 || type == 1) {
+    dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
+    SndAudioMgr::sInstance->startSystemSe(SE_SYS_ROUTE_OK, 1);
+
+    // Unlock all normal/secret exits
+    if (type == TYPE_ALL_NORMAL || type == TYPE_ALL_SECRET) {
         for (int w = 0; w < WORLD_COUNT; w++) {
             for (int l = 0; l < STAGE_COUNT; l++) {
-                if (w != 1 || l != 9) {
-                    ulong goalFlag = (type == 1) ? dMj2dGame_c::GOAL_NORMAL : dMj2dGame_c::GOAL_SECRET;
-                    save->onCourseDataFlag(w, l, (goalFlag | dMj2dGame_c::COIN_MASK));
-                }
+                ulong goalFlag = (type == TYPE_ALL_SECRET) ? dMj2dGame_c::GOAL_SECRET : dMj2dGame_c::GOAL_NORMAL;
+                save->onCourseDataFlag(w, l, (goalFlag | dMj2dGame_c::COIN_MASK));
             }
         }
-
-        unlockPaths();
     }
 
-    // Unlocks current path, regular and secret
-    if (type == 2) {
+    // Unlock both exits for current node
+    if (type == TYPE_CURR_NODE) {
         if (mpCurrNode->mNodeType == dKPNode_s::LEVEL) {
             int w = mpCurrNode->mLevelNo[0] - 1;
             int l = mpCurrNode->mLevelNo[1] - 1;
             
             save->onCourseDataFlag(w, l, (dMj2dGame_c::GOAL_MASK | dMj2dGame_c::COIN_MASK));
-            unlockPaths();
         }
     }
 
-    // Can't change node models - the price we pay for not using anims
-    // for (int i = 0; i < mpPathLayer->mNodeNum; i++) {
-    // 	dKPNode_s *node = mpPathLayer->nodes[i];
-    // 	node->setupNodeExtra();
-    // }
+    unlockPaths();
+    finalisePathUnlocks();
 
+    // TODO: Split part of setupNodeExtra() into a function for getting
+    // all anim CLR data (which we call here and use to update anims)
+    /*for (int i = 0; i < mpPathLayer->mNodeNum; i++) {
+        dKPNode_s *node = mpPathLayer->mpNodes[i];
+        node->setupNodeExtra();
+    }*/
 }
 
 

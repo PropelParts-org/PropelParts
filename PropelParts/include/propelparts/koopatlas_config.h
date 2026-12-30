@@ -14,15 +14,5 @@
 // in the Shop menu or not.
 //#define DISPLAY_SHOP_CURSOR
 
-// Controls which global lighting files will be loaded
-// by the lighting engine across all maps
-#define GLOBAL_LIGHT_ARC "Env_world"
-
-#define GLOBAL_LIGHT_NAME "light/W8.blight"
-
-#define GLOBAL_LTMAP_NAME "light/W8.blmap"
-
-#define GLOBAL_RES_ANM_SCN "MainSelect"
-
 // Enables the retail-styled shop layout
 //#define RETAIL_STYLE_SHOP

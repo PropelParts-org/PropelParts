@@ -13,6 +13,7 @@
 #include <game/bases/d_yes_no_window.hpp>
 #include <game/sLib/s_State.hpp>
 #include <game/sLib/s_StateMethodUsr_FI.hpp>
+#include <nw4r/ut/ut_CharStrmReader.h>
 
 #include <propelparts/bases/d_level_info.hpp>
 #include <propelparts/bases/d_kp_camera.hpp>
@@ -40,8 +41,7 @@
 #define SpammyReport(...)
 #endif
 
-void NewerMapDrawFunc();
-void LoadMapScene();
+void dScKoopatlas_c_painter();
 
 void startNandSave(void *, bool isQuickNandSave);
 
@@ -60,49 +60,43 @@ public:
     virtual int doDelete();
     virtual int execute();
 
-    typedef u32 (mapListCallback)(u32, const char *, int, int);
-    u32 iterateMapList(mapListCallback callback, u32 userData, int *ptrIndex = nullptr);
-
-    const char *getMapNameForIndex(int index);
-    int getIndexForMapName(const char *name);
+    bool chkExecute(bool doStateCheck);
 
     void startGame(dLevelInfo_c::entry_s *level);
 
-    bool canDoStuff();
-    bool mapIsRunning();
+    void parseMapList(nw4r::ut::CharStrmReader *reader, void *bufEnd);
+    const char *getMapNameForIndex(int index);
+    int getIndexForMapName(const char *name);
+
+    void initLightScene();
+
+    void openWindow(int soundID);
+    void closeWindow();
 
     void showSaveWindow();
     void startMusic();
 
-    STATE_FUNC_DECLARE(dScKoopatlas_c, Limbo);
     STATE_FUNC_DECLARE(dScKoopatlas_c, ContinueWait);
-    STATE_FUNC_DECLARE(dScKoopatlas_c, Normal);
-    STATE_FUNC_DECLARE(dScKoopatlas_c, CompletionMsg);
-    STATE_FUNC_DECLARE(dScKoopatlas_c, CompletionMsgHideWait);
-    STATE_FUNC_DECLARE(dScKoopatlas_c, CSMenu);
+    STATE_FUNC_DECLARE(dScKoopatlas_c, KeyWait);
+    STATE_FUNC_DECLARE(dScKoopatlas_c, CourseSelectMenu);
     STATE_FUNC_DECLARE(dScKoopatlas_c, TitleConfirmOpenWait);
     STATE_FUNC_DECLARE(dScKoopatlas_c, TitleConfirmSelect);
     STATE_FUNC_DECLARE(dScKoopatlas_c, TitleConfirmHitWait);
     STATE_FUNC_DECLARE(dScKoopatlas_c, PlayerChangeWait);
     STATE_FUNC_DECLARE(dScKoopatlas_c, EasyPairingWait);
-    STATE_FUNC_DECLARE(dScKoopatlas_c, PowerupsWait);
+    STATE_FUNC_DECLARE(dScKoopatlas_c, StockItemWait);
     STATE_FUNC_DECLARE(dScKoopatlas_c, ShopWait);
     STATE_FUNC_DECLARE(dScKoopatlas_c, CoinsWait);
-    STATE_FUNC_DECLARE(dScKoopatlas_c, SaveOpen);
+    STATE_FUNC_DECLARE(dScKoopatlas_c, CompletionMsg);
+    STATE_FUNC_DECLARE(dScKoopatlas_c, CompletionMsgHideWait);
+    STATE_FUNC_DECLARE(dScKoopatlas_c, SaveWindowOpen);
     STATE_FUNC_DECLARE(dScKoopatlas_c, SaveSelect);
     STATE_FUNC_DECLARE(dScKoopatlas_c, SaveWindowClose);
     STATE_FUNC_DECLARE(dScKoopatlas_c, SaveDo);
     STATE_FUNC_DECLARE(dScKoopatlas_c, SaveEndWindow);
     STATE_FUNC_DECLARE(dScKoopatlas_c, SaveEndCloseWait);
-#ifndef REMOVE_QUICK_SAVE
-    STATE_FUNC_DECLARE(dScKoopatlas_c, QuickSaveOpen);
-    STATE_FUNC_DECLARE(dScKoopatlas_c, QuickSaveSelect);
-    STATE_FUNC_DECLARE(dScKoopatlas_c, QuickSaveWindowClose);
-    STATE_FUNC_DECLARE(dScKoopatlas_c, QuickSaveDo);
-    STATE_FUNC_DECLARE(dScKoopatlas_c, QuickSaveEndWindow);
-    STATE_FUNC_DECLARE(dScKoopatlas_c, QuickSaveEndCloseWait);
-#endif
     STATE_FUNC_DECLARE(dScKoopatlas_c, SaveError);
+    STATE_FUNC_DECLARE(dScKoopatlas_c, NextSceneWait);
 
     sPhase_c mInitPhase;
     sFStateMgr_c<dScKoopatlas_c, sStateMethodUsr_FI_c> mStateMgr;
@@ -137,9 +131,22 @@ public:
     bool mIsWarpZone;
     bool mMusicPersist;
     bool mIsLoadFromGameSetup;
+    bool mIsQuickSave;
 
-    int mSetCompletionMessage;
+    bool mSetCompletionMessage;
 
     static dScKoopatlas_c *m_instance;
+
+    static int sc_mapPathNum;
+    static const char *sc_mapPaths[64];
+
+    ACTOR_PARAM_CONFIG(NewGame, 31, 1);
+    ACTOR_PARAM_CONFIG(AfterKamekCS, 30, 1);
+    ACTOR_PARAM_CONFIG(EndingScene, 29, 1);
+    ACTOR_PARAM_CONFIG(MapChange, 28, 1);
+    ACTOR_PARAM_CONFIG(ExitDestID, 20, 8);
+    ACTOR_PARAM_CONFIG(PromptSave, 19, 1);
+    ACTOR_PARAM_CONFIG(CheckedForAutoWalk, 18, 1);
+    ACTOR_PARAM_CONFIG(IsAutoWalk, 17, 1);
 };
 #endif

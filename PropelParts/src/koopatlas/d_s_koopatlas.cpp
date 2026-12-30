@@ -4,6 +4,8 @@
 #ifdef KOOPATLAS_ENABLED
 #include <propelparts/bases/d_s_koopatlas.hpp>
 #include <propelparts/bases/d_kp_lib.hpp>
+#include <propelparts/bases/d_yes_no_lib.hpp>
+#include <propelparts/constants/koopatlas_constants.h>
 #include <propelparts/constants/message_list.h>
 
 #include <game/bases/d_3d.hpp>
@@ -30,6 +32,10 @@ void LoadLyt3DScene(void *);
 
 dScKoopatlas_c *dScKoopatlas_c::m_instance = nullptr;
 
+const char *dScKoopatlas_c::sc_mapPaths[64];
+
+int dScKoopatlas_c::sc_mapPathNum = 0;
+
 dScKoopatlas_c *dScKoopatlas_c_classInit() {
     dScKoopatlas_c *c = new dScKoopatlas_c;
     dScKoopatlas_c::m_instance = c;
@@ -48,7 +54,7 @@ kmBranchDefCpp(0x809216EC, NULL, bool, bool ret) {
 // Fix crash when equipping stars
 kmWriteNop(0x807B0110);
 
-// Fix star effects on maps
+// Always use the "Stage" style of player star effects
 kmWrite32(0x800D52F0, 0x41820010);
 
 // Remove dScStage_c::setNextScene behavior(s) specific to the WORLD_MAP scene
@@ -64,76 +70,62 @@ kmBranchDefCpp(0x800B2FF0, NULL, void) {
 // (This fixes a few edge-case bugs)
 kmWrite32(0x800696CC, 0x38600020);
 
-STATE_DEFINE(dScKoopatlas_c, Limbo);
-STATE_DEFINE(dScKoopatlas_c, ContinueWait);
-STATE_DEFINE(dScKoopatlas_c, Normal);
-STATE_DEFINE(dScKoopatlas_c, CompletionMsg);
-STATE_DEFINE(dScKoopatlas_c, CompletionMsgHideWait);
-STATE_DEFINE(dScKoopatlas_c, CSMenu);
+STATE_DEFINE(dScKoopatlas_c, KeyWait);
+STATE_DEFINE(dScKoopatlas_c, CourseSelectMenu);
 STATE_DEFINE(dScKoopatlas_c, TitleConfirmOpenWait);
 STATE_DEFINE(dScKoopatlas_c, TitleConfirmSelect);
 STATE_DEFINE(dScKoopatlas_c, TitleConfirmHitWait);
 STATE_DEFINE(dScKoopatlas_c, PlayerChangeWait);
 STATE_DEFINE(dScKoopatlas_c, EasyPairingWait);
-STATE_DEFINE(dScKoopatlas_c, PowerupsWait);
+STATE_DEFINE(dScKoopatlas_c, StockItemWait);
+STATE_DEFINE(dScKoopatlas_c, ContinueWait);
 STATE_DEFINE(dScKoopatlas_c, ShopWait);
 STATE_DEFINE(dScKoopatlas_c, CoinsWait);
-STATE_DEFINE(dScKoopatlas_c, SaveOpen);
+STATE_DEFINE(dScKoopatlas_c, CompletionMsg);
+STATE_DEFINE(dScKoopatlas_c, CompletionMsgHideWait);
+STATE_DEFINE(dScKoopatlas_c, SaveWindowOpen);
 STATE_DEFINE(dScKoopatlas_c, SaveSelect);
 STATE_DEFINE(dScKoopatlas_c, SaveWindowClose);
 STATE_DEFINE(dScKoopatlas_c, SaveDo);
 STATE_DEFINE(dScKoopatlas_c, SaveEndWindow);
 STATE_DEFINE(dScKoopatlas_c, SaveEndCloseWait);
-#ifndef REMOVE_QUICK_SAVE
-STATE_DEFINE(dScKoopatlas_c, QuickSaveOpen);
-STATE_DEFINE(dScKoopatlas_c, QuickSaveSelect);
-STATE_DEFINE(dScKoopatlas_c, QuickSaveWindowClose);
-STATE_DEFINE(dScKoopatlas_c, QuickSaveDo);
-STATE_DEFINE(dScKoopatlas_c, QuickSaveEndWindow);
-STATE_DEFINE(dScKoopatlas_c, QuickSaveEndCloseWait);
-#endif
 STATE_DEFINE(dScKoopatlas_c, SaveError);
+STATE_DEFINE(dScKoopatlas_c, NextSceneWait);
 
-sPhase_c::METHOD_RESULT_e WMInit_StartLoading(void *);
-sPhase_c::METHOD_RESULT_e WMInit_LoadStaticFiles(void *);
-sPhase_c::METHOD_RESULT_e StockWMInit_LoadEffects(void *);
-sPhase_c::METHOD_RESULT_e WMInit_LoadSIAnims(void *);
-sPhase_c::METHOD_RESULT_e WMInit_EndLoading(void *);
-sPhase_c::METHOD_RESULT_e WMInit_LoadResources1(void *);
-sPhase_c::METHOD_RESULT_e WMInit_LoadResources2(void *);
-sPhase_c::METHOD_RESULT_e WMInit_SetupWait(void *);
-sPhase_c::METHOD_RESULT_e WMInit_SetupExtra(void *);
-sPhase_c::METHOD_RESULT_e WMInit_SetupWipe(void *);
+sPhase_c::METHOD_RESULT_e KpInit_LoadAudioRes(void *);
+sPhase_c::METHOD_RESULT_e WmInit_SetEffectRes(void *); // Taken from retail sPhase sequence
+sPhase_c::METHOD_RESULT_e KpInit_SetRes(void *);
+sPhase_c::METHOD_RESULT_e KpInit_SyncRes(void *);
+sPhase_c::METHOD_RESULT_e KpInit_SetMapListRes(void *);
+sPhase_c::METHOD_RESULT_e KpInit_SetMapRes(void *);
+sPhase_c::METHOD_RESULT_e KpInit_LytCreateChk(void *);
+sPhase_c::METHOD_RESULT_e KpInit_ActorCreate(void *);
+sPhase_c::METHOD_RESULT_e KpInit_ActorCreateChk(void *);
 
 sPhase_c::phaseMethod *sc_phaseMethod[] = {
-    WMInit_StartLoading,
-    WMInit_LoadStaticFiles,
-    StockWMInit_LoadEffects,
-    WMInit_LoadSIAnims,
-    WMInit_EndLoading,
-    WMInit_LoadResources1,
-    WMInit_LoadResources2,
-    WMInit_SetupWait,
-    WMInit_SetupExtra,
-    WMInit_SetupWipe
+    KpInit_LoadAudioRes,
+    WmInit_SetEffectRes,
+    KpInit_SetRes,
+    KpInit_SyncRes,
+    KpInit_SetMapListRes,
+    KpInit_SetMapRes,
+    KpInit_LytCreateChk,
+    KpInit_ActorCreate,
+    KpInit_ActorCreateChk
 };
 
-dScKoopatlas_c::dScKoopatlas_c() : mInitPhase(sc_phaseMethod, ARRAY_SIZE(sc_phaseMethod)), mStateMgr(*this, StateID_Normal) {
+dScKoopatlas_c::dScKoopatlas_c() : mInitPhase(sc_phaseMethod, ARRAY_SIZE(sc_phaseMethod)), mStateMgr(*this, StateID_KeyWait) {
     mpPhase = &mInitPhase;
 }
 
-sPhase_c::METHOD_RESULT_e WMInit_StartLoading(void *ptr) {
-    SpammyReport("WMInit_StartLoading called\n");
+sPhase_c::METHOD_RESULT_e KpInit_LoadAudioRes(void *ptr) {
+    SpammyReport("KpInit_LoadSceneSnd called\n");
     dAudio::loadSceneSnd();
-    return sPhase_c::OK;
+    return (dKPMusic::loadInfo()) ? sPhase_c::OK : sPhase_c::WAIT;
 }
 
-sPhase_c::METHOD_RESULT_e WMInit_LoadStaticFiles(void *ptr) {
-    return (sPhase_c::METHOD_RESULT_e)dKPMusic::loadInfo();
-}
-
-sPhase_c::METHOD_RESULT_e WMInit_LoadSIAnims(void *ptr) {
-    SpammyReport("WMInit_LoadSIAnims called\n");
+sPhase_c::METHOD_RESULT_e KpInit_SetRes(void *ptr) {
+    SpammyReport("KpInit_SetRes called\n");
     dResMng_c::m_instance->setRes("WorldMap", "SI_kinoko", nullptr);
     dResMng_c::m_instance->setRes("WorldMap", "SI_fireflower", nullptr);
     dResMng_c::m_instance->setRes("WorldMap", "SI_iceflower", nullptr);
@@ -148,30 +140,42 @@ sPhase_c::METHOD_RESULT_e WMInit_LoadSIAnims(void *ptr) {
     return sPhase_c::OK;
 }
 
-sPhase_c::METHOD_RESULT_e WMInit_EndLoading(void *ptr) {
-    SpammyReport("WMInit_EndLoading called\n");
+sPhase_c::METHOD_RESULT_e KpInit_SyncRes(void *ptr) {
+    SpammyReport("KpInit_SyncRes called\n");
     if (dResMng_c::m_instance->syncAllRes() || !dAudio::isLoadedSceneSnd()) {
-        SpammyReport("WMInit_EndLoading returning false\n");
+        SpammyReport("Waiting on resources...\n");
         return sPhase_c::WAIT;
     }
 
-    SpammyReport("WMInit_EndLoading returning true\n");
+    SpammyReport("Loaded resources!\n");
     return sPhase_c::OK;
 }
 
-sPhase_c::METHOD_RESULT_e WMInit_LoadResources1(void *ptr) {
-    SpammyReport("WMInit_LoadResources1 returning true\n");
+sPhase_c::METHOD_RESULT_e KpInit_SetMapListRes(void *ptr) {
+    SpammyReport("KpInit_SetMapListRes called\n");
 
     dScKoopatlas_c *wm = (dScKoopatlas_c*)ptr;
     if (!wm->mListLoader.request("/Maps/List.txt", 0, nullptr)) {
+        SpammyReport("Waiting for List.txt to load...\n");
         return sPhase_c::WAIT;
     }
 
+    SpammyReport("Map list loaded!\n");
+    
+    // Prepare a stream reader to get our maps
+    nw4r::ut::CharStrmReader reader(&nw4r::ut::CharStrmReader::ReadNextCharUTF8);
+    void *buffer = wm->mListLoader.getBuffer();
+    reader.Set((const char *)buffer);
+
+    wm->parseMapList(&reader, (void*)((u32)buffer + wm->mListLoader.getSize()));
+
+    // Unload the map list
+    wm->mListLoader.freeResouce();
     return sPhase_c::OK;
 }
 
-sPhase_c::METHOD_RESULT_e WMInit_LoadResources2(void *ptr) {
-    SpammyReport("WMInit_LoadResources2 returning true\n");
+sPhase_c::METHOD_RESULT_e KpInit_SetMapRes(void *ptr) {
+    SpammyReport("KpInit_SetMapRes called\n");
 
     dScKoopatlas_c *wm = (dScKoopatlas_c*)ptr;
 
@@ -185,15 +189,11 @@ sPhase_c::METHOD_RESULT_e WMInit_LoadResources2(void *ptr) {
         OSReport("Loading map: %s\n", wm->mpMapPath);
     }
 
-    if (wm->mMapData.load(wm->mpMapPath)) {
-        return sPhase_c::OK;
-    } else {
-        return sPhase_c::WAIT;
-    }
+    return (wm->mMapData.load(wm->mpMapPath)) ? sPhase_c::OK : sPhase_c::WAIT;
 }
 
-sPhase_c::METHOD_RESULT_e WMInit_SetupWait(void *ptr) {
-    SpammyReport("WMInit_SetupWait called\n");
+sPhase_c::METHOD_RESULT_e KpInit_LytCreateChk(void *ptr) {
+    SpammyReport("KpInit_LytCreateChk called\n");
     dScKoopatlas_c *wm = (dScKoopatlas_c*)ptr;
 
     bool success = true;
@@ -209,20 +209,13 @@ sPhase_c::METHOD_RESULT_e WMInit_SetupWait(void *ptr) {
     return (success) ? sPhase_c::OK : sPhase_c::WAIT;
 }
 
-sPhase_c::METHOD_RESULT_e WMInit_SetupExtra(void *ptr) {
-    SpammyReport("WMInit_SetupExtra called\n");
+sPhase_c::METHOD_RESULT_e KpInit_ActorCreate(void *ptr) {
+    SpammyReport("KpInit_ActorCreate called\n");
     dScKoopatlas_c *wm = (dScKoopatlas_c*)ptr;
 
-    // Check if we need to handle Continue
-    if (dGameCom::chkContinue()) {
-        SpammyReport("Showing Continues\n");
-        wm->mStateMgr.changeState(wm->StateID_ContinueWait);
-    } else {
-        wm->mStateMgr.changeState(wm->StateID_Normal);
-    }
-
     // Layout players
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < PLAYER_COUNT; i++) {
+        SpammyReport("WM_2D_PLAYER %d\n", i);
         da2DPlayer_c *ply = (da2DPlayer_c*)fBase_c::createChild(fProfile::WM_2D_PLAYER, wm, i, 2);
         wm->mpStockItem->mpPlayers[i] = ply;
         wm->mpNumberPeopleChange->mpPlayers[i] = ply;
@@ -230,16 +223,14 @@ sPhase_c::METHOD_RESULT_e WMInit_SetupExtra(void *ptr) {
 
     // Powerup items for StockItem
     for (int i = 0; i < 7; i++) {
+        SpammyReport("WM_ITEM %d\n", i);
         void *item = fBase_c::createChild(fProfile::WM_ITEM, wm, i, 2);
         wm->mpStockItem->mpItems[i] = item;
     }
 
     // Need a player before we can set up paths
-    SpammyReport("Creating Player\n");
+    SpammyReport("WM_PLAYER\n");
     wm->mpPlayer = (daWMPlayer_c*)fBase_c::createChild(fProfile::WM_PLAYER, wm, 0, 2);
-    wm->mpPlayer->mpMdlMng->mpMdl->setPlayerMode(daPyMng_c::mPlayerMode[daPyMng_c::mPlayerType[0]]);
-    wm->mpPlayer->bindPats();
-    wm->mpPlayer->mpMdlMng->mpMdl->setAnm(dPyMdlBase_c::WAIT, 1.2f, 10.0f, 0.0f);
 
     // Since we've got all the resources, set up the path data too
     SpammyReport("Preparing path manager\n");
@@ -250,43 +241,39 @@ sPhase_c::METHOD_RESULT_e WMInit_SetupExtra(void *ptr) {
     wm->mpPlayer->mPos.x = node->mPosX;
     wm->mpPlayer->mPos.y = -node->mPosY;
 
-    SpammyReport("creating MAP\n");
+    SpammyReport("WM_MAP\n");
     wm->mpMap = (dWMMap_c*)fBase_c::createChild(fProfile::WM_MAP, wm, 0, 0);
 
-    SpammyReport("creating HUD\n");
+    SpammyReport("World Map HUD (WM_DANCE_PAKKUN)\n");
     wm->mpHud = (dWMHud_c*)fBase_c::createChild(fProfile::WM_DANCE_PAKKUN, wm, 0, 0);
 
-    SpammyReport("creating SHOP\n");
+    SpammyReport("Shop Menu (WM_TOGEZO)\n");
     wm->mpShop = (dWMShop_c*)fBase_c::createChild(fProfile::WM_TOGEZO, wm, 0, 2);
 
-    SpammyReport("creating Star Coin Menu\n");
+    SpammyReport("Star Coins Menu (WM_GHOST)\n");
     wm->mpStarCoins = (dWMStarCoin_c*)fBase_c::createChild(fProfile::WM_GHOST, wm, 0, 0);
 
-    SpammyReport("SetupExtra done\n");
+    SpammyReport("Done creating actors\n");
     return sPhase_c::OK;
 }
 
-sPhase_c::METHOD_RESULT_e WMInit_SetupWipe(void *ptr) {
-    SpammyReport("WMInit_SetupWipe called\n");
+sPhase_c::METHOD_RESULT_e KpInit_ActorCreateChk(void *ptr) {
+    SpammyReport("KpInit_ActorCreateChk called\n");
     dScKoopatlas_c *wm = (dScKoopatlas_c*)ptr;
 
     if (wm->checkChildProcessCreateState()) {
-        SpammyReport("WMInit_SetupWipe returning false\n");
+        SpammyReport("Waiting on child processes...\n");
         return sPhase_c::WAIT;
     }
 
-    SpammyReport("WMInit_SetupWipe returning true\n");
+    SpammyReport("All done, phase complete!\n");
     return sPhase_c::OK;
 }
 
 
-void dScKoopatlas_c::startMusic() {
-    dKPMusic::play(dSaveMng_c::m_instance->getSaveGame(-1)->mTrackID);
-}
-
 int dScKoopatlas_c::create() {
-    OSReport("KP scene settings: %08x\n", mParam);
-    SpammyReport("onCreate() called\n");
+    OSReport("KP scene param: %08x\n", mParam);
+    SpammyReport("create() called\n");
 
     // These were formerly called by the File Selection screen
     if (dScene_c::m_oldScene == fProfile::GAME_SETUP) {
@@ -297,18 +284,13 @@ int dScKoopatlas_c::create() {
         mIsLoadFromGameSetup = true;
     }
 
-    SpammyReport("Freeing effects\n"); // Opening cutscene loads vs effects for some reason and fragments RAM too much for some maps
-    EffectManager_c::resetResource(EffectManager_c::KIND_VS);
-    EffectManager_c::freeBreff(EffectManager_c::KIND_VS);
-    EffectManager_c::freeBreft(EffectManager_c::KIND_VS);
+    SpammyReport("Preparing scene 0 lighting\n");
+    initLightScene();
 
-    SpammyReport("LoadMapScene()\n");
-    LoadMapScene();
-
-    SpammyReport("LoadLyt3DScene()\n");
+    SpammyReport("Preparing scene 1 lighting\n");
     LoadLyt3DScene(nullptr); // Stolen from GAME_SETUP
 
-    SpammyReport("Setting Active Players\n");
+    SpammyReport("Setting active players\n");
     for (int i = 0; i < 4; i++) {
         bool isEntry = dGameCom::PlayerEnterCheck(i);
         daPyMng_c::mPlayerEntry[i] = isEntry ? 1 : 0;
@@ -364,30 +346,30 @@ int dScKoopatlas_c::create() {
     SpammyReport("WORLD_CAMERA\n");
     fBase_c::createChild(fProfile::WORLD_CAMERA, this, 0, 0);
 
-    SpammyReport("setting NewerMapDrawFunc\n");
-    dGraph_c::ms_Instance->mpPainterFunc = NewerMapDrawFunc;
+    SpammyReport("Setting screen painter\n");
+    dGraph_c::ms_Instance->mpPainterFunc = dScKoopatlas_c_painter;
 
-    SpammyReport("onCreate() completed\n");
-
-    // Prepare this first
+    // Check parameters
     dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
     mCurrMapID = save->getCurrentWorld();
-    mIsFirstPlay = (mCurrMapID == 0) && (mParam & 0x80000000);
 
-    // Are we coming from Kamek cutscene? If so, then do.. some stuff!
-    mAfterKamekCutscene = (mParam & 0x40000000);
+    mIsFirstPlay = ACTOR_PARAM(NewGame);
+
+    // Are we coming from Kamek cutscene?
+    mAfterKamekCutscene = ACTOR_PARAM(AfterKamekCS);
     if (mAfterKamekCutscene) {
         mCurrMapID = 6; // KoopaPlanet
         save->setCurrentWorld(6);
     }
 
+    // Put player in Koopa Core if this is after the fake 8-Castle
     if ((dKpLib::mCurrWorld == 7) && (dKpLib::mCurrLevel == 24) && save->isCourseDataFlag(7, 24, dMj2dGame_c::GOAL_NORMAL)) {
         mCurrMapID = 7; // KoopaPlanetUnd
         save->setCurrentWorld(7);
         mAfterW8Castle = true;
     }
 
-    mIsEndingScene = (mParam & 0x20000000);
+    mIsEndingScene = ACTOR_PARAM(EndingScene);
     if (mIsEndingScene) {
         mCurrMapID = 0;
         save->setCurrentWorld(0);
@@ -395,6 +377,8 @@ int dScKoopatlas_c::create() {
     }
 
     SndSceneMgr::sInstance->closeWorldSelect();
+
+    SpammyReport("create() completed\n");
     return SUCCEEDED;
 }
 
@@ -421,98 +405,182 @@ int dScKoopatlas_c::doDelete() {
 
     dResMng_c::m_instance->getResP()->deleteRes("cobCourse");
     dResMng_c::m_instance->getResP()->deleteRes("lakitu");
-    dResMng_c::m_instance->getResP()->deleteRes("star_coin");
+    dResMng_c::m_instance->getResP()->deleteRes("StarRing");
 
-    mListLoader.freeResouce();
+    for (int i = 0; i < sc_mapPathNum; i++) {
+        delete[] sc_mapPaths[i];
+    }
+
+    sc_mapPathNum = 0;
     EffectManager_c::courseOut();
     return SUCCEEDED;
 }
 
-bool dScKoopatlas_c::canDoStuff() {
-    if (dGameCom::isGameStop(0xFFFFFFFF)) {
-        return false;
-    }
-
-    if (dWarningManager_c::m_instance->isError()) {
-        return false;
-    }
-
-    if (mStateMgr.getStateID() == &StateID_Limbo) {
-        return false;
-    }
-
-    return true;
-}
-
-bool dScKoopatlas_c::mapIsRunning() {
-    if (dGameCom::isGameStop(0xFFFFFFFF)) {
-        return false;
-    }
-
-    if (dWarningManager_c::m_instance->isError()) {
-        return false;
-    }
-
-    if (mStateMgr.getStateID() != &StateID_Normal) {
-        return false;
-    }
-
-    return true;
-}
-
-
 int dScKoopatlas_c::execute() {
     dKPMusic::execute();
-    if (!canDoStuff()) {
+    if (!chkExecute(false)) {
         return true;
     }
 
-    //SpammyReport("Executing state: %s\n", mStateMgr.getStateID()->getName());
     mStateMgr.executeState();
     return true;
 }
 
+bool dScKoopatlas_c::chkExecute(bool doStateCheck) {
+    if (dGameCom::isGameStop(0xFFFFFFFF)) {
+        return false;
+    }
 
-void dScKoopatlas_c::initializeState_Limbo() { }
+    if (dWarningManager_c::m_instance->isError()) {
+        return false;
+    }
 
-void dScKoopatlas_c::executeState_Limbo() { }
+    if (doStateCheck && (mStateMgr.getStateID() != &StateID_KeyWait)) {
+        return false;
+    }
 
-void dScKoopatlas_c::finalizeState_Limbo() { }
-
-void dScKoopatlas_c::initializeState_ContinueWait() {
-    dInfo_c::m_instance->mDrawEffectScene1 = true;
-    mpContinue->mIsVisible = true;
-    mpContinue->mDoOpen = true;
-    mpContinue->mIsGameOver = false;
+    return true;
 }
 
-void dScKoopatlas_c::executeState_ContinueWait() {
-    // Waiting for the Continue anim to finish
-    if (mpContinue->mIsExit) {
-        mpContinue->mIsVisible = false;
-        mpContinue->mDoOpen = false;
-        mpContinue->mIsGameOver = false;
+void dScKoopatlas_c::startGame(dLevelInfo_c::entry_s *entry) {
+    dInfo_c::StartGameInfo_s startGame;
 
-        static const PLAYER_TYPE_e playerTypes[] = {PLAYER_MARIO, PLAYER_LUIGI, PLAYER_BLUE_TOAD, PLAYER_YELLOW_TOAD};
-        for (int i = 0; i < 4; i++) {
-            int idx = daPyMng_c::getPlayerIndex(playerTypes[i]);
-            daPyMng_c::mRest[daPyMng_c::mPlayerType[idx]] = mpContinue->mRestNum[i];
+    startGame.mReplayDuration = 0;
+    startGame.mMovieType = 0;
+    startGame.mEntrance = 0xFF;
+    startGame.mArea = 0;
+    startGame.mIsReplay = 0;
+    startGame.mGameMode = dInfo_c::GAME_MODE_NORMAL;
+
+    startGame.mWorld1 = entry->mWorldNo;
+    startGame.mWorld2 = entry->mWorldNo;
+    startGame.mLevel1 = entry->mLevelNo;
+    startGame.mLevel2 = entry->mLevelNo;
+
+    dFader_c::setFader(dFader_c::FADER_MARIO);
+    dInfo_c::m_instance->startGame(startGame);
+}
+
+void dScKoopatlas_c::parseMapList(nw4r::ut::CharStrmReader *reader, void *bufEnd) {
+    char pathBuffer[64];
+    int pathLength = 0;
+
+    memset(pathBuffer, 0, ARRAY_SIZE(pathBuffer));
+
+    while (reader->GetCurrentPos() < bufEnd) {
+        wchar_t nextChar = reader->Next();
+
+        // Ignore non-ASCII characters
+        if (nextChar >= 0x80) {
+            OSReport("Warning: Non-ASCII char \"%lc\" (0x%02X) was read\n", nextChar, nextChar);
+            continue;
         }
 
-        mStateMgr.changeState(StateID_Normal);
-        mpHud->mSetRest = true;
+        u8 currChar = nextChar & 0x7F;
+
+        // Ignore carriage returns and tabs
+        if (currChar == '\t' || currChar == '\r') {
+            continue;
+        }
+
+        // Each newline is new map (also 0x00, so an ending newline isn't required)
+        if (currChar == '\n' || currChar == '\0') {
+            // Blank lines should not be considered as valid maps
+            if (pathLength != 0) {
+                char *mapBuf = new char[pathLength + 1];
+                sc_mapPaths[sc_mapPathNum] = mapBuf;
+                strcpy(mapBuf, pathBuffer);
+
+                sc_mapPathNum++;
+            }
+
+            // Now reset everything and start over...
+            memset(pathBuffer, 0, ARRAY_SIZE(pathBuffer));
+            pathLength = 0;
+        } else {
+            if (pathLength < ARRAY_MAX_STRLEN(pathBuffer)) {
+                pathBuffer[pathLength] = currChar;
+                pathLength++;
+            }
+        }
     }
 }
 
-void dScKoopatlas_c::finalizeState_ContinueWait() {
-    dInfo_c::m_instance->mDrawEffectScene1 = false;
+const char *dScKoopatlas_c::getMapNameForIndex(int index) {
+    if (sc_mapPathNum < index) {
+        OSReport("Requested map with invalid index %d\n", index);
+        return sc_mapPaths[0];
+    }
+
+    return sc_mapPaths[index];
 }
 
-void dScKoopatlas_c::initializeState_Normal() { }
+int dScKoopatlas_c::getIndexForMapName(const char *name) {
+    for (int i = 0; i < sc_mapPathNum; i++) {
+        if (!strcmp(sc_mapPaths[i], name)) {
+            return i;
+        }
+    }
 
-void dScKoopatlas_c::executeState_Normal() {
+    OSReport("Can't find ID for map \"%s\".\n", name);
+    return 0;
+}
+
+void dScKoopatlas_c::initLightScene() {
+    d3d::createLightMgr(EGG::Heap::sCurrentHeap, 36, 8, 2, false, 0);
+    EGG::LightManager *lightMgr = m3d::getLightMgr(0);
+
+    nw4r::g3d::ResFile file(dResMng_c::m_instance->getRes(GLOBAL_LIGHT_ARC, "scene/scene.brres"));
+    nw4r::g3d::ResAnmScn anmScn = file.GetResAnmScn(GLOBAL_RES_ANM_SCN);
+    anmScn.Bind(anmScn);
+
+    lightMgr->LoadScnLightInner(anmScn, 0.0f, -1, 3);
+
+    // Now get the lighting
+    nw4r::g3d::ResFile resBlight(dResMng_c::m_instance->getRes(GLOBAL_LIGHT_ARC, GLOBAL_LIGHT_NAME));
+    lightMgr->LoadBinary(resBlight.ptr());
+
+    nw4r::g3d::ResFile resBlmap(dResMng_c::m_instance->getRes(GLOBAL_LIGHT_ARC, GLOBAL_LTMAP_NAME));
+    lightMgr->ltMgr->LoadBinary(resBlmap.ptr());
+}
+
+void dScKoopatlas_c::openWindow(int soundID) {
+    mpHud->hideAll();
+    mpPlayer->mScaleMode = daWMPlayer_c::MODE_SHRINK;
+
+    if (soundID > -1) {
+        SndAudioMgr::sInstance->startSystemSe(soundID, 1);
+    }
+}
+
+void dScKoopatlas_c::closeWindow() {
+    mpHud->unhideAll();
+    mpPlayer->mScaleMode = daWMPlayer_c::MODE_GROW;
+    mStateMgr.changeState(StateID_KeyWait);
+}
+
+void dScKoopatlas_c::showSaveWindow() {
+    mpHud->hideAll();
+    mIsQuickSave = false;
+    mStateMgr.changeState(StateID_SaveWindowOpen);
+    mpYesNoWindow->setType(dYesNoWindow_c::SAVE);
+}
+
+void dScKoopatlas_c::startMusic() {
+    dKPMusic::play(dSaveMng_c::m_instance->getSaveGame(-1)->mTrackID);
+}
+
+
+void dScKoopatlas_c::initializeState_KeyWait() { }
+
+void dScKoopatlas_c::executeState_KeyWait() {
+    // Check if we need to handle Continues
+    if (dGameCom::chkContinue()) {
+        mStateMgr.changeState(StateID_ContinueWait);
+        return;
+    }
+
     if (mPathManager.mIsCompletionMessagePending) {
-        OSReport("Going to set CompletionMsg\n");
         mStateMgr.changeState(StateID_CompletionMsg);
         return;
     }
@@ -524,105 +592,72 @@ void dScKoopatlas_c::executeState_Normal() {
     int pressed = dGameKey_c::m_instance->mRemocon[0]->mTriggeredButtons;
 
     if (pressed & WPAD_BUTTON_1) {
-        mpPlayer->mScaleMode = daWMPlayer_c::MODE_SHRINK;
+        openWindow(SE_SYS_DECIDE);
         mpStockItem->mIsVisible = true;
-        mStateMgr.changeState(StateID_PowerupsWait);
-        SndAudioMgr::sInstance->startSystemSe(SE_SYS_DECIDE, 1);
-        mpHud->hideAll();
+        mStateMgr.changeState(StateID_StockItemWait);
     } else if (pressed & WPAD_BUTTON_PLUS) {
-        mpPlayer->mScaleMode = daWMPlayer_c::MODE_SHRINK;
+        openWindow(SE_SYS_PAUSE);
         mpCourseSelectMenu->mIsVisible = true;
-        mStateMgr.changeState(StateID_CSMenu);
-        SndAudioMgr::sInstance->startSystemSe(SE_SYS_PAUSE, 1);
-        mpHud->hideAll();
+        mStateMgr.changeState(StateID_CourseSelectMenu);
 #ifdef NEWER_DEBUG
     } else if (pressed & WPAD_BUTTON_MINUS) {
-        mPathManager.unlockAllPaths(2);
+        mPathManager.unlockAllPaths(dWMPathManager_c::TYPE_CURR_NODE);
     } else if (pressed & WPAD_BUTTON_A) {
-        mPathManager.unlockAllPaths(0);
-        dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
-
-        for (int w = 0; w < 6; w++) {
-            for (int l = 0; l < 6; l++) {
-                save->onCourseDataFlag(w, l, dMj2dGame_c::COIN_MASK);
-            }
-        }
+        mPathManager.unlockAllPaths(dWMPathManager_c::TYPE_ALL_NORMAL);
 #endif
     }
 }
 
-void dScKoopatlas_c::finalizeState_Normal() { }
+void dScKoopatlas_c::finalizeState_KeyWait() { }
 
-void dScKoopatlas_c::initializeState_CSMenu() { }
+void dScKoopatlas_c::initializeState_CourseSelectMenu() { }
 
-void dScKoopatlas_c::executeState_CSMenu() {
-    // The course select menu is currently being shown
+void dScKoopatlas_c::executeState_CourseSelectMenu() {
+    if (mpCourseSelectMenu->mIsVisible) {
+        return;
+    }
 
-    // First off, check to see if it's been hidden
-    if (!mpCourseSelectMenu->mIsVisible) {
-        // That means something happened
-        if (mpCourseSelectMenu->mButtonHit) {
-            // Player pressed a button
-            dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
+    // Check if the menu was closed, as opposed to a button press
+    if (!mpCourseSelectMenu->mButtonHit) {
+        closeWindow();
+        return;
+    }
 
-            switch (mpCourseSelectMenu->mCurrButton) {
-                case 0:
-                    // Star Coins
-                    mpStarCoins->show();
-                    SndAudioMgr::sInstance->startSystemSe(SE_SYS_DIALOGUE_IN, 1);
-                    mStateMgr.changeState(StateID_CoinsWait);
-                    break;
+    dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
 
-                case 1:
-                    // Add/Drop Players
-                    MapReport("Add/Drop Players was pressed\n");
-                    mStateMgr.changeState(StateID_PlayerChangeWait);
+    switch (mpCourseSelectMenu->mCurrButton) {
+        case 0: // Star Coins Menu
+            mpStarCoins->show();
+            SndAudioMgr::sInstance->startSystemSe(SE_SYS_DIALOGUE_IN, 1);
+            mStateMgr.changeState(StateID_CoinsWait);
+            break;
 
-                    mpNumberPeopleChange->mIsVisible = true;
-                    SndAudioMgr::sInstance->startSystemSe(SE_SYS_DIALOGUE_IN, 1);
-                    mPad::setGetWPADInfoInterval(10);
-                    break;
+        case 1: // Add/Drop Players
+            mStateMgr.changeState(StateID_PlayerChangeWait);
 
-                case 2:
-                    // Save or Quick Save
-                    MapReport("Save or Quick Save was pressed\n");
-#ifndef REMOVE_QUICK_SAVE
-                    if (save->isGameDataFlag(dMj2dGame_c::FINAL_BOSS_BEATEN)) {
-#endif
-                        mStateMgr.changeState(StateID_SaveOpen);
-                        mpYesNoWindow->setType(dYesNoWindow_c::SAVE);
+            mpNumberPeopleChange->mIsVisible = true;
+            SndAudioMgr::sInstance->startSystemSe(SE_SYS_DIALOGUE_IN, 1);
+            mPad::setGetWPADInfoInterval(10);
+            break;
 
-#ifndef REMOVE_QUICK_SAVE
-                    } else {
-                        mStateMgr.changeState(StateID_QuickSaveOpen);
-                        mpYesNoWindow->setType(dYesNoWindow_c::QUICK_SAVE);
+        case 2: // Save or Quick Save
+            mStateMgr.changeState(StateID_SaveWindowOpen);
+            mIsQuickSave = !save->isGameDataFlag(dMj2dGame_c::FINAL_BOSS_BEATEN);
+            mpYesNoWindow->setType((mIsQuickSave) ? dYesNoWindow_c::QUICK_SAVE : dYesNoWindow_c::SAVE);
+            break;
 
-                    }
-#endif
-                    break;
-
-                case 3:
-                    // Title Screen
-                    MapReport("Title Screen was pressed\n");
-                    mStateMgr.changeState(StateID_TitleConfirmOpenWait);
-                    mpYesNoWindow->setType(dYesNoWindow_c::RETURN_TITLE);
-                    break;
-            }
-
-        } else {
-            mpHud->unhideAll();
-            mpPlayer->mScaleMode = daWMPlayer_c::MODE_GROW;
-            mStateMgr.changeState(StateID_Normal);
-        }
+        case 3: // Title Screen
+            mStateMgr.changeState(StateID_TitleConfirmOpenWait);
+            mpYesNoWindow->setType(dYesNoWindow_c::RETURN_TITLE);
+            break;
     }
 }
 
-void dScKoopatlas_c::finalizeState_CSMenu() { }
+void dScKoopatlas_c::finalizeState_CourseSelectMenu() { }
 
 void dScKoopatlas_c::initializeState_TitleConfirmOpenWait() { }
 
 void dScKoopatlas_c::executeState_TitleConfirmOpenWait() {
-    // Waiting for the "Go to Title Screen" YesNoWindow to finish opening
     if (!mpYesNoWindow->mIsAnimating) {
         mStateMgr.changeState(StateID_TitleConfirmSelect);
     }
@@ -630,55 +665,34 @@ void dScKoopatlas_c::executeState_TitleConfirmOpenWait() {
 
 void dScKoopatlas_c::finalizeState_TitleConfirmOpenWait() { }
 
-/**********************************************************************/
-// STATE_TitleConfirmSelect : Let the user choose an option on the
-// 	"Go to Title Screen" YesNoWindow.
 void dScKoopatlas_c::initializeState_TitleConfirmSelect() { }
 
 void dScKoopatlas_c::executeState_TitleConfirmSelect() {
-    int pressed = dGameKey_c::m_instance->mRemocon[0]->mTriggeredButtons;
+    dYesNoLib::USER_ACTION_e result = dYesNoLib::multiKeyPress(mpYesNoWindow);
 
-    if (pressed & WPAD_BUTTON_UP) {
-        // Select "OK!"
+    if (result == dYesNoLib::USER_CANCEL) {
         mpYesNoWindow->setCursorPos(1);
+    }
 
-    } else if (pressed & WPAD_BUTTON_DOWN) {
-        // Select "Cancel"
-        mpYesNoWindow->setCursorPos(0);
+    if (result == dYesNoLib::USER_CONFIRM) {
+        mpYesNoWindow->mKeepOpen = true;
+    }
 
-    } else if (pressed & (WPAD_BUTTON_A | WPAD_BUTTON_2)) {
-        // Pick the current option
-        mpYesNoWindow->mHitButton = true;
-        if (mpYesNoWindow->getCursorPos() != 1) {
-            mpYesNoWindow->mKeepOpen = true;
-        }
+    if (result != dYesNoLib::USER_WAIT) {
         mStateMgr.changeState(StateID_TitleConfirmHitWait);
-
-    } else {
-        if (dGameCom::chkCancelButton(0)) {
-            mpYesNoWindow->mCancel = true;
-            mpYesNoWindow->setCursorPos(1);
-            mStateMgr.changeState(StateID_TitleConfirmHitWait);
-        }
     }
 }
 
 void dScKoopatlas_c::finalizeState_TitleConfirmSelect() { }
 
-/**********************************************************************/
-// STATE_TitleConfirmHitWait : Process the user's chosen option on
-// 	the "Go to Title Screen" YesNoWindow. Also, wait for the
-//  animation to be complete.
 void dScKoopatlas_c::initializeState_TitleConfirmHitWait() { }
 
 void dScKoopatlas_c::executeState_TitleConfirmHitWait() {
     if (!mpYesNoWindow->mIsAnimating) {
         if (mpYesNoWindow->getCursorPos() == 1) {
-            mStateMgr.changeState(StateID_Normal);
-            mpPlayer->mScaleMode = daWMPlayer_c::MODE_GROW;
-            mpHud->unhideAll();
+            closeWindow();
         } else {
-            mStateMgr.changeState(StateID_Limbo);
+            mStateMgr.changeState(StateID_NextSceneWait);
             dScRestartCrsin_c::startTitle(0, false);
         }
     }
@@ -686,9 +700,6 @@ void dScKoopatlas_c::executeState_TitleConfirmHitWait() {
 
 void dScKoopatlas_c::finalizeState_TitleConfirmHitWait() { }
 
-/**********************************************************************/
-// STATE_PlayerChangeWait : Wait for the user to do something on the
-// 	Add/Drop Players screen.
 void dScKoopatlas_c::initializeState_PlayerChangeWait() { }
 
 void dScKoopatlas_c::executeState_PlayerChangeWait() {
@@ -719,10 +730,8 @@ void dScKoopatlas_c::executeState_PlayerChangeWait() {
                 mpPlayer->refreshMdl();
             }
 
-            mStateMgr.changeState(StateID_Normal);
-            mpPlayer->mScaleMode = daWMPlayer_c::MODE_GROW;
+            closeWindow();
             mpHud->mSetRest = true;
-            mpHud->unhideAll();
         }
     }
 
@@ -730,8 +739,6 @@ void dScKoopatlas_c::executeState_PlayerChangeWait() {
 
 void dScKoopatlas_c::finalizeState_PlayerChangeWait() { }
 
-/**********************************************************************/
-// STATE_EasyPairingWait : Wait for the user to exit Easy Pairing.
 void dScKoopatlas_c::initializeState_EasyPairingWait() { }
 
 void dScKoopatlas_c::executeState_EasyPairingWait() {
@@ -751,394 +758,68 @@ void dScKoopatlas_c::executeState_EasyPairingWait() {
 
 void dScKoopatlas_c::finalizeState_EasyPairingWait() { }
 
-/**********************************************************************/
-// STATE_PowerupsWait : Wait for the user to exit the Powerups screen.
-void dScKoopatlas_c::initializeState_PowerupsWait() { }
+void dScKoopatlas_c::initializeState_ContinueWait() {
+    dInfo_c::m_instance->mDrawEffectScene1 = true;
+    mpContinue->mIsVisible = true;
+    mpContinue->mDoOpen = true;
+    mpContinue->mIsGameOver = false;
+}
 
-void dScKoopatlas_c::executeState_PowerupsWait() {
-    if (!mpStockItem->mIsVisible) {
-        mpPlayer->mpMdlMng->mpMdl->setPlayerMode(daPyMng_c::mPlayerMode[daPyMng_c::mPlayerType[0]]);
-        mpPlayer->bindPats();
+void dScKoopatlas_c::executeState_ContinueWait() {
+    if (mpContinue->mIsExit) {
+        mpContinue->mIsVisible = false;
+        mpContinue->mDoOpen = false;
+        mpContinue->mIsGameOver = false;
 
-        mStateMgr.changeState(StateID_Normal);
-        mpPlayer->mScaleMode = daWMPlayer_c::MODE_GROW;
-        mpHud->unhideAll();
+        static const PLAYER_TYPE_e playerTypes[] = {PLAYER_MARIO, PLAYER_LUIGI, PLAYER_BLUE_TOAD, PLAYER_YELLOW_TOAD};
+        for (int i = 0; i < PLAYER_COUNT; i++) {
+            int idx = daPyMng_c::getPlayerIndex(playerTypes[i]);
+            daPyMng_c::mRest[daPyMng_c::mPlayerType[idx]] = mpContinue->mRestNum[i];
+        }
+
+        mStateMgr.changeState(StateID_KeyWait);
+        mpHud->mSetRest = true;
     }
 }
 
-void dScKoopatlas_c::finalizeState_PowerupsWait() { }
+void dScKoopatlas_c::finalizeState_ContinueWait() {
+    dInfo_c::m_instance->mDrawEffectScene1 = false;
+}
 
+void dScKoopatlas_c::initializeState_StockItemWait() { }
 
-/**********************************************************************/
-// STATE_ShopWait : Wait for the user to exit the Shop screen.
+void dScKoopatlas_c::executeState_StockItemWait() {
+    if (!mpStockItem->mIsVisible) {
+        mpPlayer->mpMdlMng->mpMdl->setPlayerMode(daPyMng_c::mPlayerMode[daPyMng_c::mPlayerType[0]]);
+        mpPlayer->bindPats();
+        closeWindow();
+    }
+}
+
+void dScKoopatlas_c::finalizeState_StockItemWait() { }
+
 void dScKoopatlas_c::initializeState_ShopWait() { }
 
 void dScKoopatlas_c::executeState_ShopWait() {
     if (!mpShop->mIsVisible) {
-        mStateMgr.changeState(StateID_Normal);
-        mpHud->unhideAll();
+        closeWindow();
     }
 }
 
 void dScKoopatlas_c::finalizeState_ShopWait() { }
 
-
-/**********************************************************************/
-// STATE_StarCoin : Wait for the user to exit the Star Coin screen.
 void dScKoopatlas_c::initializeState_CoinsWait() { }
 
 void dScKoopatlas_c::executeState_CoinsWait() {
     if (!mpStarCoins->mIsVisible) {
-        mStateMgr.changeState(StateID_Normal);
-        mpPlayer->mScaleMode = daWMPlayer_c::MODE_GROW;
-        mpHud->unhideAll();
+        closeWindow();
     }
 }
 
 void dScKoopatlas_c::finalizeState_CoinsWait() { }
 
-/**********************************************************************/
-// STATE_SaveOpen : Waiting for the "Save?" YesNoWindow to open
-void dScKoopatlas_c::initializeState_SaveOpen() { }
-
-void dScKoopatlas_c::executeState_SaveOpen() {
-    if (!mpYesNoWindow->mIsAnimating) {
-        mStateMgr.changeState(StateID_SaveSelect);
-    }
-}
-
-void dScKoopatlas_c::finalizeState_SaveOpen() { }
-
-/**********************************************************************/
-// STATE_SaveSelect : Let the user choose an option on the
-// 	"Save?" YesNoWindow.
-void dScKoopatlas_c::initializeState_SaveSelect() { }
-
-void dScKoopatlas_c::executeState_SaveSelect() {
-    int pressed = dGameKey_c::m_instance->mRemocon[0]->mTriggeredButtons;
-
-    if (pressed & WPAD_BUTTON_UP) {
-        // Select "OK!"
-        mpYesNoWindow->setCursorPos(1);
-
-    } else if (pressed & WPAD_BUTTON_DOWN) {
-        // Select "Cancel"
-        mpYesNoWindow->setCursorPos(0);
-
-    } else if (pressed & (WPAD_BUTTON_A | WPAD_BUTTON_2)) {
-        // Pick the current option
-        mpYesNoWindow->mHitButton = true;
-
-        if (mpYesNoWindow->getCursorPos() != 1) {
-            mpYesNoWindow->mHideBG = true;
-        }
-        mStateMgr.changeState(StateID_SaveWindowClose);
-    } else {
-        // Cancel using B or 1
-        if (dGameCom::chkCancelButton(0)) {
-            mpYesNoWindow->mCancel = true;
-            mpYesNoWindow->setCursorPos(1);
-            mStateMgr.changeState(StateID_SaveWindowClose);
-        }
-    }
-}
-
-void dScKoopatlas_c::finalizeState_SaveSelect() { }
-
-/**********************************************************************/
-// STATE_SaveWindowClose : Process the user's chosen option on the
-// 	"Save?" YesNoWindow. Also, wait for the animation to be complete.
-void dScKoopatlas_c::initializeState_SaveWindowClose() { }
-
-void dScKoopatlas_c::executeState_SaveWindowClose() {
-    if (!mpYesNoWindow->getIsActive()) {
-        if (mpYesNoWindow->getCursorPos() == 1) {
-            mStateMgr.changeState(StateID_Normal);
-            mpPlayer->mScaleMode = daWMPlayer_c::MODE_GROW;
-            mpHud->unhideAll();
-        } else {
-            mStateMgr.changeState(StateID_SaveDo);
-            startNandSave(nullptr, false);
-        }
-    }
-}
-
-void dScKoopatlas_c::finalizeState_SaveWindowClose() { }
-
-/**********************************************************************/
-// STATE_SaveDo : Save the game.
-void dScKoopatlas_c::initializeState_SaveDo() { }
-
-void dScKoopatlas_c::executeState_SaveDo() {
-    if (!dSaveMng_c::m_instance->isNandBusy()) {
-        if (dNandThread_c::m_instance->mError == 0) {
-            mpYesNoWindow->setType(dYesNoWindow_c::SAVED);
-            mStateMgr.changeState(StateID_SaveEndWindow);
-        } else {
-            mStateMgr.changeState(StateID_SaveError);
-        }
-    }
-}
-
-void dScKoopatlas_c::finalizeState_SaveDo() { }
-
-/**********************************************************************/
-// STATE_SaveEndWindow : Handle the Save End window.
-void dScKoopatlas_c::initializeState_SaveEndWindow() { }
-
-void dScKoopatlas_c::executeState_SaveEndWindow() {
-    int pressed = dGameKey_c::m_instance->mRemocon[0]->mTriggeredButtons;
-
-    if (!mpYesNoWindow->mIsAnimating) {
-        if (pressed & (WPAD_BUTTON_A | WPAD_BUTTON_2)) {
-            mpYesNoWindow->mHitButton = true;
-            mStateMgr.changeState(StateID_SaveEndCloseWait);
-        }
-    }
-}
-
-void dScKoopatlas_c::finalizeState_SaveEndWindow() { }
-
-/**********************************************************************/
-// STATE_SaveEndCloseWait : Wait for the Save End window to close.
-void dScKoopatlas_c::initializeState_SaveEndCloseWait() { }
-
-void dScKoopatlas_c::executeState_SaveEndCloseWait() {
-    if (!mpYesNoWindow->mIsAnimating) {
-        mStateMgr.changeState(StateID_Normal);
-        mpPlayer->mScaleMode = daWMPlayer_c::MODE_GROW;
-        mpHud->unhideAll();
-    }
-}
-
-void dScKoopatlas_c::finalizeState_SaveEndCloseWait() { }
-
-#ifndef REMOVE_QUICK_SAVE
-/**********************************************************************/
-// STATE_QuickSaveOpen : Waiting for the "Save?" YesNoWindow to open
-void dScKoopatlas_c::initializeState_QuickSaveOpen() { }
-
-void dScKoopatlas_c::executeState_QuickSaveOpen() {
-    if (!mpYesNoWindow->mIsAnimating) {
-        mStateMgr.changeState(StateID_QuickSaveSelect);
-    }
-}
-
-void dScKoopatlas_c::finalizeState_QuickSaveOpen() { }
-
-/**********************************************************************/
-// STATE_QuickSaveSelect : Let the user choose an option on the
-// 	"Save?" YesNoWindow.
-void dScKoopatlas_c::initializeState_QuickSaveSelect() { }
-
-void dScKoopatlas_c::executeState_QuickSaveSelect() {
-    int pressed = dGameKey_c::m_instance->mRemocon[0]->mTriggeredButtons;
-
-    if (pressed & WPAD_BUTTON_UP) {
-        // Select "OK!"
-        mpYesNoWindow->setCursorPos(1);
-
-    } else if (pressed & WPAD_BUTTON_DOWN) {
-        // Select "Cancel"
-        mpYesNoWindow->setCursorPos(0);
-
-    } else if (pressed & (WPAD_BUTTON_A | WPAD_BUTTON_2)) {
-        // Pick the current option
-        mpYesNoWindow->mHitButton = true;
-
-        if (mpYesNoWindow->getCursorPos() != 1) {
-            mpYesNoWindow->mHideBG = true;
-        }
-        mStateMgr.changeState(StateID_QuickSaveWindowClose);
-    } else {
-        // Cancel using B or 1
-        if (dGameCom::chkCancelButton(0)) {
-            mpYesNoWindow->mCancel = true;
-            mpYesNoWindow->setCursorPos(1);
-            mStateMgr.changeState(StateID_QuickSaveWindowClose);
-        }
-    }
-}
-
-void dScKoopatlas_c::finalizeState_QuickSaveSelect() { }
-
-/**********************************************************************/
-// STATE_QuickSaveWindowClose : Process the user's chosen option on
-// 	the "Save?" YesNoWindow. Also, wait for the animation to be complete
-void dScKoopatlas_c::initializeState_QuickSaveWindowClose() { }
-
-void dScKoopatlas_c::executeState_QuickSaveWindowClose() {
-    if (!mpYesNoWindow->getIsActive()) {
-        if (mpYesNoWindow->getCursorPos() == 1) {
-            mStateMgr.changeState(StateID_Normal);
-            mpPlayer->mScaleMode = daWMPlayer_c::MODE_GROW;
-            mpHud->unhideAll();
-        } else {
-            mStateMgr.changeState(StateID_QuickSaveDo);
-            startNandSave(nullptr, true);
-        }
-    }
-}
-
-void dScKoopatlas_c::finalizeState_QuickSaveWindowClose() { }
-
-/**********************************************************************/
-// STATE_QuickSaveDo : Save the game.
-void dScKoopatlas_c::initializeState_QuickSaveDo() { }
-
-void dScKoopatlas_c::executeState_QuickSaveDo() {
-    if (!dSaveMng_c::m_instance->isNandBusy()) {
-        if (dNandThread_c::m_instance->mError == 0) {
-            mpYesNoWindow->setType(dYesNoWindow_c::QUICK_SAVED);
-            mStateMgr.changeState(StateID_QuickSaveEndWindow);
-        } else {
-            mStateMgr.changeState(StateID_SaveError);
-        }
-    }
-}
-
-void dScKoopatlas_c::finalizeState_QuickSaveDo() { }
-
-// STATE_QuickSaveEndWindow : Handle the Save End window.
-void dScKoopatlas_c::initializeState_QuickSaveEndWindow() { }
-
-void dScKoopatlas_c::executeState_QuickSaveEndWindow() {
-    int pressed = dGameKey_c::m_instance->mRemocon[0]->mTriggeredButtons;
-
-    if (!mpYesNoWindow->mIsAnimating) {
-        if (pressed & (WPAD_BUTTON_A | WPAD_BUTTON_2)) {
-            mpYesNoWindow->mHitButton = true;
-            mpYesNoWindow->mKeepOpen = true;
-            mStateMgr.changeState(StateID_QuickSaveEndCloseWait);
-        }
-    }
-}
-
-void dScKoopatlas_c::finalizeState_QuickSaveEndWindow() { }
-
-void dScKoopatlas_c::initializeState_QuickSaveEndCloseWait() { }
-
-void dScKoopatlas_c::executeState_QuickSaveEndCloseWait() {
-    if (!mpYesNoWindow->mIsAnimating) {
-        if (mpYesNoWindow->getCursorPos() == 1) {
-            mStateMgr.changeState(StateID_Normal);
-            mpPlayer->mScaleMode = daWMPlayer_c::MODE_GROW;
-            mpHud->unhideAll();
-        } else {
-            mStateMgr.changeState(StateID_Limbo);
-            dScRestartCrsin_c::startTitle(0, false);
-        }
-    }
-}
-
-void dScKoopatlas_c::finalizeState_QuickSaveEndCloseWait() { }
-#endif
-
-void dScKoopatlas_c::initializeState_SaveError() { }
-
-void dScKoopatlas_c::executeState_SaveError() { }
-
-void dScKoopatlas_c::finalizeState_SaveError() { }
-
-
-void dScKoopatlas_c::startGame(dLevelInfo_c::entry_s *entry) {
-    dInfo_c::StartGameInfo_s startGame;
-
-    startGame.mReplayDuration = 0;
-    startGame.mMovieType = 0;
-    startGame.mEntrance = 0xFF;
-    startGame.mArea = 0;
-    startGame.mIsReplay = 0;
-    startGame.mGameMode = dInfo_c::GAME_MODE_NORMAL;
-
-    startGame.mWorld1 = entry->mWorldNo;
-    startGame.mWorld2 = entry->mWorldNo;
-    startGame.mLevel1 = entry->mLevelNo;
-    startGame.mLevel2 = entry->mLevelNo;
-
-    dFader_c::setFader(dFader_c::FADER_MARIO);
-    dInfo_c::m_instance->startGame(startGame);
-}
-
-// TODO: This could most likely be replaced with
-// whatever the debug config parser uses
-u32 dScKoopatlas_c::iterateMapList(mapListCallback callback, u32 userData, int *ptrIndex) {
-    u8 *ptr = (u8*)mListLoader.getBuffer();
-    u8 *strStart = ptr;
-    u8 *end = ptr + mListLoader.getSize();
-    int index = 0;
-
-    while (true) {
-        u8 chr = *ptr;
-        if (chr == 13) {
-            *ptr = 0;
-            ++ptr;
-            continue;
-        }
-
-        if (chr == 10 || chr == 0 || ptr >= end) {
-            if (strStart == ptr) {
-                // Blank string, ignore
-                ++strStart;
-                ++ptr;
-                continue;
-            }
-
-            // Change the linefeed to a NUL so we can use the line as a C string later
-            if (ptr < end)
-                *ptr = 0;
-
-            u32 ret = callback(userData, (const char*)strStart, ptr - strStart, index);
-            if (ptrIndex)
-                *ptrIndex = index;
-            if (ret > 0)
-                return ret;
-
-            strStart = ++ptr;
-            ++index;
-
-            if (ptr >= end)
-                break;
-
-        } else {
-            ++ptr;
-        }
-    }
-
-    return 0;
-}
-
-static u32 _cb_getIndex(u32 userData, const char *str, int size, int index) {
-    if (index == userData)
-        return (u32)str;
-    else
-        return 0;
-}
-
-static u32 _cb_searchName(u32 userData, const char *str, int size, int index) {
-    if (strncmp(str, (const char*)userData, size) == 0)
-        return (u32)(index+1);
-    else
-        return 0;
-}
-
-const char *dScKoopatlas_c::getMapNameForIndex(int index) {
-    return (const char *)iterateMapList(&_cb_getIndex, (u32)index, 0);
-}
-
-int dScKoopatlas_c::getIndexForMapName(const char *name) {
-    return ((int)iterateMapList(&_cb_searchName, (u32)name, 0)) - 1;
-}
-
-
-void dScKoopatlas_c::showSaveWindow() {
-    mpHud->hideAll();
-    mStateMgr.changeState(StateID_SaveOpen);
-    mpYesNoWindow->setType(dYesNoWindow_c::SAVE);
-}
-
 void dScKoopatlas_c::initializeState_CompletionMsg() {
-    OSReport("CompletionMsg beginning with type %d\n", mPathManager.mCompletionType);
+    MapReport("CompletionMsg beginning with type %d\n", mPathManager.mCompletionType);
     static const int sc_yesNoType[8] = {
         /*NULL*/ -1,
         /*COINS*/ 14,
@@ -1151,11 +832,6 @@ void dScKoopatlas_c::initializeState_CompletionMsg() {
     };
     mpYesNoWindow->setType((dYesNoWindow_c::WINDOW_TYPE_e)sc_yesNoType[mPathManager.mCompletionType]);
     mSetCompletionMessage = true;
-}
-
-void dScKoopatlas_c::finalizeState_CompletionMsg() {
-    mPathManager.mIsCompletionMessagePending = false;
-    mPathManager.mCompletionType = CMP_MSG_NULL;
 }
 
 void dScKoopatlas_c::executeState_CompletionMsg() {
@@ -1189,43 +865,135 @@ void dScKoopatlas_c::executeState_CompletionMsg() {
         mpYesNoWindow->getQuestionS()->setMessage(msgRes, BMG_CATEGORY_KP_COMMON, type - 1, 1, worldName);
     }
 
-    if (!mpYesNoWindow->mIsAnimating) {
-        if (dGameKey_c::m_instance->mRemocon[0]->mTriggeredButtons & (WPAD_BUTTON_A | WPAD_BUTTON_2)) {
-            mpYesNoWindow->mHitButton = true;
-            mStateMgr.changeState(StateID_CompletionMsgHideWait);
-        }
+    if (dYesNoLib::singleKeyPress(mpYesNoWindow) == dYesNoLib::USER_CONFIRM) {
+        mStateMgr.changeState(StateID_CompletionMsgHideWait);
     }
+}
+
+void dScKoopatlas_c::finalizeState_CompletionMsg() {
+    mPathManager.mIsCompletionMessagePending = false;
+    mPathManager.mCompletionType = CMP_MSG_NULL;
 }
 
 void dScKoopatlas_c::initializeState_CompletionMsgHideWait() { }
 
 void dScKoopatlas_c::executeState_CompletionMsgHideWait() {
     if (!mpYesNoWindow->getIsActive()) {
-        mStateMgr.changeState(StateID_Normal);
+        mStateMgr.changeState(StateID_KeyWait);
     }
 }
 
 void dScKoopatlas_c::finalizeState_CompletionMsgHideWait() { }
 
-void LoadMapScene() {
-    d3d::createLightMgr(EGG::Heap::sCurrentHeap, 36, 8, 2, false, 0);
-    EGG::LightManager *lightMgr = m3d::getLightMgr(0);
+void dScKoopatlas_c::initializeState_SaveWindowOpen() { }
 
-    nw4r::g3d::ResFile file(dResMng_c::m_instance->getRes(GLOBAL_LIGHT_ARC, "scene/scene.brres"));
-    nw4r::g3d::ResAnmScn anmScn = file.GetResAnmScn(GLOBAL_RES_ANM_SCN);
-    anmScn.Bind(anmScn);
-
-    lightMgr->LoadScnLightInner(anmScn, 0.0f, -1, 3);
-
-    // Now get the lighting
-    nw4r::g3d::ResFile resBlight(dResMng_c::m_instance->getRes(GLOBAL_LIGHT_ARC, GLOBAL_LIGHT_NAME));
-    lightMgr->LoadBinary(resBlight.ptr());
-
-    nw4r::g3d::ResFile resBlmap(dResMng_c::m_instance->getRes(GLOBAL_LIGHT_ARC, GLOBAL_LTMAP_NAME));
-    lightMgr->ltMgr->LoadBinary(resBlmap.ptr());
+void dScKoopatlas_c::executeState_SaveWindowOpen() {
+    if (!mpYesNoWindow->mIsAnimating) {
+        mStateMgr.changeState(StateID_SaveSelect);
+    }
 }
 
-void NewerMapDrawFunc() {
+void dScKoopatlas_c::finalizeState_SaveWindowOpen() { }
+
+void dScKoopatlas_c::initializeState_SaveSelect() { }
+
+void dScKoopatlas_c::executeState_SaveSelect() {
+    dYesNoLib::USER_ACTION_e result = dYesNoLib::multiKeyPress(mpYesNoWindow);
+
+    if (result == dYesNoLib::USER_CANCEL) {
+        mpYesNoWindow->setCursorPos(1);
+    }
+
+    if (result == dYesNoLib::USER_CONFIRM) {
+        mpYesNoWindow->mHideBG = true;
+    }
+
+    if (result != dYesNoLib::USER_WAIT) {
+        mStateMgr.changeState(StateID_SaveWindowClose);
+    }
+}
+
+void dScKoopatlas_c::finalizeState_SaveSelect() { }
+
+void dScKoopatlas_c::initializeState_SaveWindowClose() { }
+
+void dScKoopatlas_c::executeState_SaveWindowClose() {
+    if (!mpYesNoWindow->getIsActive()) {
+        if (mpYesNoWindow->getCursorPos() == 1) {
+            closeWindow();
+        } else {
+            mStateMgr.changeState(StateID_SaveDo);
+            startNandSave(nullptr, mIsQuickSave);
+        }
+    }
+}
+
+void dScKoopatlas_c::finalizeState_SaveWindowClose() { }
+
+void dScKoopatlas_c::initializeState_SaveDo() { }
+
+void dScKoopatlas_c::executeState_SaveDo() {
+    if (!dSaveMng_c::m_instance->isNandBusy()) {
+        if (dNandThread_c::m_instance->mError == 0) {
+            mpYesNoWindow->setType((mIsQuickSave) ? dYesNoWindow_c::QUICK_SAVED : dYesNoWindow_c::SAVED);
+            mStateMgr.changeState(StateID_SaveEndWindow);
+        } else {
+            mStateMgr.changeState(StateID_SaveError);
+        }
+    }
+}
+
+void dScKoopatlas_c::finalizeState_SaveDo() { }
+
+void dScKoopatlas_c::initializeState_SaveEndWindow() { }
+
+void dScKoopatlas_c::executeState_SaveEndWindow() {
+    dYesNoLib::USER_ACTION_e result = dYesNoLib::singleKeyPress(mpYesNoWindow);
+
+    if (result == dYesNoLib::USER_CONFIRM) {
+        mpYesNoWindow->mKeepOpen = mIsQuickSave;
+        mStateMgr.changeState(StateID_SaveEndCloseWait);
+    }
+}
+
+void dScKoopatlas_c::finalizeState_SaveEndWindow() { }
+
+void dScKoopatlas_c::initializeState_SaveEndCloseWait() { }
+
+void dScKoopatlas_c::executeState_SaveEndCloseWait() {
+    if (mpYesNoWindow->mIsAnimating) {
+        return;
+    }
+
+    if (mIsQuickSave) {
+        mStateMgr.changeState(StateID_NextSceneWait);
+        dScRestartCrsin_c::startTitle(0, false);
+    } else {
+        closeWindow();
+    }
+}
+
+void dScKoopatlas_c::finalizeState_SaveEndCloseWait() { }
+
+void dScKoopatlas_c::initializeState_SaveError() {
+    dWarningManager_c::m_instance->setError(dNandThread_c::m_instance->mError);
+}
+
+void dScKoopatlas_c::executeState_SaveError() {
+    if (!dWarningManager_c::m_instance->m_b8f) {
+        closeWindow();
+    }
+}
+
+void dScKoopatlas_c::finalizeState_SaveError() { }
+
+void dScKoopatlas_c::initializeState_NextSceneWait() { }
+
+void dScKoopatlas_c::executeState_NextSceneWait() { }
+
+void dScKoopatlas_c::finalizeState_NextSceneWait() { }
+
+void dScKoopatlas_c_painter() {
     m3d::reset();
     m3d::setCurrentCamera(0);
     m3d::screenEffectReset(0, dWorldCamera_c::m_instance->mScreen);

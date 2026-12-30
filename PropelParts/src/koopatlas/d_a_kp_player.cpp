@@ -27,7 +27,10 @@ kmWritePointer(0x80988DDC, &daWMPlayer_c_classInit);
 
 int daWMPlayer_c::create() {
     createMdl();
+    bindPats();
     startAnimation(dPyMdlBase_c::WAIT_SELECT, 1.2f, 10.0f, 0.0f);
+
+    mpMdlMng->mpMdl->setPlayerMode(daPyMng_c::mPlayerMode[daPyMng_c::mPlayerType[0]]);
 
     mVec3_c pos(0.0f, 100.0f, -100.0f);
     mAng3_c angle(0, 0, 0);
@@ -82,7 +85,7 @@ int daWMPlayer_c::execute() {
     }
 
     dScKoopatlas_c *wm = dScKoopatlas_c::m_instance;
-    if (wm->mapIsRunning()) {
+    if (wm->chkExecute(true)) {
         wm->mPathManager.execute();
     }
 
@@ -105,7 +108,7 @@ int daWMPlayer_c::execute() {
 
     calcMdl();
 
-    if (wm->mapIsRunning()) {
+    if (wm->chkExecute(true)) {
         if (mIsEffect) { 
             mVec3_c effPos(mPos.x, mPos.y, 3300.0f);
             mEffect.createEffect(mpEffectName, 0, &effPos, &mAngle, &mScale);
