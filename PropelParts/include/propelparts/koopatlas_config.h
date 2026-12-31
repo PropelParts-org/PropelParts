@@ -27,3 +27,7 @@
 // Hides the HUD stars for Newer's "Cutland" map
 // (any world with a LevelInfo world ID of 15)
 #define CUTLAND_STAR_OVERRIDE
+
+// Enables the various changes made for Newer: Falling Leaf
+// TODO: Fully implement this (some completion messages need to be added to BMG and stuff)
+//#define ENABLE_FALLING_LEAF_CHANGES

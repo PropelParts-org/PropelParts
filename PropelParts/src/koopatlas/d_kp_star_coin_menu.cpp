@@ -12,30 +12,30 @@
 #include <game/snd/snd_audio_mgr.hpp>
 #include <constants/sound_list.h>
 
-dWMStarCoin_c *dWMStarCoin_c::m_instance = nullptr;
+dKpStarCoinMenu_c *dKpStarCoinMenu_c::m_instance = nullptr;
 
-dWMStarCoin_c *dWMStarCoin_c_classInit() {
-    dWMStarCoin_c *c = new dWMStarCoin_c;
-    dWMStarCoin_c::m_instance = c;
+dKpStarCoinMenu_c *dKpStarCoinMenu_c_classInit() {
+    dKpStarCoinMenu_c *c = new dKpStarCoinMenu_c;
+    dKpStarCoinMenu_c::m_instance = c;
     return c;
 }
 
 // Replace WM_GHOST actor
-kmWritePointer(0x80982D1C, &dWMStarCoin_c_classInit);
+kmWritePointer(0x80982D1C, &dKpStarCoinMenu_c_classInit);
 
-STATE_DEFINE(dWMStarCoin_c, Hidden);
-STATE_DEFINE(dWMStarCoin_c, ShowWait);
-STATE_DEFINE(dWMStarCoin_c, ShowSectionWait);
-STATE_DEFINE(dWMStarCoin_c, Wait);
-STATE_DEFINE(dWMStarCoin_c, HideSectionWait);
-STATE_DEFINE(dWMStarCoin_c, HideWait);
+STATE_DEFINE(dKpStarCoinMenu_c, Hidden);
+STATE_DEFINE(dKpStarCoinMenu_c, ShowWait);
+STATE_DEFINE(dKpStarCoinMenu_c, ShowSectionWait);
+STATE_DEFINE(dKpStarCoinMenu_c, Wait);
+STATE_DEFINE(dKpStarCoinMenu_c, HideSectionWait);
+STATE_DEFINE(dKpStarCoinMenu_c, HideWait);
 
-dWMStarCoin_c::dWMStarCoin_c() : mStateMgr(*this, StateID_Hidden) {
+dKpStarCoinMenu_c::dKpStarCoinMenu_c() : mStateMgr(*this, StateID_Hidden) {
     mHasLayoutLoaded = false;
     mIsVisible = false;
 }
 
-int dWMStarCoin_c::create() {
+int dKpStarCoinMenu_c::create() {
     static const char *AnmNameTbl[] = {
         "StarCoins_Show.brlan",
         "StarCoins_ShowSection.brlan",
@@ -125,20 +125,20 @@ int dWMStarCoin_c::create() {
 
         mLayout.mDrawOrder = 1;
 
-        for (int col = 0; col < COLUMN_COUNT; col++) {
-            for (int shine = 0; shine < SHINE_COUNT; shine++) {
+        for (int col = 0; col < COLUMN_NUM; col++) {
+            for (int shine = 0; shine < SHINE_NUM; shine++) {
                 char name[8];
                 sprintf(name, "Shine%d%d", col, shine);
                 Shine[col][shine] = mLayout.findPictureByName(name);
             }
 
-            for (int row = 0; row < ROW_COUNT; row++) {
+            for (int row = 0; row < ROW_NUM; row++) {
                 char lname[12];
                 sprintf(lname, "LevelName%d%d", col, row);
                 LevelName[col][row] = (LytTextBox_c*)mLayout.findTextBoxByName(lname);
 
                 char coname[16], cname[8];
-                for (int i = 0; i < 3; i++) {
+                for (int i = 0; i < STAR_COIN_COUNT; i++) {
                     sprintf(coname, "CoinOutline%d%d%d", col, row, i);
                     CoinOutline[col][row][i] = mLayout.findPictureByName(coname);
 
@@ -161,11 +161,11 @@ int dWMStarCoin_c::create() {
     return SUCCEEDED;
 }
 
-int dWMStarCoin_c::doDelete() {
+int dKpStarCoinMenu_c::doDelete() {
     return mLayout.doDelete();
 }
 
-int dWMStarCoin_c::execute() {
+int dKpStarCoinMenu_c::execute() {
     mStateMgr.executeState();
     if (mIsVisible) {
         mLayout.AnimePlay();
@@ -175,7 +175,7 @@ int dWMStarCoin_c::execute() {
     return SUCCEEDED;
 }
 
-int dWMStarCoin_c::draw() {
+int dKpStarCoinMenu_c::draw() {
     if (mIsVisible) {
         mLayout.entry();
     }
@@ -183,61 +183,40 @@ int dWMStarCoin_c::draw() {
     return SUCCEEDED;
 }
 
-void dWMStarCoin_c::show() {
+void dKpStarCoinMenu_c::openWindow() {
     if (mStateMgr.getStateID() == &StateID_Hidden) {
         mStateMgr.changeState(StateID_ShowWait);
     }
 }
 
-void dWMStarCoin_c::showLeftArrow() {
-    if (!mIsArrowVisibleL) {
-        mIsArrowVisibleL = true;
-        mLayout.AnimeStartSetup(SHOW_LEFT_ARROW, false);
-        DPadLeft->SetVisible(true);
+void dKpStarCoinMenu_c::setLeftArrowDisp(bool value) {
+    if (mIsArrowVisibleL == value) {
+        return;
     }
+
+    mLayout.AnimeStartSetup((value) ? SHOW_LEFT_ARROW : HIDE_LEFT_ARROW, false);
+    DPadLeft->SetVisible(value);
+    mIsArrowVisibleL = value;
 }
 
-void dWMStarCoin_c::showRightArrow() {
-    if (!mIsArrowVisibleR) {
-        mIsArrowVisibleR = true;
-        mLayout.AnimeStartSetup(SHOW_RIGHT_ARROW, false);
-        DPadRight->SetVisible(true);
+void dKpStarCoinMenu_c::setRightArrowDisp(bool value) {
+    if (mIsArrowVisibleR == value) {
+        return;
     }
+
+    mLayout.AnimeStartSetup((value) ? SHOW_RIGHT_ARROW : HIDE_RIGHT_ARROW, false);
+    DPadRight->SetVisible(value);
+    mIsArrowVisibleR = value;
 }
 
-void dWMStarCoin_c::hideLeftArrow() {
-    if (mIsArrowVisibleL) {
-        mIsArrowVisibleL = false;
-        mLayout.AnimeStartSetup(HIDE_LEFT_ARROW, false);
-        DPadLeft->SetVisible(false);
-    }
-}
-
-void dWMStarCoin_c::hideRightArrow() {
-    if (mIsArrowVisibleR) {
-        mIsArrowVisibleR = false;
-        mLayout.AnimeStartSetup(HIDE_RIGHT_ARROW, false);
-        DPadRight->SetVisible(false);
-    }
-}
-
-void dWMStarCoin_c::setLeftArrowVisible(bool value) {
-    (value) ? showLeftArrow() : hideLeftArrow();
-}
-
-void dWMStarCoin_c::setRightArrowVisible(bool value) {
-    (value) ? showRightArrow() : hideRightArrow();
-}
-
-
-bool dWMStarCoin_c::canScrollLeft() const {
+bool dKpStarCoinMenu_c::chkAllowLeftScroll() const {
     return (mCurrSectionIdx > 0);
 }
-bool dWMStarCoin_c::canScrollRight() const {
+bool dKpStarCoinMenu_c::chkAllowRightScroll() const {
     return (mCurrSectionIdx < (mAvailableSectionNum - 1));
 }
 
-void dWMStarCoin_c::loadInfo() {
+void dKpStarCoinMenu_c::setInfo() {
     int unspentCoins = dKpLib::getUnspentCollectionCoin();
     int coins = dKpLib::getTotalCollectionCoin();
 
@@ -282,16 +261,16 @@ void dWMStarCoin_c::loadInfo() {
     }
 }
 
-void dWMStarCoin_c::loadSectionInfo() {
-    dLevelInfo_c::entry_s *visibleLevels[COLUMN_COUNT][ROW_COUNT];
+void dKpStarCoinMenu_c::setSectionInfo() {
+    dLevelInfo_c::entry_s *visibleLevels[COLUMN_NUM][ROW_NUM];
 
     // Reset everything
-    for (int i = 0; i < COLUMN_COUNT; i++) {
-        for (int j = 0; j < SHINE_COUNT; j++) {
+    for (int i = 0; i < COLUMN_NUM; i++) {
+        for (int j = 0; j < SHINE_NUM; j++) {
             Shine[i][j]->SetVisible(false);
         }
 
-        for (int j = 0; j < ROW_COUNT; j++) {
+        for (int j = 0; j < ROW_NUM; j++) {
             visibleLevels[i][j] = nullptr;
             LevelName[i][j]->SetVisible(false);
 
@@ -306,23 +285,21 @@ void dWMStarCoin_c::loadSectionInfo() {
     dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
     dLevelInfo_c *linfo = &dLevelInfo_c::s_info;
 
-    dLevelInfo_c::entry_s *names[COLUMN_COUNT];
-    for (int i = 0; i < COLUMN_COUNT; i++) {
+    dLevelInfo_c::entry_s *names[COLUMN_NUM];
+    for (int i = 0; i < COLUMN_NUM; i++) {
         names[i] = linfo->searchByDisplayNum(mCurrSection, 100 + i);
     }
 
-    bool useSubworlds = (COLUMN_COUNT > 1) && names[1];
+    bool useSubworlds = (COLUMN_NUM > 1) && names[1];
 
-    int currentPosition[COLUMN_COUNT];
+    int currentPosition[COLUMN_NUM];
     int currentColumn = 0; // Only incremented in single-subworld mode
 
-    for (int i = 0; i < COLUMN_COUNT; i++) {
+    for (int i = 0; i < COLUMN_NUM; i++) {
         currentPosition[i] = 0;
     }
 
     dLevelInfo_c::section_s *section = linfo->getSectionByIndex(mCurrSection);
-
-    // EarnedCoins is calculated later
     int earnedCoins = 0;
     int earnableCoins = 0;
 
@@ -334,6 +311,7 @@ void dWMStarCoin_c::loadSectionInfo() {
             continue;
         }
 
+        // Count the possible number of coins
         earnableCoins += 3;
 
         // Is this level unlocked?
@@ -345,7 +323,7 @@ void dWMStarCoin_c::loadSectionInfo() {
         if (useSubworlds) {
             currentColumn = (level->mFlags & dLevelInfo_c::IN_SUB_WORLD) ? 1 : 0;
         } else {
-            if (currentPosition[currentColumn] >= ROW_COUNT) {
+            if (currentPosition[currentColumn] >= ROW_NUM) {
                 currentColumn++;
             }
         }
@@ -354,7 +332,7 @@ void dWMStarCoin_c::loadSectionInfo() {
     }
 
     // If the first column is empty, move the second one over
-    if (currentPosition[0] == 0 && useSubworlds) {
+    if ((currentPosition[0] == 0) && useSubworlds) {
         for (int i = 0; i < currentPosition[1]; i++) {
             visibleLevels[0][i] = visibleLevels[1][i];
             visibleLevels[1][i] = nullptr;
@@ -372,17 +350,18 @@ void dWMStarCoin_c::loadSectionInfo() {
     // Work out the names
     wchar_t buffer[64];
     const char *name = linfo->getNameForLevel(names[0]);
-    mbstowcs(buffer, name, 64);
+    mbstowcs(buffer, name, ARRAY_SIZE(buffer));
 
     LeftTitle->SetString(buffer, 0);
 
-/*#ifdef FALLING_LEAF
+#ifdef ENABLE_FALLING_LEAF_CHANGES
     LeftTitle->SetVisible(false);
-#endif*/
+#endif
 
+    // Write the second world name
     if (names[1] != nullptr) {
         name = linfo->getNameForLevel(names[1]);
-        mbstowcs(buffer, name, 64);
+        mbstowcs(buffer, name, ARRAY_SIZE(buffer));
 
         RightTitle->SetString(buffer, 0);
     }
@@ -390,8 +369,8 @@ void dWMStarCoin_c::loadSectionInfo() {
     RightTitle->SetVisible(names[1] != nullptr);
 
     // Load all level info
-    for (int col = 0; col < COLUMN_COUNT; col++) {
-        for (int row = 0; row < ROW_COUNT; row++) {
+    for (int col = 0; col < COLUMN_NUM; col++) {
+        for (int row = 0; row < ROW_NUM; row++) {
             dLevelInfo_c::entry_s *level = visibleLevels[col][row];
             if (!level) {
                 continue;
@@ -399,15 +378,16 @@ void dWMStarCoin_c::loadSectionInfo() {
 
             u32 conds = save->getCourseDataFlag(level->mWorldNo, level->mLevelNo);
 
+            // Toggle highlights on every other row
             if (!(row & 1)) {
                 int shineID = row / 2;
-                if (shineID < SHINE_COUNT) {
+                if (shineID < SHINE_NUM) {
                     Shine[col][shineID]->SetVisible(true);
                 }
             }
 
             // Figure out visible coins
-            for (int coin = 0; coin < 3; coin++) {
+            for (int coin = 0; coin < STAR_COIN_COUNT; coin++) {
                 bool hasCoin = conds & (dMj2dGame_c::COIN1_COLLECTED << coin);
                 CoinOutline[col][row][coin]->SetVisible(!hasCoin);
 
@@ -421,120 +401,120 @@ void dWMStarCoin_c::loadSectionInfo() {
 
             // Write the level name
             name = linfo->getNameForLevel(level);
-            mbstowcs(buffer, name, 64);
+            mbstowcs(buffer, name, ARRAY_SIZE(buffer));
             LevelName[col][row]->SetString(buffer, 0);
         }
     }
 
-    // Write coin counters
+    // Write the coin counts
     dGameCom::LayoutDispNumberDigit(earnedCoins, EarnedCoinCount, false);
     dGameCom::LayoutDispNumberDigit(earnableCoins, EarnedCoinMax, false);
 }
 
-void dWMStarCoin_c::initializeState_Hidden() { }
+void dKpStarCoinMenu_c::initializeState_Hidden() { }
 
-void dWMStarCoin_c::executeState_Hidden() { }
+void dKpStarCoinMenu_c::executeState_Hidden() { }
 
-void dWMStarCoin_c::finalizeState_Hidden() { }
+void dKpStarCoinMenu_c::finalizeState_Hidden() { }
 
-void dWMStarCoin_c::initializeState_ShowWait() {
+void dKpStarCoinMenu_c::initializeState_ShowWait() {
     mIsVisible = true;
-    loadInfo();
+    setInfo();
     mLayout.AnimeStartSetup(SHOW_ALL, false);
     mLayout.ReverseAnimeStartSetup(SHOW_SECTION, false);
     mLayout.ReverseAnimeStartSetup(SHOW_LEFT_ARROW, false);
     mLayout.ReverseAnimeStartSetup(SHOW_RIGHT_ARROW, false);
 }
 
-void dWMStarCoin_c::executeState_ShowWait() {
+void dKpStarCoinMenu_c::executeState_ShowWait() {
     if (!mLayout.isAnime(SHOW_ALL)) {
         mStateMgr.changeState(StateID_ShowSectionWait);
     }
 }
 
-void dWMStarCoin_c::finalizeState_ShowWait() { }
+void dKpStarCoinMenu_c::finalizeState_ShowWait() { }
 
-void dWMStarCoin_c::initializeState_ShowSectionWait() {
-    loadSectionInfo();
+void dKpStarCoinMenu_c::initializeState_ShowSectionWait() {
+    setSectionInfo();
     mLayout.AnimeStartSetup(SHOW_SECTION, false);
 
-    if (canScrollLeft()) {
-        showLeftArrow();
+    if (chkAllowLeftScroll()) {
+        setLeftArrowDisp(true);
     }
 
-    if (canScrollRight()) {
-        showRightArrow();
+    if (chkAllowRightScroll()) {
+        setRightArrowDisp(true);
     }
 }
 
-void dWMStarCoin_c::executeState_ShowSectionWait() {
+void dKpStarCoinMenu_c::executeState_ShowSectionWait() {
     if (!mLayout.isAnime(SHOW_SECTION)) {
         mStateMgr.changeState(StateID_Wait);
     }
 }
 
-void dWMStarCoin_c::finalizeState_ShowSectionWait() { }
+void dKpStarCoinMenu_c::finalizeState_ShowSectionWait() { }
 
-void dWMStarCoin_c::initializeState_Wait() { }
+void dKpStarCoinMenu_c::initializeState_Wait() { }
 
-void dWMStarCoin_c::executeState_Wait() {
+void dKpStarCoinMenu_c::executeState_Wait() {
     int pressed = dGameKey_c::m_instance->mRemocon[0]->mTriggeredButtons;
 
     if (pressed & WPAD_BUTTON_1) {
-        SndAudioMgr::sInstance->startSystemSe(SE_SYS_DIALOGUE_OUT_AUTO, 1);
+        SndAudioMgr::sInstance->startSystemSe(SE_SYS_BACK, 1);
         mDoExit = true;
         mStateMgr.changeState(StateID_HideSectionWait);
         return;
     }
-    
-    if ((pressed & WPAD_BUTTON_UP) && canScrollLeft()) {
+
+    if ((pressed & WPAD_BUTTON_UP) && chkAllowLeftScroll()) {
         mCurrSection = mSectionIndices[--mCurrSectionIdx];
         mDoExit = false;
         mStateMgr.changeState(StateID_HideSectionWait);
         return;
     }
     
-    if ((pressed & WPAD_BUTTON_DOWN) && canScrollRight()) {
+    if ((pressed & WPAD_BUTTON_DOWN) && chkAllowRightScroll()) {
         mCurrSection = mSectionIndices[++mCurrSectionIdx];
         mDoExit = false;
         mStateMgr.changeState(StateID_HideSectionWait);
     }
 }
 
-void dWMStarCoin_c::finalizeState_Wait() { }
+void dKpStarCoinMenu_c::finalizeState_Wait() { }
 
-void dWMStarCoin_c::initializeState_HideSectionWait() {
+void dKpStarCoinMenu_c::initializeState_HideSectionWait() {
     mLayout.AnimeStartSetup(HIDE_SECTION, false);
     if (mDoExit) {
-        hideLeftArrow();
-        hideRightArrow();
+        setLeftArrowDisp(false);
+        setRightArrowDisp(false);
     } else {
         SndAudioMgr::sInstance->startSystemSe(SE_SYS_PAGE, 1);
-        setLeftArrowVisible(canScrollLeft());
-        setRightArrowVisible(canScrollRight());
+        setLeftArrowDisp(chkAllowLeftScroll());
+        setRightArrowDisp(chkAllowRightScroll());
     }
 }
 
-void dWMStarCoin_c::executeState_HideSectionWait() {
+void dKpStarCoinMenu_c::executeState_HideSectionWait() {
     if (!mLayout.isAnime(HIDE_SECTION)) {
         mStateMgr.changeState((mDoExit) ? StateID_HideWait : StateID_ShowSectionWait);
     }
 }
 
-void dWMStarCoin_c::finalizeState_HideSectionWait() { }
+void dKpStarCoinMenu_c::finalizeState_HideSectionWait() { }
 
-void dWMStarCoin_c::initializeState_HideWait() {
+void dKpStarCoinMenu_c::initializeState_HideWait() {
     mLayout.AnimeStartSetup(SHOW_ALL, true);
     mLayout.getAnmGroup(SHOW_ALL).mFrameCtrl.mFlags = m2d::FrameCtrl_c::REVERSE | m2d::FrameCtrl_c::NO_LOOP;
 }
 
-void dWMStarCoin_c::executeState_HideWait() {
+void dKpStarCoinMenu_c::executeState_HideWait() {
     if (!mLayout.isAnime(SHOW_ALL)) {
         mStateMgr.changeState(StateID_Hidden);
     }
 }
 
-void dWMStarCoin_c::finalizeState_HideWait() {
+void dKpStarCoinMenu_c::finalizeState_HideWait() {
     mIsVisible = false;
 }
 #endif

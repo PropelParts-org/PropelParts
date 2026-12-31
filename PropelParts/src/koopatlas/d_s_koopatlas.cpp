@@ -248,7 +248,7 @@ sPhase_c::METHOD_RESULT_e KpInit_ActorCreate(void *ptr) {
     wm->mpShop = (dWMShop_c*)fBase_c::createChild(fProfile::WM_TOGEZO, wm, 0, 2);
 
     SpammyReport("Star Coins Menu (WM_GHOST)\n");
-    wm->mpStarCoins = (dWMStarCoin_c*)fBase_c::createChild(fProfile::WM_GHOST, wm, 0, 0);
+    wm->mpStarCoins = (dKpStarCoinMenu_c*)fBase_c::createChild(fProfile::WM_GHOST, wm, 0, 0);
 
     SpammyReport("Done creating actors\n");
     return sPhase_c::OK;
@@ -632,7 +632,7 @@ void dScKoopatlas_c::executeState_CourseSelectMenu() {
 
     switch (mpCourseSelectMenu->mCurrButton) {
         case 0: // Star Coins Menu
-            mpStarCoins->show();
+            mpStarCoins->openWindow();
             SndAudioMgr::sInstance->startSystemSe(SE_SYS_DIALOGUE_IN, 1);
             mStateMgr.changeState(StateID_CoinsWait);
             break;

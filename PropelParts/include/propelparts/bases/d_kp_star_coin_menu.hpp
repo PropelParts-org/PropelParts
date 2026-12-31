@@ -6,7 +6,7 @@
 #include <game/sLib/s_State.hpp>
 #include <game/sLib/s_StateMethodUsr_FI.hpp>
 
-class dWMStarCoin_c : public dBase_c {
+class dKpStarCoinMenu_c : public dBase_c {
 public:
     enum ANIMS_e {
         SHOW_ALL = 0,
@@ -18,61 +18,58 @@ public:
         HIDE_RIGHT_ARROW
     };
 
-    enum _Constants {
-        ROW_COUNT = 9,
-        COLUMN_COUNT = 2,
-        SHINE_COUNT = 5,
-        MAX_SECTION_COUNT = 16,
+    enum CONSTANTS_e {
+        ROW_NUM = 9,
+        COLUMN_NUM = 2,
+        SHINE_NUM = 5,
+        MAX_SECTION_NUM = 64,
     };
 
-    dWMStarCoin_c();
+    dKpStarCoinMenu_c();
 
     int create();
     int doDelete();
     int execute();
     int draw();
 
-    void show();
+    void openWindow();
 
-    bool canScrollLeft() const;
-    bool canScrollRight() const;
-    void loadInfo();
-    void loadSectionInfo();
+    void setLeftArrowDisp(bool value);
+    void setRightArrowDisp(bool value);
 
-    void showLeftArrow();
-    void showRightArrow();
-    void hideLeftArrow();
-    void hideRightArrow();
-    void setLeftArrowVisible(bool value);
-    void setRightArrowVisible(bool value);
+    bool chkAllowLeftScroll() const;
+    bool chkAllowRightScroll() const;
 
-    STATE_FUNC_DECLARE(dWMStarCoin_c, Hidden);
-    STATE_FUNC_DECLARE(dWMStarCoin_c, ShowWait);
-    STATE_FUNC_DECLARE(dWMStarCoin_c, ShowSectionWait);
-    STATE_FUNC_DECLARE(dWMStarCoin_c, Wait);
-    STATE_FUNC_DECLARE(dWMStarCoin_c, HideSectionWait);
-    STATE_FUNC_DECLARE(dWMStarCoin_c, HideWait);
+    void setInfo();
+    void setSectionInfo();
+
+    STATE_FUNC_DECLARE(dKpStarCoinMenu_c, Hidden);
+    STATE_FUNC_DECLARE(dKpStarCoinMenu_c, ShowWait);
+    STATE_FUNC_DECLARE(dKpStarCoinMenu_c, ShowSectionWait);
+    STATE_FUNC_DECLARE(dKpStarCoinMenu_c, Wait);
+    STATE_FUNC_DECLARE(dKpStarCoinMenu_c, HideSectionWait);
+    STATE_FUNC_DECLARE(dKpStarCoinMenu_c, HideWait);
 
     LytBase_c mLayout;
-    sFStateMgr_c<dWMStarCoin_c, sStateMethodUsr_FI_c> mStateMgr;
+    sFStateMgr_c<dKpStarCoinMenu_c, sStateMethodUsr_FI_c> mStateMgr;
 
     nw4r::lyt::Picture
-        *Shine[COLUMN_COUNT][SHINE_COUNT],
-        *CoinOutline[COLUMN_COUNT][ROW_COUNT][3],
-        *Coin[COLUMN_COUNT][ROW_COUNT][3],
+        *Shine[COLUMN_NUM][SHINE_NUM],
+        *CoinOutline[COLUMN_NUM][ROW_NUM][3],
+        *Coin[COLUMN_NUM][ROW_NUM][3],
         *DPadLeft, *DPadRight;
 
     LytTextBox_c
-        *LevelName[COLUMN_COUNT][ROW_COUNT],
+        *LevelName[COLUMN_NUM][ROW_NUM],
         *LeftTitle, *RightTitle,
         *TotalCoinCount, *UnspentCoinCount,
         *EarnedCoinCount, *EarnedCoinMax;
 
     int mCurrSection;
     int mCurrSectionIdx;
-    int mSectionIndices[MAX_SECTION_COUNT];
     int mAvailableSectionNum;
-    
+    u8 mSectionIndices[MAX_SECTION_NUM];
+
     bool mHasLayoutLoaded;
     bool mIsVisible;
 
@@ -80,6 +77,6 @@ public:
     bool mIsArrowVisibleR;
     bool mDoExit;
 
-    static dWMStarCoin_c *m_instance;
+    static dKpStarCoinMenu_c *m_instance;
 };
 #endif

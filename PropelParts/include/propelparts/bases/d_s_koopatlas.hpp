@@ -49,7 +49,7 @@ class daWMPlayer_c;
 class dWMMap_c;
 class dKpMapHud_c;
 class dWMShop_c;
-class dWMStarCoin_c;
+class dKpStarCoinMenu_c;
 class dKpCamera_c;
 
 class dScKoopatlas_c : public dScene_c {
@@ -114,7 +114,7 @@ public:
     dKpMapHud_c *mpMapHud;
     dWMMap_c *mpMap;
     dWMShop_c *mpShop;
-    dWMStarCoin_c *mpStarCoins;
+    dKpStarCoinMenu_c *mpStarCoins;
 
     int mCurrMapID;
     const char *mpMapPath;
