@@ -273,7 +273,7 @@ void dWMPathManager_c::setup() {
 
         if (dKpLib::mIsFinishWorld && flag == totalFlag) {
             mRequestSave = true;
-            mCompletionType = CMP_MSG_WORLD; 
+            mCompletionType = CMP_MSG_WORLD;
         }
 
         if (dKpLib::mIsFinishAlmostAllCoins) {
@@ -594,7 +594,7 @@ void dWMPathManager_c::unlockPaths() {
                 if (forceFlag && dKpLib::mPathUnlockData[i] == dKPPath_s::ALWAYS_AVAILABLE) {
                     continue;
                 }
-    
+
                 dKPPath_s *path = mpPathLayer->mpPaths[i];
                 path->mIsAvailable = dKPPath_s::NEWLY_AVAILABLE;
                 mNewlyAvailablePaths++;
@@ -1704,7 +1704,7 @@ void dWMPathManager_c::activatePoint() {
             u32 conds = save->getCourseDataFlag(w, l);
 
             SpammyReport("Toad House Flags: %x\n", conds);
-            if (conds & dMj2dGame_c::GOAL_MASK) { 
+            if (conds & dMj2dGame_c::GOAL_MASK) {
                 SndAudioMgr::sInstance->startSystemSe(SE_SYS_INVALID, 1);
                 return;
             }
@@ -1753,7 +1753,7 @@ void dWMPathManager_c::unlockAllPaths(UNLOCK_TYPE_e type) {
         if (mpCurrNode->mNodeType == dKPNode_s::LEVEL) {
             int w = mpCurrNode->mLevelNo[0] - 1;
             int l = mpCurrNode->mLevelNo[1] - 1;
-            
+
             save->onCourseDataFlag(w, l, (dMj2dGame_c::GOAL_MASK | dMj2dGame_c::COIN_MASK));
         }
     }

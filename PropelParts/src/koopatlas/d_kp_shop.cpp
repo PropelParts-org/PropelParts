@@ -71,12 +71,12 @@ void dWMShop_c::ShopModel_c::setupItem(float x, float y, ITEM_TYPE_e type) {
 }
 
 void dWMShop_c::ShopModel_c::setupLakitu(int id) {
-    static const char *sc_modelName[10] = { 
+    static const char *sc_modelName[10] = {
         "g3d/yoshi.brres",
         "g3d/desert.brres",
         "g3d/mountain.brres",
         "g3d/sakura.brres",
-        "g3d/santa.brres", 
+        "g3d/santa.brres",
         "g3d/ghost.brres",
         "g3d/space.brres",
         "g3d/yoshi.brres",
@@ -187,8 +187,8 @@ int dWMShop_c::create() {
 
     static const char *P_PANE_TBL[] = {
 #ifdef RETAIL_STYLE_SHOP
-        "P_SBBase_00", "P_SBBase_01", "P_SBBase_02", 
-        "P_SBBase_03", "P_SBBase_04", "P_SBBase_05", 
+        "P_SBBase_00", "P_SBBase_01", "P_SBBase_02",
+        "P_SBBase_03", "P_SBBase_04", "P_SBBase_05",
 #else
         "BtnLeft00", "BtnLeft01", "BtnLeft02", "BtnLeft03", "BtnLeft1", "BtnLeft2",
         "BtnMid00", "BtnMid01", "BtnMid02", "BtnMid03", "BtnMid1", "BtnMid2",
@@ -459,7 +459,7 @@ void dWMShop_c::finalizeState_HideWait() {
     mIsVisible = false;
 }
 
-const dWMShop_c::ITEM_TYPE_e dWMShop_c::sc_inventory[WORLD_COUNT][SHOP_ITEM_COUNT] = { 
+const dWMShop_c::ITEM_TYPE_e dWMShop_c::sc_inventory[WORLD_COUNT][SHOP_ITEM_COUNT] = {
     // Falling leaf item set
     /*{
         MUSHROOM, FIRE_FLOWER, ICE_FLOWER, PROPELLER,

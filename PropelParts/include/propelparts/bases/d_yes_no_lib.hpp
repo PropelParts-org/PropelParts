@@ -18,7 +18,7 @@ namespace dYesNoLib {
         if (window->mIsAnimating) {
             return USER_WAIT;
         }
-        
+
         int pressed = dGameKey_c::m_instance->mRemocon[0]->mTriggeredButtons;
 
         if (pressed & (WPAD_BUTTON_A | WPAD_BUTTON_2)) {

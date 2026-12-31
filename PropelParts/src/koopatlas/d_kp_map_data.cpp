@@ -332,7 +332,7 @@ void dKPMapData_c::fixup() {
                     fixTexObjSafe(doodad->mpTexObj);
                 }
                 break;
-                
+
             case dKPLayer_s::PATHS:
                 mpPathLayer = layer;
 
@@ -369,7 +369,7 @@ void dKPMapData_c::fixup() {
         }
     }
 
-    
+
     // Before we finish here, create the Node Extra classes
 
     // First off, count how many we need...

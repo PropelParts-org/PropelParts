@@ -109,7 +109,7 @@ int daWMPlayer_c::execute() {
     calcMdl();
 
     if (wm->chkExecute(true)) {
-        if (mIsEffect) { 
+        if (mIsEffect) {
             mVec3_c effPos(mPos.x, mPos.y, 3300.0f);
             mEffect.createEffect(mpEffectName, 0, &effPos, &mAngle, &mScale);
         }
@@ -141,7 +141,7 @@ int daWMPlayer_c::draw() {
     if (mVisible && !dScKoopatlas_c::m_instance->mIsEndingScene) {
         mpMdlMng->draw();
     }
-    
+
     return SUCCEEDED;
 }
 

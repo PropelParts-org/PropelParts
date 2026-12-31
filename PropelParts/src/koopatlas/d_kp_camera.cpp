@@ -103,7 +103,7 @@ int dKpCamera_c::execute() {
     calcScreen();
     setCamPosTarget(10000.0f);
     calcCamera();
-    setCamera(); 
+    setCamera();
     return SUCCEEDED;
 }
 

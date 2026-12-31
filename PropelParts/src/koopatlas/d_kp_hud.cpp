@@ -467,7 +467,7 @@ void dKpMapHud_c::setFooterInfo() {
             u32 conds = save->getCourseDataFlag(entry->mWorldNo, entry->mLevelNo);
             bool noGoalNormal = ((entry->mFlags & dLevelInfo_c::GOAL_NORMAL) && !(conds & dMj2dGame_c::GOAL_NORMAL));
             bool noGoalSecret = ((entry->mFlags & dLevelInfo_c::GOAL_SECRET) && !(conds & dMj2dGame_c::GOAL_SECRET));
-    
+
             if (noGoalNormal || noGoalSecret) {
                 starVisible[1] = false;
             }

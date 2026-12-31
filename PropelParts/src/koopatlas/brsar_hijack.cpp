@@ -56,7 +56,7 @@ void FixFilesize(u32 streamNameOffset) {
 
 	s32 entryNum;
 	DVDFileInfo info;
-	
+
 	if ((entryNum = DVDConvertPathToEntrynum(nameWithSound)) >= 0) {
 		if (DVDFastOpen(entryNum, &info)) {
 			u32 *lengthPtr = (u32*)(streamName - 0x1C);

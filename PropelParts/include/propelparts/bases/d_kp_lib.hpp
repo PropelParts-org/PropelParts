@@ -16,7 +16,7 @@ namespace dKpLib {
 
     // Returns a pressed direction based on the value passed
     int getPressedDir(int buttons);
-    
+
     // Resets the current course data
     void resetCourseData();
 

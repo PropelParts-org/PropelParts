@@ -473,7 +473,7 @@ void dKpStarCoinMenu_c::executeState_Wait() {
         mStateMgr.changeState(StateID_HideSectionWait);
         return;
     }
-    
+
     if ((pressed & WPAD_BUTTON_DOWN) && chkAllowRightScroll()) {
         mCurrSection = mSectionIndices[++mCurrSectionIdx];
         mDoExit = false;

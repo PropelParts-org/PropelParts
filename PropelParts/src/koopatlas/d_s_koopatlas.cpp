@@ -161,7 +161,7 @@ sPhase_c::METHOD_RESULT_e KpInit_SetMapListRes(void *ptr) {
     }
 
     SpammyReport("Map list loaded!\n");
-    
+
     // Prepare a stream reader to get our maps
     nw4r::ut::CharStrmReader reader(&nw4r::ut::CharStrmReader::ReadNextCharUTF8);
     void *buffer = wm->mListLoader.getBuffer();

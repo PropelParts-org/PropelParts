@@ -346,7 +346,7 @@ void dWMMap_c::renderer_c::renderTileLayer(dKPLayer_s *layer, dKPLayer_s::sector
                     s16 worldY = -((worldSectorY | inY) * 24);
 
                     TileReport("Drawing tile %d at %d,%d\n", tileID, worldX, worldY);
-                    
+
                     float tileX = (float)((tileID & 0x1F) * 28);
                     float tileY = (float)(((tileID & 0x1E0) >> 5) * 28);
 
@@ -486,7 +486,7 @@ void dWMMap_c::renderer_c::renderDoodadLayer(dKPLayer_s *layer) {
                             effectiveAlpha = (effectiveAlpha * (frame * 2.55f)) / 255;
                             break;
                     }
-                } else { 
+                } else {
                     anim->mInitialDelay -= 1;
                 }
             }
