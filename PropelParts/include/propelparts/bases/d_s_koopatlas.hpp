@@ -47,7 +47,7 @@ void startNandSave(void *, bool isQuickNandSave);
 
 class daWMPlayer_c;
 class dWMMap_c;
-class dWMHud_c;
+class dKpMapHud_c;
 class dWMShop_c;
 class dWMStarCoin_c;
 class dKpCamera_c;
@@ -111,7 +111,7 @@ public:
     dEasyPairing_c *mpEasyPairing;
 
     daWMPlayer_c *mpPlayer;
-    dWMHud_c *mpHud;
+    dKpMapHud_c *mpMapHud;
     dWMMap_c *mpMap;
     dWMShop_c *mpShop;
     dWMStarCoin_c *mpStarCoins;

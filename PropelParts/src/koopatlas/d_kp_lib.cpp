@@ -123,6 +123,21 @@ namespace dKpLib {
         return SndAudioMgr::sInstance->mpSndArc->ConvertLabelStringToSoundId(soundLabel);
     }
 
+    void setShadowString(wchar_t *str) {
+        int idx = 0;
+
+        while (str[idx] != L'\0') {
+            // 0xB is PictureFont processing tag
+            if (str[idx] == 0xB) {
+                // 0x200 enables the shadow behavior
+                str[idx + 1] = 0x200 | (str[idx + 1] & 0xFF);
+                idx += 2;
+            }
+
+            idx++;
+        }
+    }
+
     u8 mCurrWorld = 0xFF;
     u8 mCurrLevel = 0xFF;
     bool mIsCourse = false;

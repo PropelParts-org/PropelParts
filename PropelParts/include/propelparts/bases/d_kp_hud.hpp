@@ -6,55 +6,52 @@
 #include <propelparts/bases/d_tex_map_color.hpp>
 #include <game/bases/d_lytbase.hpp>
 
-class dWMHud_c : public dBase_c {
+class dKpMapHud_c : public dBase_c {
 public:
     enum FLAG_STATE_e {
-        HIDDEN = 0,
+        HIDDEN,
         VISIBLE,
         FADED
     };
 
     enum ANIMS_e {
-        SHOW_LIVES = 0,
+        SHOW_LIVES,
         SHOW_HEADER,
         SHOW_FOOTER,
         HIDE_ALL,
-        UNHIDE_ALL,
+        UNHIDE_ALL
     };
 
-    dWMHud_c();
+    dKpMapHud_c();
 
     int create();
     int doDelete();
     int execute();
     int draw();
 
-    void loadInitially();
+    void initMapHud();
 
-    void enteredNode(dKPNode_s *node = nullptr);
-    void leftNode();
+    void entryNode(dKPNode_s *node = nullptr);
+    void exitNode();
 
-    void hideFooter();
-    void showFooter();
+    void onHudDisp();
+    void offHudDisp();
 
-    void setupLives();
-
-    void hideAll();
-    void unhideAll();
+    void onFooterDisp();
+    void offFooterDisp();
 
 private:
-    void playShowAnim(int animID);
-    void playHideAnim(int animID);
-    void loadHeaderInfo();
+    void onAnimDisp(int animID);
+    void offAnimDisp(int animID);
+
+    void setHeaderInfo();
+    void setFooterInfo();
+
+    void setRestDisp();
 
     void controllerConnectCheck();
 
-    void loadFooterInfo();
-
-public:
     LytBase_c mLayout;
-
-private:
     dTexMapColor_c mHeaderColor;
     dTexMapColor_c mFooterColor;
 
@@ -88,11 +85,11 @@ private:
 
 public:
     bool mHasLayoutLoaded;
-    bool mAfterInitialLoad;
+    bool mAfterInit;
 
     bool mSetRest;
     bool mSetCoinNum;
 
-    static dWMHud_c *m_instance;
+    static dKpMapHud_c *m_instance;
 };
 #endif

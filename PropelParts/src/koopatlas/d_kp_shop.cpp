@@ -672,7 +672,7 @@ void dWMShop_c::buyItem(int item) {
     }
 
     if (appliedItems[(int)ONE_UP] > 0) {
-        dWMHud_c::m_instance->mSetRest = true;
+        dKpMapHud_c::m_instance->mSetRest = true;
         SndAudioMgr::sInstance->startSystemSe(SE_SYS_100COIN_ONE_UP, 1);
     }
 
@@ -687,7 +687,7 @@ void dWMShop_c::initializeState_CoinCountdown() {
 
 void dWMShop_c::finalizeState_CoinCountdown() {
     // Update the coin counter
-    dWMHud_c::m_instance->mSetCoinNum = true;
+    dKpMapHud_c::m_instance->mSetCoinNum = true;
 }
 
 void dWMShop_c::executeState_CoinCountdown() {

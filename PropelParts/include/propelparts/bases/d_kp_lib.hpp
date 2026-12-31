@@ -26,6 +26,9 @@ namespace dKpLib {
     // Returns a sound ID for Player 1
     ulong getPlayerSe(char *suffix);
 
+    // Applies shadow effect to all PictureFont icons in a given string
+    void setShadowString(wchar_t *str);
+
     // Current course
     extern u8 mCurrWorld;
     extern u8 mCurrLevel;

@@ -5,4 +5,5 @@
 class LytTextBox_c : public nw4r::lyt::TextBox {
 public:
     void setMessage(MsgRes_c *bmg, unsigned long messageGroup, unsigned long messageID, long, ...);
+    void setText(const wchar_t *, long, ...);
 };

@@ -242,7 +242,7 @@ sPhase_c::METHOD_RESULT_e KpInit_ActorCreate(void *ptr) {
     wm->mpMap = (dWMMap_c*)fBase_c::createChild(fProfile::WM_MAP, wm, 0, 0);
 
     SpammyReport("World Map HUD (WM_DANCE_PAKKUN)\n");
-    wm->mpHud = (dWMHud_c*)fBase_c::createChild(fProfile::WM_DANCE_PAKKUN, wm, 0, 0);
+    wm->mpMapHud = (dKpMapHud_c*)fBase_c::createChild(fProfile::WM_DANCE_PAKKUN, wm, 0, 0);
 
     SpammyReport("Shop Menu (WM_TOGEZO)\n");
     wm->mpShop = (dWMShop_c*)fBase_c::createChild(fProfile::WM_TOGEZO, wm, 0, 2);
@@ -550,7 +550,7 @@ void dScKoopatlas_c::initLightScene() {
 }
 
 void dScKoopatlas_c::openWindow(int soundID) {
-    mpHud->hideAll();
+    mpMapHud->offHudDisp();
     mpPlayer->mScaleMode = daWMPlayer_c::MODE_SHRINK;
 
     if (soundID > -1) {
@@ -559,13 +559,13 @@ void dScKoopatlas_c::openWindow(int soundID) {
 }
 
 void dScKoopatlas_c::closeWindow() {
-    mpHud->unhideAll();
+    mpMapHud->onHudDisp();
     mpPlayer->mScaleMode = daWMPlayer_c::MODE_GROW;
     mStateMgr.changeState(StateID_KeyWait);
 }
 
 void dScKoopatlas_c::showSaveWindow() {
-    mpHud->hideAll();
+    mpMapHud->offHudDisp();
     mIsQuickSave = false;
     mStateMgr.changeState(StateID_SaveWindowOpen);
     mpYesNoWindow->setType(dYesNoWindow_c::SAVE);
@@ -736,7 +736,7 @@ void dScKoopatlas_c::executeState_PlayerChangeWait() {
             }
 
             closeWindow();
-            mpHud->mSetRest = true;
+            mpMapHud->mSetRest = true;
         }
     }
 
@@ -783,7 +783,7 @@ void dScKoopatlas_c::executeState_ContinueWait() {
         }
 
         mStateMgr.changeState(StateID_KeyWait);
-        mpHud->mSetRest = true;
+        mpMapHud->mSetRest = true;
     }
 }
 
@@ -866,8 +866,11 @@ void dScKoopatlas_c::executeState_CompletionMsg() {
             }
         }
 #endif
-        mpYesNoWindow->getQuestion()->setMessage(msgRes, BMG_CATEGORY_KP_COMMON, type - 1, 1, worldName);
-        mpYesNoWindow->getQuestionS()->setMessage(msgRes, BMG_CATEGORY_KP_COMMON, type - 1, 1, worldName);
+        wchar_t *msg = msgRes->getMsg(BMG_CATEGORY_KP_COMMON, type - 1);
+        mpYesNoWindow->getQuestion()->setText(msg, 1, worldName);
+
+        dKpLib::setShadowString(msg);
+        mpYesNoWindow->getQuestionS()->setText(msg, 1, worldName);
     }
 
     if (dYesNoLib::singleKeyPress(mpYesNoWindow) == dYesNoLib::USER_CONFIRM) {

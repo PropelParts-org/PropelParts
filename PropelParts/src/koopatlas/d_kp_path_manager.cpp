@@ -1097,7 +1097,7 @@ void dWMPathManager_c::execute() {
 
     if (!mInitialLoad) {
         dScKoopatlas_c::m_instance->startMusic();
-        dWMHud_c::m_instance->loadInitially();
+        dKpMapHud_c::m_instance->initMapHud();
         mInitialLoad = true;
         return;
     }
@@ -1129,8 +1129,8 @@ void dWMPathManager_c::startMovementTo(dKPPath_s *path) {
         return;
     }
 
-    if ((mpCurrNode != nullptr) && dWMHud_c::m_instance) {
-        dWMHud_c::m_instance->leftNode();
+    if ((mpCurrNode != nullptr) && dKpMapHud_c::m_instance) {
+        dKpMapHud_c::m_instance->exitNode();
     }
 
     mCalledEnteredNode = false;
@@ -1465,9 +1465,9 @@ void dWMPathManager_c::moveThroughPath(int pressedDir) {
         mVec3_c toEndVec(to->mPosX - player->mPos.x, to->mPosY + player->mPos.y, 0.0f);
         float distToEnd = PSVECMag(toEndVec);
 
-        if (distToEnd < 64.0f && dWMHud_c::m_instance) {
+        if (distToEnd < 64.0f && dKpMapHud_c::m_instance) {
             mCalledEnteredNode = true;
-            dWMHud_c::m_instance->enteredNode(to);
+            dKpMapHud_c::m_instance->entryNode(to);
         }
     }
 
@@ -1554,10 +1554,10 @@ void dWMPathManager_c::moveThroughPath(int pressedDir) {
 
                 if (wzHack) {
                     save->mHudHue = 2000;
-                    dWMHud_c::m_instance->hideFooter();
+                    dKpMapHud_c::m_instance->offFooterDisp();
                 } else {
-                    if (visiblyChange && dWMHud_c::m_instance) {
-                        dWMHud_c::m_instance->showFooter();
+                    if (visiblyChange && dKpMapHud_c::m_instance) {
+                        dKpMapHud_c::m_instance->onFooterDisp();
                     }
                 }
 
@@ -1568,8 +1568,8 @@ void dWMPathManager_c::moveThroughPath(int pressedDir) {
                 save->mTrackID = 0;
                 dKPMusic::play(0);
                 save->mWorldName[0] = 0;
-                if (dWMHud_c::m_instance) {
-                    dWMHud_c::m_instance->hideFooter();
+                if (dKpMapHud_c::m_instance) {
+                    dKpMapHud_c::m_instance->offFooterDisp();
                 }
             } else {
                 OSReport("World Def not found!\n");
@@ -1612,8 +1612,8 @@ void dWMPathManager_c::moveThroughPath(int pressedDir) {
 
             dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
             save->setCurrentPathNode(mpPathLayer->findNodeID(to));
-            if (!mCalledEnteredNode && dWMHud_c::m_instance) {
-                dWMHud_c::m_instance->enteredNode();
+            if (!mCalledEnteredNode && dKpMapHud_c::m_instance) {
+                dKpMapHud_c::m_instance->entryNode();
             }
 
             // Should we continue here? (Requested by Jason)
@@ -1693,7 +1693,7 @@ void dWMPathManager_c::activatePoint() {
         // Shops
         if (l == 98) {
             dWMShop_c::m_instance->show(w);
-            dWMHud_c::m_instance->hideAll();
+            dKpMapHud_c::m_instance->offHudDisp();
             dScKoopatlas_c::m_instance->mStateMgr.changeState(dScKoopatlas_c::StateID_ShopWait);
             return;
         }

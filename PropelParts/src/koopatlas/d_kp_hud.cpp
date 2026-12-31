@@ -12,24 +12,24 @@
 #include <game/bases/d_save_mng.hpp>
 #include <constants/message_list.h>
 
-dWMHud_c *dWMHud_c::m_instance = nullptr;
+dKpMapHud_c *dKpMapHud_c::m_instance = nullptr;
 
-dWMHud_c *dWMHud_c_classInit() {
-    dWMHud_c *c = new dWMHud_c;
-    dWMHud_c::m_instance = c;
+dKpMapHud_c *dKpMapHud_c_classInit() {
+    dKpMapHud_c *c = new dKpMapHud_c;
+    dKpMapHud_c::m_instance = c;
     return c;
 }
 
 // Replace WM_DANCE_PAKKUN actor
-kmWritePointer(0x80982844, &dWMHud_c_classInit);
+kmWritePointer(0x80982844, &dKpMapHud_c_classInit);
 
-dWMHud_c::dWMHud_c() {
+dKpMapHud_c::dKpMapHud_c() {
     mHasLayoutLoaded = false;
-    mCurrController = -1;
     mIsFooterVisible = false;
+    mCurrController = -1;
 }
 
-int dWMHud_c::create() {
+int dKpMapHud_c::create() {
     static const char *AnmNameTbl[] = {
         "MapHUD_ShowMain.brlan",
         "MapHUD_ShowHeader.brlan",
@@ -137,57 +137,39 @@ int dWMHud_c::create() {
         mDispHeader = false;
         mDispFooter = false;
 
-        loadFooterInfo();
-        setupLives();
+        setFooterInfo();
+        setRestDisp();
         mSetCoinNum = true;
     }
 
     return SUCCEEDED;
 }
 
-
-void dWMHud_c::loadInitially() {
-    if (mAfterInitialLoad) {
-        return;
-    }
-
-    mAfterInitialLoad = true;
-
-    dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
-    mDispFooter = (save->mWorldName[0] != 0) && (save->mHudHue != 2000);
-
-    if (!dScKoopatlas_c::m_instance->mPathManager.mIsMoving) {
-        enteredNode();
-    }
-}
-
-
-int dWMHud_c::doDelete() {
-    dWMHud_c::m_instance = nullptr;
+int dKpMapHud_c::doDelete() {
+    dKpMapHud_c::m_instance = nullptr;
     return mLayout.doDelete();
 }
 
-
-int dWMHud_c::execute() {
+int dKpMapHud_c::execute() {
     if (!mHasLayoutLoaded) {
         return SUCCEEDED;
     }
 
     if (mDispHeader && (!mLayout.isAnime(SHOW_HEADER))) {
         mDispHeader = false;
-        loadHeaderInfo();
-        playShowAnim(SHOW_HEADER);
+        setHeaderInfo();
+        onAnimDisp(SHOW_HEADER);
     }
 
     if (mDispFooter && (!mLayout.isAnime(SHOW_FOOTER))) {
         mDispFooter = false;
         mIsFooterVisible = true;
-        loadFooterInfo();
-        playShowAnim(SHOW_FOOTER);
+        setFooterInfo();
+        onAnimDisp(SHOW_FOOTER);
     }
 
     if (mSetRest) {
-        setupLives();
+        setRestDisp();
     }
 
     if (mSetCoinNum) {
@@ -203,7 +185,7 @@ int dWMHud_c::execute() {
     return SUCCEEDED;
 }
 
-int dWMHud_c::draw() {
+int dKpMapHud_c::draw() {
     if (mHasLayoutLoaded) {
         mLayout.entry();
     }
@@ -211,16 +193,44 @@ int dWMHud_c::draw() {
     return SUCCEEDED;
 }
 
-
-void dWMHud_c::hideAll() {
-    if (!mLayout.isAnime(HIDE_ALL)) {
-        mLayout.AnimeStartSetup(HIDE_ALL, false);
+void dKpMapHud_c::initMapHud() {
+    if (mAfterInit) {
+        return;
     }
 
-    mLayout.getAnmGroup(HIDE_ALL).mFrameCtrl.mFlags = m2d::FrameCtrl_c::NO_LOOP;
+    mAfterInit = true;
+
+    dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
+    mDispFooter = (save->mWorldName[0] != 0) && (save->mHudHue != 2000);
+
+    if (!dScKoopatlas_c::m_instance->mPathManager.mIsMoving) {
+        entryNode();
+    }
 }
 
-void dWMHud_c::unhideAll() {
+void dKpMapHud_c::entryNode(dKPNode_s *node) {
+    if (node == nullptr) {
+        node = dScKoopatlas_c::m_instance->mPathManager.mpCurrNode;
+    }
+
+    if ((node->mNodeType == dKPNode_s::LEVEL) && mAfterInit) {
+        mDispHeader = true;
+        mpHeaderNode = node;
+    }
+}
+
+void dKpMapHud_c::exitNode() {
+    // Not hidden
+    if (mLayout.getAnmGroup(SHOW_HEADER).mFrameCtrl.mCurrFrame > 0.1f) {
+        bool isReverse = mLayout.getAnmGroup(SHOW_HEADER).mFrameCtrl.mFlags & m2d::FrameCtrl_c::REVERSE;
+        if ((mLayout.isAnime(SHOW_HEADER) && !isReverse) || (!mLayout.isAnime(SHOW_HEADER))) {
+            // Currently being shown, OR fully shown already
+            offAnimDisp(SHOW_HEADER);
+        }
+    }
+}
+
+void dKpMapHud_c::onHudDisp() {
     if (!mLayout.isAnime(HIDE_ALL)) {
         mLayout.AnimeStartSetup(HIDE_ALL, true);
     }
@@ -228,10 +238,32 @@ void dWMHud_c::unhideAll() {
     mLayout.getAnmGroup(HIDE_ALL).mFrameCtrl.mFlags = m2d::FrameCtrl_c::NO_LOOP | m2d::FrameCtrl_c::REVERSE;
 }
 
+void dKpMapHud_c::offHudDisp() {
+    if (!mLayout.isAnime(HIDE_ALL)) {
+        mLayout.AnimeStartSetup(HIDE_ALL, false);
+    }
 
+    mLayout.getAnmGroup(HIDE_ALL).mFrameCtrl.mFlags = m2d::FrameCtrl_c::NO_LOOP;
+}
 
+void dKpMapHud_c::onFooterDisp() {
+    if (!mAfterInit) {
+        return;
+    }
 
-void dWMHud_c::playShowAnim(int animID) {
+    mDispFooter = true;
+    if (mIsFooterVisible) {
+        offAnimDisp(SHOW_FOOTER);
+    }
+}
+
+void dKpMapHud_c::offFooterDisp() {
+    if (mIsFooterVisible) {
+        offAnimDisp(SHOW_FOOTER);
+    }
+}
+
+void dKpMapHud_c::onAnimDisp(int animID) {
     if (!mHasLayoutLoaded) {
         return;
     }
@@ -239,7 +271,7 @@ void dWMHud_c::playShowAnim(int animID) {
     mLayout.AnimeStartSetup(animID, false);
 }
 
-void dWMHud_c::playHideAnim(int animID) {
+void dKpMapHud_c::offAnimDisp(int animID) {
     if (!mHasLayoutLoaded) {
         return;
     }
@@ -254,8 +286,7 @@ void dWMHud_c::playHideAnim(int animID) {
     }
 }
 
-
-void dWMHud_c::loadHeaderInfo() {
+void dKpMapHud_c::setHeaderInfo() {
     dLevelInfo_c *levelInfo = &dLevelInfo_c::s_info;
 
     int world = mpHeaderNode->mLevelNo[0] - 1;
@@ -273,40 +304,27 @@ void dWMHud_c::loadHeaderInfo() {
         char buffer[16];
         wchar_t levelID[16];
         sprintf(buffer, "%02d-%02d", world + 1, level + 1);
-        mbstowcs(levelID, buffer, 16);
+        mbstowcs(levelID, buffer, ARRAY_SIZE(levelID));
 
         LevelNumber->SetString(levelID, 0);
         LevelNumberS->SetString(levelID, 0);
         return;
     }
 
-    // LEVEL NAME
-    wchar_t convLevelName[100];
+    // Write the level name
+    wchar_t convLevelName[64];
     const char *levelName = levelInfo->getNameForLevel(infEntry);
-    mbstowcs(convLevelName, levelName, 100);
+    mbstowcs(convLevelName, levelName, ARRAY_SIZE(convLevelName));
 
     LevelName->SetString(convLevelName, 0);
     LevelNameS->SetString(convLevelName, 0);
 
-    // LEVEL NUMBER
+    // Write level number
     wchar_t levelID[16];
     dKpLib::getNewerStyleCourseID(infEntry->mDisplayWorld, infEntry->mDisplayLevel, levelID);
-
     LevelNumber->SetString(levelID, 0);
 
-    // Make PictureFont icons shadowed
-    // TODO: Use BMG string with a dummy tag to make it
-    // (maybe) automatically apply the shadow effect
-    int sidx = 0;
-    while (levelID[sidx]) {
-        if (levelID[sidx] == 11) {
-            levelID[sidx + 1] = 0x200 | (levelID[sidx + 1] & 0xFF);
-            sidx += 2;
-        }
-
-        sidx++;
-    }
-
+    dKpLib::setShadowString(levelID);
     LevelNumberS->SetString(levelID, 0);
 
     // Figure out the length of the Level ID
@@ -325,7 +343,7 @@ void dWMHud_c::loadHeaderInfo() {
     float currentPos = textWriter.CalcStringWidth(levelID, wcslen(levelID));
     currentPos += LevelNumber->GetTranslate().x + 12.0f;
 
-    // GOAL FLAGS
+    // Figure out goal flags
     u32 conds = dSaveMng_c::m_instance->getSaveGame(-1)->getCourseDataFlag(world, level);
     int normalState = HIDDEN;
     int secretState = HIDDEN;
@@ -346,24 +364,24 @@ void dWMHud_c::loadHeaderInfo() {
     }
 
     NormalExitFlag->SetSRTElement(0, currentPos);
-    NormalExitFlag->SetAlpha((normalState == 2) ? 80 : 255);
-    NormalExitFlag->SetVisible(normalState > 0);
-    if (normalState > 0) {
+    NormalExitFlag->SetAlpha((normalState == FADED) ? 80 : 255);
+    NormalExitFlag->SetVisible(normalState > HIDDEN);
+    if (normalState > HIDDEN) {
         currentPos += NormalExitFlag->GetSize().width;
     }
 
     SecretExitFlag->SetSRTElement(0, currentPos);
-    SecretExitFlag->SetAlpha((secretState == 2) ? 80 : 255);
-    SecretExitFlag->SetVisible(secretState > 0);
-    if (secretState > 0) {
+    SecretExitFlag->SetAlpha((secretState == FADED) ? 80 : 255);
+    SecretExitFlag->SetVisible(secretState > HIDDEN);
+    if (secretState > HIDDEN) {
         currentPos += SecretExitFlag->GetSize().width;
     }
 
-    // STAR COINS
-    bool haveSC = (infEntry->mFlags & dLevelInfo_c::HAS_STAR_COINS);
+    // Figure out Star Coins
+    bool hasCoins = (infEntry->mFlags & dLevelInfo_c::HAS_STAR_COINS);
 
-    for (int i = 0; i < 3; i++) {
-        StarCoinOff[i]->SetVisible(haveSC);
+    for (int i = 0; i < STAR_COIN_COUNT; i++) {
+        StarCoinOff[i]->SetVisible(hasCoins);
 
         if (conds & (dMj2dGame_c::COIN1_COLLECTED << i)) {
             // Star coin is collected and saved
@@ -379,15 +397,16 @@ void dWMHud_c::loadHeaderInfo() {
 
         // Fixes a visual issue where the outlines can be
         // seen during show/hide animations
-        StarCoinOff[i]->SetAlpha((StarCoinOn[i]->IsVisible() ? 0 : 255));
+        StarCoinOff[i]->SetAlpha(StarCoinOn[i]->IsVisible() ? 0 : 255);
 
-        if (haveSC) {
+        if (hasCoins) {
             StarCoinOff[i]->SetSRTElement(0, currentPos);
             currentPos += StarCoinOff[i]->GetSize().width + 4.0f;
         }
     }
 
-    // Figure out the width of the level's name
+    // Figure out the level name width so
+    // we can properly resize the header
     size = LevelName->GetFontSize();
     textWriter.SetFont(*LevelName->GetFont());
     textWriter.SetFontSize(size.width, size.height);
@@ -407,15 +426,14 @@ void dWMHud_c::loadHeaderInfo() {
     Header_Right->SetSRTElement(0, totalWidth);
 }
 
-
-void dWMHud_c::loadFooterInfo() {
+void dKpMapHud_c::setFooterInfo() {
     dMj2dGame_c *save = dSaveMng_c::m_instance->getSaveGame(-1);
 
-    wchar_t convWorldName[32];
-    mbstowcs(convWorldName, save->mWorldName, 32);
+    wchar_t worldName[32];
+    mbstowcs(worldName, save->mWorldName, ARRAY_SIZE(worldName));
 
-    WorldName->SetString(convWorldName, 0);
-    WorldNameS->SetString(convWorldName, 0);
+    WorldName->SetString(worldName, 0);
+    WorldNameS->SetString(worldName, 0);
 
     WorldName->SetVtxColor(0, save->mHudTextColors[0]);
     WorldName->SetVtxColor(2, save->mHudTextColors[1]);
@@ -426,7 +444,7 @@ void dWMHud_c::loadFooterInfo() {
     // Star 0: World is complete
     // Star 1: All exits complete
     // Star 2: All Star Coins obtained
-    
+
     bool starVisible[3];
     starVisible[0] = false;
 
@@ -460,12 +478,14 @@ void dWMHud_c::loadFooterInfo() {
         }
     }
 
+#ifdef CUTLAND_STAR_OVERRIDE
     // Hide stars for the unused "Cutland" map
     if (save->mWorldID == 15) {
         starVisible[0] = false;
         starVisible[1] = false;
         starVisible[2] = false;
     }
+#endif
 
     // Now offset the world name to make room for stars
     float startX = Star[0]->GetTranslate().x;
@@ -481,50 +501,7 @@ void dWMHud_c::loadFooterInfo() {
     WorldNameS->SetSRTElement(0, startX + 6.0f);
 }
 
-
-
-void dWMHud_c::enteredNode(dKPNode_s *node) {
-    if (node == nullptr) {
-        node = dScKoopatlas_c::m_instance->mPathManager.mpCurrNode;
-    }
-
-    if ((node->mNodeType == dKPNode_s::LEVEL) && mAfterInitialLoad) {
-        mDispHeader = true;
-        mpHeaderNode = node;
-    }
-}
-
-void dWMHud_c::leftNode() {
-    // Not hidden
-    if (mLayout.getAnmGroup(SHOW_HEADER).mFrameCtrl.mCurrFrame > 0.1f) {
-        bool isReverse = mLayout.getAnmGroup(SHOW_HEADER).mFrameCtrl.mFlags & m2d::FrameCtrl_c::REVERSE;
-        if ((mLayout.isAnime(SHOW_HEADER) && !isReverse) || (!mLayout.isAnime(SHOW_HEADER))) {
-            // Currently being shown, OR fully shown already
-            playHideAnim(SHOW_HEADER);
-        }
-    }
-}
-
-
-void dWMHud_c::hideFooter() {
-    if (mIsFooterVisible) {
-        playHideAnim(SHOW_FOOTER);
-    }
-}
-
-void dWMHud_c::showFooter() {
-    if (!mAfterInitialLoad) {
-        return;
-    }
-
-    mDispFooter = true;
-    if (mIsFooterVisible) {
-        playHideAnim(SHOW_FOOTER);
-    }
-}
-
-
-void dWMHud_c::setupLives() {
+void dKpMapHud_c::setRestDisp() {
     static const PLAYER_TYPE_e sc_playerType[] = {PLAYER_MARIO, PLAYER_LUIGI, PLAYER_BLUE_TOAD, PLAYER_YELLOW_TOAD};
 
     P_marioFace_00->SetVisible(false);
@@ -548,7 +525,7 @@ void dWMHud_c::setupLives() {
         }
     }
 
-    // Hide the life boxes and only show the relevant one
+    // Hide the life counter frames and only show the relevant one
     for (int i = 0; i < 4; i++) {
         N_IconPosXP_00[i]->SetVisible(false);
     }
@@ -557,7 +534,7 @@ void dWMHud_c::setupLives() {
     mSetRest = false;
 }
 
-void dWMHud_c::controllerConnectCheck() {
+void dKpMapHud_c::controllerConnectCheck() {
     int type = dGameKey_c::m_instance->mRemocon[0]->mAttachedExtension;
     if (type != mCurrController) {
         mCurrController = type;

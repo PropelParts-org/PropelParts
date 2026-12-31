@@ -1,7 +1,6 @@
 #pragma once
 
 // Defines for Koopatlas-specific features
-
 // TODO: Sort into "groups", apply alphabetical order per-group
 
 // Allows unlocked (red) course nodes to play their color
@@ -24,3 +23,7 @@
 // * Press (A) to clear ALL levels
 // * Hold (-), (+), and (+) during map loading to be placed on path node 0
 //#define ENABLE_DEBUG_MODE
+
+// Hides the HUD stars for Newer's "Cutland" map
+// (any world with a LevelInfo world ID of 15)
+#define CUTLAND_STAR_OVERRIDE
